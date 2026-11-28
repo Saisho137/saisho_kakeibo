@@ -74,10 +74,11 @@ class _DonutChartState extends State<DonutChart>
     final tokens = context.tokens;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final size = min(constraints.maxWidth, constraints.maxHeight);
+        final bounds = constraints.biggest;
+        final size = min(bounds.width, bounds.height);
         return Center(
-          child: SizedBox.square(
-            dimension: size,
+          child: SizedBox.fromSize(
+            size: bounds,
             child: AnimatedBuilder(
               animation: _curve,
               builder: (context, _) {
@@ -87,6 +88,7 @@ class _DonutChartState extends State<DonutChart>
                   ringWidth: tokens.donutRingWidth,
                   borderWidth: tokens.pillarBorderWidth,
                   borderHitWidth: tokens.pillarBorderHitWidth,
+                  bounds: bounds,
                   inverted: _curve.value,
                 );
                 // A box inside the hole, taller than wide: the center is a
@@ -99,6 +101,8 @@ class _DonutChartState extends State<DonutChart>
                 );
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
+                  // Screen readers get a button per section instead.
+                  excludeFromSemantics: true,
                   onTapUp: (details) =>
                       _tapped(geometry, details.localPosition),
                   child: Stack(
@@ -207,8 +211,11 @@ class _DonutChartState extends State<DonutChart>
   /// inverted. Sections under 3 % have none.
   List<Widget> _labels(BuildContext context, DonutGeometry geometry) {
     const side = 52.0;
-    Widget at(double angle, Widget child, Key key) {
-      final point = geometry.pointAt(angle, geometry.labelRadius);
+    Widget at(double angle, Widget child, Key key, {bool category = false}) {
+      final point = geometry.pointAt(
+        angle,
+        category ? geometry.iconDistance(angle) : geometry.labelRadius,
+      );
       return Positioned(
         key: key,
         left: point.dx - side,
@@ -256,6 +263,7 @@ class _DonutChartState extends State<DonutChart>
                 'donut-category-${arc.item.category.id}'
                 '${arc.item.debt == null ? '' : '-${arc.item.debt!.id}'}',
               ),
+              category: true,
             ),
       ];
     }

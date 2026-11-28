@@ -12,15 +12,16 @@ import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart
 abstract final class CategoriesSeed {
   /// Pillar names and colors, in display order.
   static const List<(String, Color)> pillars = [
-    ('Survival', Color(0xFF1E88E5)),
-    ('Leisure', Color(0xFFD81B60)),
-    ('Culture', Color(0xFF5E35B1)),
-    ('Extras', Color(0xFFFFB300)),
+    ('Survival', Color(0xFF5E9CC8)),
+    ('Leisure', Color(0xFFE07C9E)),
+    ('Culture', Color(0xFF9C82B4)),
+    ('Extras', Color(0xFFD29B20)),
   ];
 
   /// Index in [pillars] of each default custom expense.
   static const int _survival = 0;
   static const int _leisure = 1;
+  static const int _culture = 2;
   static const int _extras = 3;
 
   static const List<_Seed> _categories = [
@@ -42,9 +43,25 @@ abstract final class CategoriesSeed {
       CategoryRole.loanRepaid,
     ),
     // Expense
-    _Seed(CategoryType.expense, 'Eating out', 'restaurant', null, _leisure),
+    // Monefy's expenses, in its alphabetical order, with its icons and
+    // colors (10g).
+    _Seed(CategoryType.expense, 'Bills', 'sell', null, _survival),
     _Seed(CategoryType.expense, 'Car', 'directions_car', null, _survival),
     _Seed(CategoryType.expense, 'Clothes', 'checkroom', null, _leisure),
+    _Seed(CategoryType.expense, 'Communications', 'call', null, _survival),
+    _Seed(CategoryType.expense, 'Eating out', 'restaurant', null, _leisure),
+    _Seed(CategoryType.expense, 'Education', 'school', null, _culture),
+    _Seed(CategoryType.expense, 'Entertainment', 'local_bar', null, _leisure),
+    _Seed(CategoryType.expense, 'Food', 'shopping_basket', null, _survival),
+    _Seed(CategoryType.expense, 'Gifts', 'card_giftcard', null, _extras),
+    _Seed(CategoryType.expense, 'Health', 'device_thermostat', null, _survival),
+    _Seed(CategoryType.expense, 'House', 'home', null, _survival),
+    _Seed(CategoryType.expense, 'PC', 'devices', null, _leisure),
+    _Seed(CategoryType.expense, 'Pets', 'pets', null, _survival),
+    _Seed(CategoryType.expense, 'Sports', 'sports_soccer', null, _leisure),
+    _Seed(CategoryType.expense, 'Taxi', 'local_taxi', null, _survival),
+    _Seed(CategoryType.expense, 'Toiletry', 'soap', null, _survival),
+    _Seed(CategoryType.expense, 'Transport', 'train', null, _survival),
     _Seed(CategoryType.expense, 'Interest & fees', 'percent', null, _extras),
     _Seed(
       CategoryType.expense,

@@ -40,10 +40,12 @@ final class CenterHit extends DonutHit {
   const new();
 }
 
-/// Where the donut's parts go in a square of [size]: the category ring
-/// inside, the pillar border hugging it from outside, and room for the
-/// icons around. [inverted] (0 to 1, animated) swaps their widths: the
-/// pillars become the wide ring and the categories a thin strip (RF-02).
+/// Where the donut's parts go in a square of [size], centered in
+/// [bounds]: the category ring inside, the pillar border hugging it from
+/// outside, and the icons around, out toward the edges of [bounds] at the
+/// end of their leader lines. [inverted] (0 to 1, animated) swaps their
+/// widths: the pillars become the wide ring and the categories a thin
+/// strip (RF-02).
 @immutable
 final class DonutGeometry {
   new({
@@ -52,6 +54,7 @@ final class DonutGeometry {
     required this.ringWidth,
     required this.borderWidth,
     required this.borderHitWidth,
+    this.bounds,
     this.inverted = 0,
     this.iconSpace = 52,
   }) : categoryArcs = _arcs([
@@ -69,6 +72,9 @@ final class DonutGeometry {
 
   /// Width of the touch band of the pillar border, wider than the border.
   final double borderHitWidth;
+
+  /// The area around the donut, the square of [size] by default.
+  final Size? bounds;
   final double inverted;
 
   /// Room left outside the border for the icons.
@@ -80,7 +86,9 @@ final class DonutGeometry {
   /// Sections under 3 % show no icon nor percentage.
   static const double minLabeledShare = 0.03;
 
-  Offset get center => Offset(size / 2, size / 2);
+  Size get _bounds => bounds ?? Size.square(size);
+
+  Offset get center => _bounds.center(Offset.zero);
 
   double get _categoryWidth => ringWidth + (borderWidth - ringWidth) * inverted;
 
@@ -107,8 +115,31 @@ final class DonutGeometry {
 
   double get pillarStroke => _pillarWidth;
 
-  /// Where an icon or a pillar label sits: outside the border.
+  /// Where a pillar label sits: outside the border.
   double get labelRadius => outerRadius + iconSpace / 2;
+
+  /// How far from the center a category's icon sits at [angle]: as far
+  /// out as [bounds] lets a label of [iconSpace] fit, and never closer
+  /// than [labelRadius].
+  double iconDistance(double angle) {
+    final half = iconSpace / 2;
+    final (dx, dy) = (sin(angle).abs(), cos(angle).abs());
+    final toSide = dx == 0 ? double.infinity : (_bounds.width / 2 - half) / dx;
+    final toEnd = dy == 0 ? double.infinity : (_bounds.height / 2 - half) / dy;
+    return max(labelRadius, min(toSide, toEnd));
+  }
+
+  /// The leader line of a category at [angle]: from under the pillar
+  /// border to its icon. `null` when the icon sits too close to need one.
+  (Offset, Offset)? leaderLine(double angle) {
+    final end = iconDistance(angle) - iconSpace / 2 + leaderGap;
+    final start = ringOuterRadius;
+    if (end - outerRadius < 2 * leaderGap) return null;
+    return (pointAt(angle, start), pointAt(angle, end));
+  }
+
+  /// Space between a leader line and its icon.
+  static const double leaderGap = 4;
 
   Offset pointAt(double angle, double radius) =>
       Offset(center.dx + radius * sin(angle), center.dy - radius * cos(angle));

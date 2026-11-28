@@ -17,7 +17,6 @@ import 'package:saisho_kakeibo/features/home/presentation/widgets/period_totals_
 import 'package:saisho_kakeibo/features/home/presentation/widgets/quick_menu.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/periods/domain/entities/period.dart';
-import 'package:saisho_kakeibo/features/periods/presentation/widgets/period_label.dart';
 import 'package:saisho_kakeibo/features/periods/presentation/widgets/period_page_view.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
@@ -120,7 +119,9 @@ class _Title extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final ink = context.tokens.onBrand;
+    final tokens = context.tokens;
+    final ink = tokens.onBrand;
+    final shadows = tokens.onBrandShadows;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -132,14 +133,21 @@ class _Title extends StatelessWidget {
             fontSize: 24,
             height: 1.2,
             color: ink,
+            shadows: shadows,
           ),
         ),
         if (filter case final kept?)
-          Text(switch (kept) {
-            BalanceFilter.both => l10n.homeFilterAll,
-            BalanceFilter.cash => l10n.homeFilterCash,
-            BalanceFilter.bank => l10n.homeFilterBank,
-          }, style: context.textTheme.bodySmall?.copyWith(color: ink)),
+          Text(
+            switch (kept) {
+              BalanceFilter.both => l10n.homeFilterAll,
+              BalanceFilter.cash => l10n.homeFilterCash,
+              BalanceFilter.bank => l10n.homeFilterBank,
+            },
+            style: context.textTheme.bodySmall?.copyWith(
+              color: ink,
+              shadows: shadows,
+            ),
+          ),
       ],
     );
   }
@@ -160,37 +168,24 @@ class _PeriodPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Text(
-            periodLabel(context, period),
-            style: context.textTheme.titleMedium,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      child: DonutChart(
+        data: state.donutOf(period),
+        center: PeriodTotalsView(
+          totals: state.totalsOf(period),
+          currency: currency,
+          onTap: (type) => openHistory(categoryType: type),
+        ),
+        // A debt's section starts its payment ("Pay", RF-09).
+        onCategoryTap: (section) => context.push(
+          AppRoutes.newMovement(
+            MovementType.expense,
+            categoryId: section.category.id,
+            debtId: section.debt?.id,
           ),
         ),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-            child: DonutChart(
-              data: state.donutOf(period),
-              center: PeriodTotalsView(
-                totals: state.totalsOf(period),
-                currency: currency,
-                onTap: (type) => openHistory(categoryType: type),
-              ),
-              // A debt's section starts its payment ("Pay", RF-09).
-              onCategoryTap: (section) => context.push(
-                AppRoutes.newMovement(
-                  MovementType.expense,
-                  categoryId: section.category.id,
-                  debtId: section.debt?.id,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
