@@ -16,7 +16,6 @@ import 'package:saisho_kakeibo/features/accounts/presentation/widgets/movement_t
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/periods/domain/entities/period.dart';
 import 'package:saisho_kakeibo/features/periods/presentation/widgets/day_label.dart';
-import 'package:saisho_kakeibo/features/periods/presentation/widgets/period_label.dart';
 import 'package:saisho_kakeibo/features/periods/presentation/widgets/period_page_view.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
@@ -209,14 +208,6 @@ class _PeriodPage extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       children: [
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.sm),
-          child: Text(
-            periodLabel(context, period),
-            textAlign: TextAlign.center,
-            style: context.textTheme.titleMedium,
-          ),
-        ),
         if (days.isEmpty)
           Padding(
             padding: const EdgeInsets.all(AppSpacing.lg),

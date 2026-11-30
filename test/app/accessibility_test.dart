@@ -11,7 +11,20 @@ import '../helpers/helpers.dart';
 
 /// The main screens meet Flutter's accessibility guidelines: labeled tap
 /// targets of 48 × 48 and readable text contrast.
+///
+/// The ink on the brand (bars, tabs and the Balance) is white with a thin
+/// dark outline, a choice of the design (10g): the guideline samples the
+/// two main colors of a text and misses the outline, so it checks the rest
+/// of the text, and `contrast_test.dart` the ink against its outline.
 void main() {
+  final plainText = find.byElementPredicate((element) {
+    final widget = element.widget;
+    if (widget is! Text) return false;
+    final style = DefaultTextStyle.of(element).style
+        .merge(widget.style ?? widget.textSpan?.style);
+    return style.shadows?.isEmpty ?? true;
+  });
+
   setUp(() async {
     await configureDependencies(
       database: AppDatabase(NativeDatabase.memory()),
@@ -25,7 +38,11 @@ void main() {
   Future<void> check(WidgetTester tester) async {
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
+    expect(plainText, findsWidgets);
+    await expectLater(
+      tester,
+      meetsGuideline(CustomMinimumContrastGuideline(finder: plainText)),
+    );
   }
 
   Future<void> start(WidgetTester tester) async {

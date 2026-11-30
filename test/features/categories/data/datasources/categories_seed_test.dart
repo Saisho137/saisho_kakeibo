@@ -46,9 +46,23 @@ void main() {
         'Loan repaid',
       ]);
       expect(names(CategoryType.expense), [
-        'Eating out',
+        'Bills',
         'Car',
         'Clothes',
+        'Communications',
+        'Eating out',
+        'Education',
+        'Entertainment',
+        'Food',
+        'Gifts',
+        'Health',
+        'House',
+        'PC',
+        'Pets',
+        'Sports',
+        'Taxi',
+        'Toiletry',
+        'Transport',
         'Interest & fees',
         'Debt payment',
         'Loan given',
@@ -84,11 +98,36 @@ void main() {
       };
 
       expect(expenses, {
-        'Eating out': 'Leisure',
+        'Bills': 'Survival',
         'Car': 'Survival',
         'Clothes': 'Leisure',
+        'Communications': 'Survival',
+        'Eating out': 'Leisure',
+        'Education': 'Culture',
+        'Entertainment': 'Leisure',
+        'Food': 'Survival',
+        'Gifts': 'Extras',
+        'Health': 'Survival',
+        'House': 'Survival',
+        'PC': 'Leisure',
+        'Pets': 'Survival',
+        'Sports': 'Leisure',
+        'Taxi': 'Survival',
+        'Toiletry': 'Survival',
+        'Transport': 'Survival',
         'Interest & fees': 'Extras',
       });
+    });
+
+    test("Monefy's expenses keep its colors", () async {
+      final colors = {
+        for (final c in await stored())
+          if (c.type == CategoryType.expense) c.name: c.color,
+      };
+
+      expect(colors['Bills'], 0xFFC9A227);
+      expect(colors['Food'], 0xFFE07C9E);
+      expect(colors['Transport'], 0xFFDB6F6A);
     });
 
     test('icons are in the catalog and colors are unique per type', () async {

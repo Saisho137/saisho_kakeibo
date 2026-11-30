@@ -4,10 +4,11 @@ import 'package:saisho_kakeibo/core/theme/app_typography.dart';
 
 /// Light and dark themes. The device setting picks one by default.
 ///
-/// The identity is an amber-mustard ([AppTokens.brand]) in solid bars with
-/// dark ink, on a cream background that rests the eyes. Material's roles
-/// come from the same seed, so its controls (switches, text buttons) use a
-/// deeper amber that reads as text.
+/// The identity is an amber-mustard ([AppTokens.brand]) in solid bars
+/// with white ink outlined in dark ([AppTokens.onBrandShadows]), on a
+/// cream background that rests the eyes. Material's roles come from the
+/// same seed, so its controls (switches, text buttons) use a deeper amber
+/// that reads as text.
 abstract final class AppTheme {
   static const Color _seed = Color(0xFFE5A93B);
 
@@ -26,16 +27,40 @@ abstract final class AppTheme {
       seedColor: _seed,
       brightness: brightness,
     ).copyWith(surface: brightness == Brightness.light ? _cream : _night);
-    return ThemeData(
+    final base = ThemeData(
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colorScheme.surface,
       fontFamily: AppTypography.fontFamily,
+      extensions: [tokens],
+    );
+    final textTheme = base.textTheme;
+    final shadows = tokens.onBrandShadows;
+    final ink = IconThemeData(color: tokens.onBrand, shadows: shadows);
+    return base.copyWith(
       appBarTheme: AppBarTheme(
         backgroundColor: tokens.brand,
         foregroundColor: tokens.onBrand,
         surfaceTintColor: Colors.transparent,
+        iconTheme: ink,
+        actionsIconTheme: ink,
+        titleTextStyle: textTheme.titleLarge?.copyWith(
+          color: tokens.onBrand,
+          shadows: shadows,
+        ),
+        toolbarTextStyle: textTheme.bodyMedium?.copyWith(
+          color: tokens.onBrand,
+          shadows: shadows,
+        ),
       ),
-      extensions: [tokens],
+      // The tabs under a bar, on the brand too.
+      tabBarTheme: TabBarThemeData(
+        labelColor: tokens.onBrand,
+        unselectedLabelColor: tokens.onBrand.withValues(alpha: 0.8),
+        indicatorColor: tokens.onBrand,
+        dividerColor: Colors.transparent,
+        labelStyle: textTheme.titleSmall?.copyWith(shadows: shadows),
+        unselectedLabelStyle: textTheme.titleSmall?.copyWith(shadows: shadows),
+      ),
     );
   }
 }

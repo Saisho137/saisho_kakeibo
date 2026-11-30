@@ -149,7 +149,7 @@ El núcleo contable. Es la fase más grande: conviene dividirla en dos o tres PR
 - [x] Ícono de la app y pantalla de inicio (splash). (10c: ícono provisional en vectores, adaptativo y temático; splash del sistema en Android 12+.)
 - [x] Revisión de cobertura por capa y deuda técnica acumulada. (10c: 99,5 %; se quitó código y textos sin uso y comentarios de fases viejas.)
 
-## Fases 10d–10f — Identidad visual y retroalimentación de uso
+## Fases 10d–10g — Identidad visual y retroalimentación de uso
 
 Fase intermedia larga, antes de OAuth, a partir del uso real en el teléfono y con Monefy como referencia de estética (no de identidad): mismos contrastes, color sólido e iconografía de línea, pero con un **amarillo** propio en lugar de verde. Cada sub-fase es su rama y su PR; la lista crece con cada ronda de retroalimentación.
 
@@ -177,6 +177,15 @@ Fase intermedia larga, antes de OAuth, a partir del uso real en el teléfono y c
 - [x] **Error (ANR en el Poco X7):** la app dejaba de responder al animar el cambio de tema. `AppTokens.readable` (10e) buscaba el contraste en un ciclo sin tope y, sobre una superficie gris media de la animación, ningún color lo alcanza: en release los canales se recortan a [0, 1] y el ciclo no terminaba. Ahora da como mucho 10 pasos hacia el extremo de más contraste; prueba de regresión sobre toda la transición crema → noche.
 - [x] Los botones − ⇄ + quedan visibles con el historial abierto, como en Monefy: el historial deja de ser un panel modal y vive dentro del Home (`HistoryPanel`). El Balance sube hasta arriba siguiendo el dedo, con el historial debajo; tocarlo, arrastrarlo hacia abajo o *Atrás* lo cierran.
 - [x] Cuatro íconos del catálogo seguían rellenos aunque eran *outlined* (corazón, maletín, ayuda y estrella): pasan a sus versiones de línea.
+
+### 10g — Categorías, tinta de la marca, dona y periodos
+
+- [x] Paleta de colores propia, tomada de los íconos de Monefy, en lugar de los primarios de Material 600: 21 tonos suaves y algo apagados (`IconCatalog.palette`), con los colores sugeridos de cada ícono remapeados por tono y los pilares por defecto en cielo, rosa, lavanda y oro.
+- [x] Íconos que faltaban de Monefy: `sell` (Bills), `call` (Communications), `shopping_basket` (Food), `device_thermostat` (Health), `soap` (Toiletry) y `directions_run`. Los que ya había (carro, gancho, cubiertos, birrete, coctel, regalo, casa, dispositivos, huella, balón, taxi, tren y edificios) toman el color de Monefy.
+- [x] Categorías por defecto (personalizadas, no core): los 17 egresos de Monefy en su orden alfabético, con sus íconos, colores y pilar. Solo aplican a instalaciones nuevas.
+- [x] Tinta blanca sobre el ámbar (barras, pestañas, Balance e insignia del historial) con un borde oscuro delgado (`AppTokens.onBrandShadows`, sombras en ocho direcciones), porque la tinta oscura no convencía. El blanco solo no llega a 4,5:1 sobre el ámbar (2,1:1): la prueba de contraste mide el blanco contra su borde, y la de accesibilidad revisa el contraste del resto del texto, porque la guía de Flutter muestrea dos colores y no ve el borde.
+- [x] Líneas guía de la dona, como en Monefy: los íconos de categoría salen hacia los bordes del área disponible (`DonutGeometry.iconDistance`) y una línea delgada de su color los une con su sección, pasando por debajo del borde de pilares. En los costados, donde el ícono queda pegado al borde, no hay línea.
+- [x] Ruleta de periodos (`PeriodStrip`): las fechas de los periodos en una franja horizontal sobre la dona, la actual al centro y las vecinas asomándose a los lados. Se desliza sola, sin cambiar de periodo, y tocar una fecha lleva a ese periodo (uno vecino se desliza, uno lejano llega de una). También en el detalle de cuenta.
 
 ## Fase 11 — Google Sign-In y respaldo en Drive
 

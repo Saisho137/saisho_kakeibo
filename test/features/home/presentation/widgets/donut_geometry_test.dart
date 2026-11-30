@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saisho_kakeibo/features/home/domain/services/donut_data.dart';
@@ -60,6 +61,29 @@ void main() {
       expect(g.categoryRadius, 128);
       expect(g.pillarRadius, 152);
       expect(g.labelRadius, 178);
+    });
+
+    test('icons go out toward the bounds, with a leader line', () {
+      final g = DonutGeometry(
+        data: data,
+        size: 400,
+        ringWidth: 36,
+        borderWidth: 8,
+        borderHitWidth: 32,
+        iconSpace: 44,
+        bounds: const Size(400, 600),
+      );
+      expect(g.center, const Offset(200, 300));
+      // On the sides, as close as before and too close for a line.
+      expect(g.iconDistance(pi / 2), 178);
+      expect(g.leaderLine(pi / 2), isNull);
+      // At 12, up to the top edge, with a line from under the border.
+      expect(g.iconDistance(0), 278);
+      final (start, end) = g.leaderLine(0)!;
+      expect(start, const Offset(200, 300 - 146));
+      expect(end, const Offset(200, 300 - (278 - 22 + 4)));
+      // Toward a corner, as far as the side lets it.
+      expect(g.iconDistance(pi / 4), closeTo(178 * sqrt2, 0.001));
     });
 
     test('splits the circle by share, clockwise from 12', () {

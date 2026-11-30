@@ -8,7 +8,7 @@ import 'package:saisho_kakeibo/core/money/money_formatter.dart';
 import 'package:saisho_kakeibo/core/theme/app_spacing.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
-/// The Balance as a solid brand pill with dark ink, the currency code
+/// The Balance as a solid brand pill with outlined white ink, the currency code
 /// small (RF-17): on the Home, where it opens the history, and atop the
 /// history, where it closes it.
 class BalancePill extends StatelessWidget {
@@ -31,6 +31,7 @@ class BalancePill extends StatelessWidget {
     final tokens = context.tokens;
     final textTheme = context.textTheme;
     final ink = tokens.onBrand;
+    final shadows = tokens.onBrandShadows;
     final radius = BorderRadius.circular(tokens.radiusSmall);
     return Tooltip(
       message: tooltip,
@@ -60,15 +61,24 @@ class BalancePill extends StatelessWidget {
                         TextSpan(text: '${l10n.homeBalance} '),
                         TextSpan(
                           text: '${currency.code} ',
-                          style: textTheme.labelMedium?.copyWith(color: ink),
+                          style: textTheme.labelMedium?.copyWith(
+                            color: ink,
+                            shadows: shadows,
+                          ),
                         ),
                         TextSpan(
                           text: MoneyFormatter.format(balance, currency.format),
-                          style: textTheme.titleLarge?.copyWith(color: ink),
+                          style: textTheme.titleLarge?.copyWith(
+                            color: ink,
+                            shadows: shadows,
+                          ),
                         ),
                       ],
                     ),
-                    style: textTheme.titleMedium?.copyWith(color: ink),
+                    style: textTheme.titleMedium?.copyWith(
+                      color: ink,
+                      shadows: shadows,
+                    ),
                   ),
                 ),
               ),

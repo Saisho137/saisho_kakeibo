@@ -6,7 +6,8 @@ import 'package:saisho_kakeibo/core/theme/app_tokens.dart';
 
 /// The app's own colors stay readable in both themes (accessibility): the
 /// money colors are text (4.5:1, WCAG AA) and the icon glyphs sit on the
-/// palette colors (3:1 for graphics). The ink on the brand bars is text.
+/// palette colors (3:1 for graphics). The ink on the brand bars is text,
+/// outlined in dark.
 void main() {
   for (final theme in [AppTheme.light, AppTheme.dark]) {
     final tokens = theme.extension<AppTokens>()!;
@@ -67,11 +68,13 @@ void main() {
         }
       });
 
-      test('ink on the brand color', () {
+      test('ink on the brand color reads against its outline', () {
+        final outline = Color.alphaBlend(tokens.onBrandOutline, tokens.brand);
         expect(
-          AppTokens.contrast(tokens.onBrand, tokens.brand),
+          AppTokens.contrast(tokens.onBrand, outline),
           greaterThanOrEqualTo(4.5),
         );
+        expect(tokens.onBrandShadows, hasLength(8));
       });
 
       test('Material primary reads as text on the surface', () {

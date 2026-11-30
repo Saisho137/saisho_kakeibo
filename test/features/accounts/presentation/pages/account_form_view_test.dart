@@ -154,7 +154,7 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => cubit.iconChanged('restaurant', any())).called(1);
-      verify(() => cubit.colorChanged(0xFFE53935)).called(1);
+      verify(() => cubit.colorChanged(0xFFC94A4A)).called(1);
       verify(() => cubit.openingDateChanged(LocalDate(2026, 1, 15))).called(1);
     });
 

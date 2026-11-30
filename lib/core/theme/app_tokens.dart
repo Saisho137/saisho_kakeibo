@@ -11,6 +11,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
   const new({
     required this.brand,
     required this.onBrand,
+    required this.onBrandOutline,
     required this.income,
     required this.incomeAccent,
     required this.expense,
@@ -28,7 +29,8 @@ class AppTokens extends ThemeExtension<AppTokens> {
 
   static const AppTokens light = AppTokens(
     brand: Color(0xFFE5A93B),
-    onBrand: Color(0xFF34260A),
+    onBrand: Color(0xFFFFFFFF),
+    onBrandOutline: Color(0xB334260A),
     income: Color(0xFF127033),
     incomeAccent: Color(0xFF2E9E4E),
     expense: Color(0xFFBF2626),
@@ -46,7 +48,8 @@ class AppTokens extends ThemeExtension<AppTokens> {
 
   static const AppTokens dark = AppTokens(
     brand: Color(0xFFD99D33),
-    onBrand: Color(0xFF2B1F07),
+    onBrand: Color(0xFFFFFFFF),
+    onBrandOutline: Color(0xB32B1F07),
     income: Color(0xFF6FD08A),
     incomeAccent: Color(0xFF6FD08A),
     expense: Color(0xFFFF8A80),
@@ -65,8 +68,35 @@ class AppTokens extends ThemeExtension<AppTokens> {
   /// The app's amber-mustard: the bars and the Balance (RF-17).
   final Color brand;
 
-  /// Text and icons on [brand].
+  /// Text and icons on [brand]: white, which alone does not contrast
+  /// enough with it, so they carry [onBrandShadows].
   final Color onBrand;
+
+  /// The thin dark outline around [onBrand] that makes it readable.
+  final Color onBrandOutline;
+
+  /// A thin outline of [onBrandOutline], barely visible, drawn as
+  /// shadows on eight sides: text and icons on [brand] use it.
+  List<Shadow> get onBrandShadows => [
+    for (final (dx, dy) in _outlineOffsets)
+      Shadow(
+        color: onBrandOutline,
+        offset: Offset(dx * _outlineWidth, dy * _outlineWidth),
+        blurRadius: _outlineWidth,
+      ),
+  ];
+
+  static const double _outlineWidth = 0.6;
+  static const List<(double, double)> _outlineOffsets = [
+    (-1, -1),
+    (0, -1),
+    (1, -1),
+    (-1, 0),
+    (1, 0),
+    (-1, 1),
+    (0, 1),
+    (1, 1),
+  ];
 
   /// Income totals and text.
   final Color income;
@@ -155,6 +185,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
   AppTokens copyWith({
     Color? brand,
     Color? onBrand,
+    Color? onBrandOutline,
     Color? income,
     Color? incomeAccent,
     Color? expense,
@@ -172,6 +203,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     return AppTokens(
       brand: brand ?? this.brand,
       onBrand: onBrand ?? this.onBrand,
+      onBrandOutline: onBrandOutline ?? this.onBrandOutline,
       income: income ?? this.income,
       incomeAccent: incomeAccent ?? this.incomeAccent,
       expense: expense ?? this.expense,
@@ -194,6 +226,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
     return AppTokens(
       brand: Color.lerp(brand, other.brand, t)!,
       onBrand: Color.lerp(onBrand, other.onBrand, t)!,
+      onBrandOutline: Color.lerp(onBrandOutline, other.onBrandOutline, t)!,
       income: Color.lerp(income, other.income, t)!,
       incomeAccent: Color.lerp(incomeAccent, other.incomeAccent, t)!,
       expense: Color.lerp(expense, other.expense, t)!,
