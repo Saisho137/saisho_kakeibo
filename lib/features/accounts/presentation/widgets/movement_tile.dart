@@ -4,6 +4,7 @@ import 'package:saisho_kakeibo/core/money/currency.dart';
 import 'package:saisho_kakeibo/core/money/money.dart';
 import 'package:saisho_kakeibo/core/money/money_formatter.dart';
 import 'package:saisho_kakeibo/core/widgets/catalog_icon_avatar.dart';
+import 'package:saisho_kakeibo/core/widgets/money_text.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/entities/account.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
@@ -21,6 +22,8 @@ class MovementTile extends StatelessWidget {
     this.payee,
     this.otherAccount,
     this.onTap,
+    this.onLongPress,
+    this.selected = false,
     this.dot = false,
     super.key,
   });
@@ -34,6 +37,10 @@ class MovementTile extends StatelessWidget {
   /// The other side of a transfer.
   final Account? otherAccount;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+
+  /// Held down to act on it, such as deleting it from the history.
+  final bool selected;
 
   /// A compact row led by a dot of its type's color instead of the
   /// category icon, its amount in plain ink: the history's view by day.
@@ -72,6 +79,10 @@ class MovementTile extends StatelessWidget {
     );
     final tile = ListTile(
       onTap: onTap,
+      onLongPress: onLongPress,
+      selected: selected,
+      selectedColor: context.colors.onSurface,
+      selectedTileColor: tokens.brand.withValues(alpha: 0.3),
       visualDensity: dot ? VisualDensity.compact : null,
       minLeadingWidth: dot ? 16 : null,
       leading: dot
@@ -102,8 +113,9 @@ class MovementTile extends StatelessWidget {
       subtitle: details.isEmpty
           ? null
           : Text(details.join(' · '), overflow: TextOverflow.ellipsis),
-      trailing: Text(
-        '$sign$amount',
+      trailing: MoneyText(
+        amount: '$sign$amount',
+        code: currency.code,
         style: context.textTheme.titleSmall?.copyWith(
           color: dot ? context.colors.onSurface : color,
         ),

@@ -30,7 +30,7 @@
 | 8 | Deudas | RF-09 |
 | 9 | Entidades | RF-08 |
 | 10 | Pulido del MVP | RF-17, accesibilidad, rendimiento |
-| 10d–10f | Identidad visual y retroalimentación de uso | RF-01, RF-14, RF-17 |
+| 10d–10h | Identidad visual y retroalimentación de uso | RF-01, RF-06, RF-14, RF-17 |
 | 11 | Google Sign-In y respaldo en Drive | RF-12, RT-09 |
 | 12 | Release 1.0.0 | RT-01 |
 
@@ -149,7 +149,7 @@ El núcleo contable. Es la fase más grande: conviene dividirla en dos o tres PR
 - [x] Ícono de la app y pantalla de inicio (splash). (10c: ícono provisional en vectores, adaptativo y temático; splash del sistema en Android 12+.)
 - [x] Revisión de cobertura por capa y deuda técnica acumulada. (10c: 99,5 %; se quitó código y textos sin uso y comentarios de fases viejas.)
 
-## Fases 10d–10g — Identidad visual y retroalimentación de uso
+## Fases 10d–10h — Identidad visual y retroalimentación de uso
 
 Fase intermedia larga, antes de OAuth, a partir del uso real en el teléfono y con Monefy como referencia de estética (no de identidad): mismos contrastes, color sólido e iconografía de línea, pero con un **amarillo** propio en lugar de verde. Cada sub-fase es su rama y su PR; la lista crece con cada ronda de retroalimentación.
 
@@ -186,6 +186,19 @@ Fase intermedia larga, antes de OAuth, a partir del uso real en el teléfono y c
 - [x] Tinta blanca sobre el ámbar (barras, pestañas, Balance e insignia del historial) con un borde oscuro delgado (`AppTokens.onBrandShadows`, sombras en ocho direcciones), porque la tinta oscura no convencía. El blanco solo no llega a 4,5:1 sobre el ámbar (2,1:1): la prueba de contraste mide el blanco contra su borde, y la de accesibilidad revisa el contraste del resto del texto, porque la guía de Flutter muestrea dos colores y no ve el borde.
 - [x] Líneas guía de la dona, como en Monefy: los íconos de categoría salen hacia los bordes del área disponible (`DonutGeometry.iconDistance`) y una línea delgada de su color los une con su sección, pasando por debajo del borde de pilares. En los costados, donde el ícono queda pegado al borde, no hay línea.
 - [x] Ruleta de periodos (`PeriodStrip`): las fechas de los periodos en una franja horizontal sobre la dona, la actual al centro y las vecinas asomándose a los lados. Se desliza sola, sin cambiar de periodo, y tocar una fecha lleva a ese periodo (uno vecino se desliza, uno lejano llega de una). También en el detalle de cuenta.
+
+### 10h — Registro de movimientos e historial, al estilo Monefy
+
+- [x] Borde de la tinta blanca casi imperceptible: se siente el contraste con el ámbar sin que se note el borde (`AppTokens.onBrandShadows` de 0,6 a 0,35 dp y `onBrandOutline` al 60 %; el blanco sigue sobre 6:1 contra su borde).
+- [x] Caja del monto (`AmountBox`): cuadrícula de ancho completo en el color de la marca, con el monto centrado en tinta blanca, el resultado de las operaciones debajo, el ícono de la cuenta y su moneda a la izquierda y el borrar a la derecha. Tocar la cuenta despliega un menú de cuentas en el color de la marca, con scroll si son muchas (sale el campo *Account* del formulario).
+- [x] La fecha va arriba del monto, pequeña y centrada, en formato largo con el día de la semana (*Tuesday, December 1*); hoy por defecto.
+- [x] Campos anchos con ícono: entidad (tienda), nota (pluma), deuda, pendiente y pilar; *Starts period* con bandera.
+- [x] Barra superior: flecha de regresar en lugar de la X y el tipo de movimiento como título (*New expense*, *New income*, *Expense*, *Income*, *New transfer*). El ícono de repetir arriba a la derecha guarda el movimiento y abre el formulario de recurrentes ya existente, precargado con él (*Save and make recurring*); al cerrarlo se vuelve al Home. Reemplaza a *Make recurring*, que solo existía al editar.
+- [x] La categoría pasa de la barra superior a un recuadro ancho bajo el teclado, con su ícono y nombre, que la cambia (el formulario depende de ella, así que no se copia el flujo de Monefy de elegirla al final); *Save* queda a su derecha, bajo la columna de operaciones.
+- [x] Teclado: la tecla `=` resuelve las operaciones y el borrar se muda a la caja del monto (como Monefy). Teclas con borde del color de la marca y operadores teñidos con él.
+- [x] Transferencias con la misma distribución: la caja lleva la cuenta de origen; si las monedas difieren, una segunda caja con lo recibido; *To* como campo con ícono y su categoría en el recuadro de abajo.
+- [x] Montos de las listas con el código de la moneda pequeño delante (`MoneyText`, *COP 5.500*): filas y días del historial, vista por categoría, detalle de cuenta, deudas y entidades.
+- [x] Borrar desde el historial: dejar presionada una fila la selecciona (resaltada) y la barra del Home cambia a ← y papelera, con confirmación (`HistorySelectionCubit`). Con una fila seleccionada, tocar otra cambia la selección; *Atrás* o la flecha la sueltan antes de cerrar el historial.
 
 ## Fase 11 — Google Sign-In y respaldo en Drive
 

@@ -1,10 +1,12 @@
 import 'dart:math';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saisho_kakeibo/core/extensions/build_context_x.dart';
 import 'package:saisho_kakeibo/core/money/currency.dart';
 import 'package:saisho_kakeibo/core/money/money.dart';
 import 'package:saisho_kakeibo/core/theme/app_spacing.dart';
+import 'package:saisho_kakeibo/features/home/presentation/cubit/history_selection_cubit.dart';
 import 'package:saisho_kakeibo/features/home/presentation/widgets/balance_pill.dart';
 import 'package:saisho_kakeibo/features/home/presentation/widgets/history_view.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
@@ -17,7 +19,8 @@ typedef OpenHistory = void Function({MovementType? categoryType});
 /// The Home's page with the Balance under it (RF-17). Tapping the Balance
 /// or pulling it up slides it to the top with the history (RF-14) under
 /// it, over the page; the same, or back, brings it down again. Whatever
-/// goes below this panel, the entry buttons, stays in sight.
+/// goes below this panel, the entry buttons, stays in sight. Back first
+/// lets go of a movement held down in the history.
 class HistoryPanel extends StatefulWidget {
   const new({
     required this.balance,
@@ -41,7 +44,13 @@ class _HistoryPanelState extends State<HistoryPanel>
   late final AnimationController _progress = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 300),
-  )..addStatusListener((_) => setState(() {}));
+  )..addStatusListener(_statusChanged);
+
+  /// A closed history lets its selected movement go.
+  void _statusChanged(AnimationStatus status) {
+    if (status.isDismissed) context.read<HistorySelectionCubit>().clear();
+    setState(() {});
+  }
 
   /// Each opening starts a new history, with its view chosen afresh.
   int _openings = 0;
@@ -99,10 +108,17 @@ class _HistoryPanelState extends State<HistoryPanel>
     final l10n = context.l10n;
     final background = Theme.of(context).scaffoldBackgroundColor;
     final closed = _closed;
+    // Back lets a selected movement go first, then closes the history.
+    final selection = context.watch<HistorySelectionCubit>();
     return PopScope(
       canPop: closed,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _close();
+        if (didPop) return;
+        if (selection.state.selected != null) {
+          selection.clear();
+        } else {
+          _close();
+        }
       },
       child: ClipRect(
         child: CustomMultiChildLayout(

@@ -208,7 +208,7 @@ void main() {
       expect(find.text('Registered with 1.000.000'), findsOneWidget);
       expect(find.text('Survival · due day 5'), findsOneWidget);
       expect(find.text('Today'), findsOneWidget);
-      expect(find.text('-250.000'), findsOneWidget);
+      expect(find.text('COP -250.000'), findsOneWidget);
       expect(find.byTooltip('Delete debt'), findsNothing);
 
       await tester.tap(find.text('Debt payment'));

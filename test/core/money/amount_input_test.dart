@@ -30,6 +30,41 @@ void main() {
       expect(type([KeypadKey.add], cop).raw, '');
     });
 
+    test('= resolves the operations', () {
+      expect(
+        type([
+          KeypadKey.d1,
+          KeypadKey.d2,
+          KeypadKey.triple0,
+          KeypadKey.add,
+          KeypadKey.d5,
+          KeypadKey.equals,
+        ], cop).raw,
+        '12005',
+      );
+      expect(
+        type([
+          KeypadKey.d7,
+          KeypadKey.divide,
+          KeypadKey.d2,
+          KeypadKey.equals,
+        ], usd).raw,
+        '3.5',
+      );
+      // Nothing to resolve, or nothing it can.
+      expect(type([KeypadKey.d7, KeypadKey.equals], cop).raw, '7');
+      expect(
+        type([
+          KeypadKey.d7,
+          KeypadKey.divide,
+          KeypadKey.d0,
+          KeypadKey.equals,
+        ], cop).raw,
+        '7/0',
+      );
+      expect(KeypadKey.equals.isOperator, isFalse);
+    });
+
     test('replaces a leading zero', () {
       expect(type([KeypadKey.d0, KeypadKey.d7], cop).raw, '7');
     });

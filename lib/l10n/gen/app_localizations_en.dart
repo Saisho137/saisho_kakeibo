@@ -694,6 +694,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keypadBackspace => 'Delete';
 
   @override
+  String get keypadEquals => 'Equals';
+
+  @override
   String get keypadAdd => 'Plus';
 
   @override
@@ -1384,4 +1387,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get payeeNoMovements =>
       'No movements in this currency. Merge or delete this entity if you no longer need it.';
+
+  @override
+  String get movementNewExpenseTitle => 'New expense';
+
+  @override
+  String get movementNewIncomeTitle => 'New income';
+
+  @override
+  String get movementEditExpenseTitle => 'Expense';
+
+  @override
+  String get movementEditIncomeTitle => 'Income';
+
+  @override
+  String get movementSaveRecurring => 'Save and make recurring';
+
+  @override
+  String get movementChooseCategory => 'Choose category';
+
+  @override
+  String get movementChooseAccount => 'Choose account';
+
+  @override
+  String get movementChooseDate => 'Change date';
+
+  @override
+  String get historySelectionClear => 'Cancel selection';
 }

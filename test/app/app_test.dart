@@ -201,7 +201,7 @@ void main() {
 
       expect(find.text('50.000 COP'), findsOneWidget);
       expect(find.text('Balance adjustment'), findsOneWidget);
-      expect(find.text('+50.000'), findsOneWidget);
+      expect(find.text('COP +50.000'), findsOneWidget);
 
       await tester.disposeDriftStreams();
     });
@@ -264,7 +264,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Transfer'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(DropdownButtonFormField<int>).at(1));
+      await tester.tap(find.byType(DropdownButtonFormField<int>).first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cash · COP').last);
       await tester.pumpAndSettle();
@@ -280,7 +280,7 @@ void main() {
 
       await tester.tap(find.text('To Cash'));
       await tester.pumpAndSettle();
-      expect(find.text('COP 8.000'), findsOne);
+      expect(find.text('8.000'), findsOne);
       await tester.tap(find.byTooltip('Delete transfer'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete'));

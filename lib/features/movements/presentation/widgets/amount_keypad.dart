@@ -6,7 +6,8 @@ import 'package:saisho_kakeibo/core/theme/app_spacing.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
 /// The keypad of the quick entry with operations (RF-01). Its bottom-left
-/// key is `000` for currencies without decimals, or the decimal separator.
+/// key is `000` for currencies without decimals, or the decimal separator;
+/// `=` resolves the operations (backspace lives in the amount box).
 class AmountKeypad extends StatelessWidget {
   const new({required this.format, required this.onKey, super.key});
 
@@ -41,12 +42,12 @@ class AmountKeypad extends StatelessWidget {
       [
         extra,
         (KeypadKey.d0, '0'),
-        (KeypadKey.backspace, ''),
+        (KeypadKey.equals, '='),
         (KeypadKey.add, '+'),
       ],
     ];
     String? semantics(KeypadKey key) => switch (key) {
-      KeypadKey.backspace => l10n.keypadBackspace,
+      KeypadKey.equals => l10n.keypadEquals,
       KeypadKey.add => l10n.keypadAdd,
       KeypadKey.subtract => l10n.keypadSubtract,
       KeypadKey.multiply => l10n.keypadMultiply,
@@ -69,10 +70,7 @@ class AmountKeypad extends StatelessWidget {
                       excludeSemantics: semantics(key) != null,
                       child: _Key(
                         label: label,
-                        isOperator: key.isOperator,
-                        icon: key == KeypadKey.backspace
-                            ? Icons.backspace_outlined
-                            : null,
+                        isOperator: key.isOperator || key == KeypadKey.equals,
                         onTap: () => onKey(key),
                       ),
                     ),
@@ -85,36 +83,38 @@ class AmountKeypad extends StatelessWidget {
   }
 }
 
+/// A key outlined in the brand color, as the rest of the entry; the
+/// operators are tinted with it.
 class _Key extends StatelessWidget {
   const new({
     required this.label,
     required this.isOperator,
     required this.onTap,
-    this.icon,
   });
 
   final String label;
   final bool isOperator;
-  final IconData? icon;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
+    final tokens = context.tokens;
+    final radius = BorderRadius.circular(tokens.radiusSmall);
     return Material(
       color: isOperator
-          ? colors.secondaryContainer
-          : colors.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(context.tokens.radiusSmall),
+          ? tokens.brand.withValues(alpha: 0.18)
+          : Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: tokens.brand.withValues(alpha: 0.6)),
+      ),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(context.tokens.radiusSmall),
         child: SizedBox(
           height: 52,
           child: Center(
-            child: icon == null
-                ? Text(label, style: context.textTheme.titleLarge)
-                : Icon(icon),
+            child: Text(label, style: context.textTheme.titleLarge),
           ),
         ),
       ),

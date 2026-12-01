@@ -30,7 +30,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
   static const AppTokens light = AppTokens(
     brand: Color(0xFFE5A93B),
     onBrand: Color(0xFFFFFFFF),
-    onBrandOutline: Color(0xB334260A),
+    onBrandOutline: Color(0x9934260A),
     income: Color(0xFF127033),
     incomeAccent: Color(0xFF2E9E4E),
     expense: Color(0xFFBF2626),
@@ -49,7 +49,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
   static const AppTokens dark = AppTokens(
     brand: Color(0xFFD99D33),
     onBrand: Color(0xFFFFFFFF),
-    onBrandOutline: Color(0xB32B1F07),
+    onBrandOutline: Color(0x992B1F07),
     income: Color(0xFF6FD08A),
     incomeAccent: Color(0xFF6FD08A),
     expense: Color(0xFFFF8A80),
@@ -75,8 +75,9 @@ class AppTokens extends ThemeExtension<AppTokens> {
   /// The thin dark outline around [onBrand] that makes it readable.
   final Color onBrandOutline;
 
-  /// A thin outline of [onBrandOutline], barely visible, drawn as
-  /// shadows on eight sides: text and icons on [brand] use it.
+  /// A hairline outline of [onBrandOutline], drawn as shadows on eight
+  /// sides: text and icons on [brand] use it. It is meant to be felt, not
+  /// seen: the ink stands out from the amber without a visible border.
   List<Shadow> get onBrandShadows => [
     for (final (dx, dy) in _outlineOffsets)
       Shadow(
@@ -86,7 +87,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
       ),
   ];
 
-  static const double _outlineWidth = 0.6;
+  static const double _outlineWidth = 0.35;
   static const List<(double, double)> _outlineOffsets = [
     (-1, -1),
     (0, -1),

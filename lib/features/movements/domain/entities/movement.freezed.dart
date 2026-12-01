@@ -24,8 +24,8 @@ mixin _$Movement {
 /// between currencies.
  int? get toAmount;/// Required for incomes, expenses and transfers.
  int? get categoryId;/// Only incomes and expenses have one.
- int? get payeeId; String? get note;/// Debt the movement creates or pays (phase 8).
- int? get debtId;/// Template a pending movement was created from (phase 7).
+ int? get payeeId; String? get note;/// Debt the movement creates, pays or collects (RF-09).
+ int? get debtId;/// Template a pending movement was created from (RF-06).
  int? get recurringTemplateId;/// Waiting for confirmation. A pending income does not move the balance
 /// until confirmed (RF-06).
  bool get isPending;/// A salary that starts a period (RF-05).
@@ -261,9 +261,9 @@ class _Movement extends Movement {
 /// Only incomes and expenses have one.
 @override final  int? payeeId;
 @override final  String? note;
-/// Debt the movement creates or pays (phase 8).
+/// Debt the movement creates, pays or collects (RF-09).
 @override final  int? debtId;
-/// Template a pending movement was created from (phase 7).
+/// Template a pending movement was created from (RF-06).
 @override final  int? recurringTemplateId;
 /// Waiting for confirmation. A pending income does not move the balance
 /// until confirmed (RF-06).

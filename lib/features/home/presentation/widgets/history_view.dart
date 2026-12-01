@@ -13,9 +13,11 @@ import 'package:saisho_kakeibo/core/money/percentages.dart';
 import 'package:saisho_kakeibo/core/theme/app_spacing.dart';
 import 'package:saisho_kakeibo/core/time/local_date.dart';
 import 'package:saisho_kakeibo/core/widgets/catalog_icon_avatar.dart';
+import 'package:saisho_kakeibo/core/widgets/money_text.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/entities/accounts_x.dart';
 import 'package:saisho_kakeibo/features/accounts/presentation/widgets/movement_tile.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/categories_x.dart';
+import 'package:saisho_kakeibo/features/home/presentation/cubit/history_selection_cubit.dart';
 import 'package:saisho_kakeibo/features/home/presentation/cubit/home_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/periods/domain/entities/period.dart';
@@ -153,11 +155,12 @@ class _HistoryViewState extends State<HistoryView> {
           subtitle: Text(
             context.l10n.historyCategoryShare('${percents[index]}%', typeName),
           ),
-          trailing: Text(
-            MoneyFormatter.format(
+          trailing: MoneyText(
+            amount: MoneyFormatter.format(
               Money(amount, currency.code),
               currency.format,
             ),
+            code: currency.code,
             style: context.textTheme.titleSmall,
           ),
           children: [
@@ -184,6 +187,10 @@ class _HistoryViewState extends State<HistoryView> {
   }) {
     final (:movement, :accountId) = entry;
     final accounts = state.accounts ?? const [];
+    final selection = context.read<HistorySelectionCubit>();
+    final selecting = context.select<HistorySelectionCubit, Movement?>(
+      (cubit) => cubit.state.selected,
+    );
     return MovementTile(
       key: ValueKey(movement.id),
       movement: movement,
@@ -197,14 +204,20 @@ class _HistoryViewState extends State<HistoryView> {
             ? movement.toAccountId
             : movement.accountId,
       ),
-      onTap: () => unawaited(
-        context.push(switch (movement.type) {
-          MovementType.income ||
-          MovementType.expense => AppRoutes.editMovement(movement.id),
-          MovementType.transfer => AppRoutes.editTransfer(movement.id),
-          MovementType.adjustment => AppRoutes.accountDetail(accountId),
-        }),
-      ),
+      selected: selecting?.id == movement.id,
+      // Held down, it is selected for the bar's trash (as in Monefy);
+      // while one is, a tap selects instead of opening.
+      onLongPress: () => selection.toggle(movement),
+      onTap: selecting != null
+          ? () => selection.toggle(movement)
+          : () => unawaited(
+              context.push(switch (movement.type) {
+                MovementType.income ||
+                MovementType.expense => AppRoutes.editMovement(movement.id),
+                MovementType.transfer => AppRoutes.editTransfer(movement.id),
+                MovementType.adjustment => AppRoutes.accountDetail(accountId),
+              }),
+            ),
     );
   }
 }
@@ -313,8 +326,9 @@ class _DayHeader extends StatelessWidget {
                 Semantics(
                   label: l10n.historyDayBalance(amount),
                   excludeSemantics: true,
-                  child: Text(
-                    amount,
+                  child: MoneyText(
+                    amount: amount,
+                    code: currency.code,
                     style: textTheme.titleMedium?.copyWith(
                       color: net < 0 ? tokens.expense : tokens.income,
                     ),

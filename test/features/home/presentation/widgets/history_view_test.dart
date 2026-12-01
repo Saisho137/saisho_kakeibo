@@ -9,9 +9,11 @@ import 'package:saisho_kakeibo/core/settings/app_settings.dart';
 import 'package:saisho_kakeibo/core/time/local_date.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/entities/account.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
+import 'package:saisho_kakeibo/features/home/presentation/cubit/history_selection_cubit.dart';
 import 'package:saisho_kakeibo/features/home/presentation/cubit/home_cubit.dart';
 import 'package:saisho_kakeibo/features/home/presentation/widgets/history_view.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/usecases/delete_movement.dart';
 import 'package:saisho_kakeibo/features/payees/domain/entities/payee.dart';
 
 import '../../../../helpers/account_fixtures.dart';
@@ -19,9 +21,13 @@ import '../../../../helpers/category_fixtures.dart';
 import '../../../../helpers/helpers.dart';
 import '../../../../helpers/movement_fixtures.dart';
 
+class _MockDelete extends Mock implements DeleteMovement;
+
 void main() {
   late MockHomeCubit cubit;
   late MockGoRouter router;
+  late _MockDelete delete;
+  late HistorySelectionCubit selection;
 
   const cop = Currency(code: 'COP', symbol: r'$', format: CurrencyFormat.cop);
   final today = LocalDate.today();
@@ -77,6 +83,8 @@ void main() {
   );
 
   setUp(() {
+    delete = _MockDelete();
+    selection = HistorySelectionCubit(delete);
     cubit = MockHomeCubit();
     router = MockGoRouter();
     when(() => cubit.state).thenReturn(ready);
@@ -87,8 +95,11 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     addTearDown(tester.view.reset);
     await tester.pumpApp(
-      BlocProvider<HomeCubit>.value(
-        value: cubit,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<HomeCubit>.value(value: cubit),
+          BlocProvider<HistorySelectionCubit>.value(value: selection),
+        ],
         child: Scaffold(
           body: HistoryView(
             byCategory: categoryType != null,
@@ -117,10 +128,10 @@ void main() {
       // Each day's count and balance: the pending income waits.
       expect(find.text('2'), findsOneWidget);
       expect(find.text('3'), findsOneWidget);
-      expect(find.text('-1.000'), findsOneWidget);
-      expect(find.text('0'), findsOneWidget);
+      expect(find.text('COP -1.000'), findsOneWidget);
+      expect(find.text('COP 0'), findsOneWidget);
       expect(find.text('Uber'), findsOneWidget);
-      expect(find.text('-625'), findsOneWidget);
+      expect(find.text('COP -625'), findsOneWidget);
       expect(find.text('Pending'), findsOneWidget);
       expect(find.text('To Bank'), findsOneWidget);
       expect(find.text('Balance adjustment'), findsOneWidget);
@@ -151,12 +162,12 @@ void main() {
 
       expect(find.text('63% of Expenses'), findsOneWidget);
       expect(find.text('37% of Expenses'), findsOneWidget);
-      expect(find.text('625'), findsOneWidget);
+      expect(find.text('COP 625'), findsOneWidget);
 
       await tester.tap(find.text('Food'));
       await tester.pumpAndSettle();
-      expect(find.text('-625'), findsOneWidget);
-      expect(find.text('-375'), findsNothing);
+      expect(find.text('COP -625'), findsOneWidget);
+      expect(find.text('COP -375'), findsNothing);
 
       await tester.tap(find.text('Transfers'));
       await tester.pumpAndSettle();
@@ -180,6 +191,31 @@ void main() {
       await open(tester);
 
       expect(find.text('No movements in this period.'), findsOneWidget);
+    });
+
+    testWidgets('holding a movement selects it; then a tap selects', (
+      tester,
+    ) async {
+      await open(tester);
+      bool selected(String text) => tester
+          .widget<ListTile>(
+            find.ancestor(of: find.text(text), matching: find.byType(ListTile)),
+          )
+          .selected;
+
+      await tester.longPress(find.text('Food'));
+      await tester.pump();
+      expect(selected('Food'), isTrue);
+
+      await tester.tap(find.text('To Bank'));
+      await tester.pump();
+      expect(selected('Food'), isFalse);
+      expect(selected('To Bank'), isTrue);
+      verifyNever(() => router.push<Object?>(any()));
+
+      await tester.longPress(find.text('To Bank'));
+      await tester.pump();
+      expect(selection.state.selected, isNull);
     });
   });
 }

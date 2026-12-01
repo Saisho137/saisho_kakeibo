@@ -917,6 +917,10 @@
   "@keypadBackspace": {
     "description": "Semantic label of the keypad backspace key."
   },
+  "keypadEquals": "Equals",
+  "@keypadEquals": {
+    "description": "Semantic label of the keypad equals key, which resolves the operations."
+  },
   "keypadAdd": "Plus",
   "@keypadAdd": {
     "description": "Semantic label of the keypad plus key."
@@ -1900,5 +1904,41 @@
   "payeeNoMovements": "No movements in this currency. Merge or delete this entity if you no longer need it.",
   "@payeeNoMovements": {
     "description": "Entity detail without movements."
+  },
+  "movementNewExpenseTitle": "New expense",
+  "@movementNewExpenseTitle": {
+    "description": "Title of the form of a new expense."
+  },
+  "movementNewIncomeTitle": "New income",
+  "@movementNewIncomeTitle": {
+    "description": "Title of the form of a new income."
+  },
+  "movementEditExpenseTitle": "Expense",
+  "@movementEditExpenseTitle": {
+    "description": "Title of the form of a stored expense."
+  },
+  "movementEditIncomeTitle": "Income",
+  "@movementEditIncomeTitle": {
+    "description": "Title of the form of a stored income."
+  },
+  "movementSaveRecurring": "Save and make recurring",
+  "@movementSaveRecurring": {
+    "description": "Tooltip of the form's repeat action: it saves the movement and opens its recurring template."
+  },
+  "movementChooseCategory": "Choose category",
+  "@movementChooseCategory": {
+    "description": "Category button of the form before a category is picked."
+  },
+  "movementChooseAccount": "Choose account",
+  "@movementChooseAccount": {
+    "description": "Account selector of the amount box: tooltip, and its label before an account is picked."
+  },
+  "movementChooseDate": "Change date",
+  "@movementChooseDate": {
+    "description": "Tooltip of the date above the amount."
+  },
+  "historySelectionClear": "Cancel selection",
+  "@historySelectionClear": {
+    "description": "Back button of the Home's bar while a movement of the history is selected."
   }
 }

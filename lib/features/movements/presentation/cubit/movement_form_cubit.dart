@@ -183,9 +183,10 @@ class MovementFormCubit extends Cubit<MovementFormState> {
     await _suggestStart();
   }
 
-  /// A digit replaces a prefilled amount; an operator keeps it.
+  /// A digit replaces a prefilled amount; an operator or `=` keeps it.
   void keyPressed(KeypadKey key) {
-    final replace = state.amountSelected && !key.isOperator;
+    final replace =
+        state.amountSelected && !key.isOperator && key != KeypadKey.equals;
     final base = replace ? const AmountInput() : state.amount;
     _change(
       state.copyWith(
@@ -287,13 +288,21 @@ class MovementFormCubit extends Cubit<MovementFormState> {
       _change(state.copyWith(startsPeriod: value, startsPeriodTouched: true));
 
   /// Validates and saves. A pending movement is confirmed by saving it.
-  Future<void> submit() async {
+  /// [makeRecurring] asks the page to start a template from it once saved
+  /// (RF-06).
+  Future<void> submit({bool makeRecurring = false}) async {
     final (movement, errors) = _read(state);
     if (movement == null || errors.isNotEmpty) {
       emit(state.copyWith(errors: errors, showErrors: true));
       return;
     }
-    emit(state.copyWith(status: MovementFormStatus.saving, errors: {}));
+    emit(
+      state.copyWith(
+        status: MovementFormStatus.saving,
+        errors: {},
+        makeRecurring: makeRecurring,
+      ),
+    );
     final result = await _saveMovement(
       SaveMovementParams(
         movement,
@@ -302,7 +311,10 @@ class MovementFormCubit extends Cubit<MovementFormState> {
       ),
     );
     emit(switch (result) {
-      Ok() => state.copyWith(status: MovementFormStatus.saved),
+      Ok(:final value) => state.copyWith(
+        status: MovementFormStatus.saved,
+        savedId: value,
+      ),
       Err(:final failure) => state.copyWith(
         status: MovementFormStatus.editing,
         failure: failure,

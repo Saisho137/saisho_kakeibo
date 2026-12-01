@@ -8,6 +8,7 @@ import 'package:saisho_kakeibo/core/money/currency.dart';
 import 'package:saisho_kakeibo/core/settings/app_settings.dart';
 import 'package:saisho_kakeibo/core/theme/app_spacing.dart';
 import 'package:saisho_kakeibo/core/theme/app_typography.dart';
+import 'package:saisho_kakeibo/features/home/presentation/cubit/history_selection_cubit.dart';
 import 'package:saisho_kakeibo/features/home/presentation/cubit/home_cubit.dart';
 import 'package:saisho_kakeibo/features/home/presentation/widgets/donut/donut_chart.dart';
 import 'package:saisho_kakeibo/features/home/presentation/widgets/history_panel.dart';
@@ -28,8 +29,11 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => getIt<HomeCubit>()..load(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => getIt<HomeCubit>()..load()),
+        BlocProvider(create: (_) => getIt<HistorySelectionCubit>()),
+      ],
       child: const HomeView(),
     );
   }
@@ -41,69 +45,92 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return BlocBuilder<HomeCubit, HomeState>(
-      builder: (context, state) {
-        final currency = state.currency;
-        final balance = state.balance;
-        return Scaffold(
-          drawer: const QuickMenu(),
-          endDrawer: const NavigationMenu(),
-          appBar: AppBar(
-            leading: Builder(
-              builder: (context) => IconButton(
-                tooltip: l10n.homeQuickMenuTooltip,
-                icon: const Icon(Icons.menu_rounded),
-                onPressed: () => Scaffold.of(context).openDrawer(),
+    final selected = context.select<HistorySelectionCubit, Movement?>(
+      (cubit) => cubit.state.selected,
+    );
+    return BlocListener<HistorySelectionCubit, HistorySelectionState>(
+      listenWhen: (previous, current) =>
+          current.failure != null && previous.failure != current.failure,
+      listener: (context, state) => ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.genericError))),
+      child: BlocBuilder<HomeCubit, HomeState>(
+        builder: (context, state) {
+          final currency = state.currency;
+          final balance = state.balance;
+          return Scaffold(
+            drawer: const QuickMenu(),
+            endDrawer: const NavigationMenu(),
+            // A movement held down in the history turns the bar into its
+            // actions, as in Monefy.
+            appBar: selected == null
+                ? AppBar(
+                    leading: Builder(
+                      builder: (context) => IconButton(
+                        tooltip: l10n.homeQuickMenuTooltip,
+                        icon: const Icon(Icons.menu_rounded),
+                        onPressed: () => Scaffold.of(context).openDrawer(),
+                      ),
+                    ),
+                    titleSpacing: 0,
+                    title: _Title(filter: state.settings?.balanceFilter),
+                    actions: [
+                      Builder(
+                        builder: (context) => IconButton(
+                          tooltip: l10n.homeNavigationTooltip,
+                          icon: const Icon(Icons.more_vert_rounded),
+                          onPressed: () => Scaffold.of(context).openEndDrawer(),
+                        ),
+                      ),
+                    ],
+                  )
+                : AppBar(
+                    leading: IconButton(
+                      tooltip: l10n.historySelectionClear,
+                      icon: const Icon(Icons.arrow_back_rounded),
+                      onPressed: context.read<HistorySelectionCubit>().clear,
+                    ),
+                    actions: [_DeleteSelectedButton(movement: selected)],
+                  ),
+            body: switch (state.status) {
+              HomeStatus.loading => const Center(
+                child: CircularProgressIndicator(),
               ),
-            ),
-            titleSpacing: 0,
-            title: _Title(filter: state.settings?.balanceFilter),
-            actions: [
-              Builder(
-                builder: (context) => IconButton(
-                  tooltip: l10n.homeNavigationTooltip,
-                  icon: const Icon(Icons.more_vert_rounded),
-                  onPressed: () => Scaffold.of(context).openEndDrawer(),
-                ),
-              ),
-            ],
-          ),
-          body: switch (state.status) {
-            HomeStatus.loading => const Center(
-              child: CircularProgressIndicator(),
-            ),
-            HomeStatus.success when currency != null && balance != null =>
-              Column(
-                children: [
-                  Expanded(
-                    child: HistoryPanel(
-                      balance: balance,
-                      currency: currency,
-                      // A new period type or cutoff day starts over on today.
-                      pageBuilder: (context, openHistory) => PeriodPageView(
-                        key: ValueKey((
-                          state.settings?.periodType,
-                          state.settings?.cutoffDay,
-                        )),
-                        periods: state.periods,
-                        initialIndex: state.currentIndex,
-                        onPageChanged: context.read<HomeCubit>().periodSelected,
-                        itemBuilder: (context, period) => _PeriodPage(
-                          period: period,
-                          state: state,
-                          currency: currency,
-                          openHistory: openHistory,
+              HomeStatus.success when currency != null && balance != null =>
+                Column(
+                  children: [
+                    Expanded(
+                      child: HistoryPanel(
+                        balance: balance,
+                        currency: currency,
+                        // A new period type or cutoff day starts over on today.
+                        pageBuilder: (context, openHistory) => PeriodPageView(
+                          key: ValueKey((
+                            state.settings?.periodType,
+                            state.settings?.cutoffDay,
+                          )),
+                          periods: state.periods,
+                          initialIndex: state.currentIndex,
+                          onPageChanged: context
+                              .read<HomeCubit>()
+                              .periodSelected,
+                          itemBuilder: (context, period) => _PeriodPage(
+                            period: period,
+                            state: state,
+                            currency: currency,
+                            openHistory: openHistory,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const HomeActions(),
-                ],
-              ),
-            _ => Center(child: Text(l10n.genericError)),
-          },
-        );
-      },
+                    const HomeActions(),
+                  ],
+                ),
+              _ => Center(child: Text(l10n.genericError)),
+            },
+          );
+        },
+      ),
     );
   }
 }
@@ -149,6 +176,54 @@ class _Title extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Deletes the movement held down in the history, once confirmed.
+class _DeleteSelectedButton extends StatelessWidget {
+  const new({required this.movement});
+
+  final Movement movement;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final (title, message) = switch (movement.type) {
+      MovementType.adjustment => (
+        l10n.movementDeleteAdjustmentTitle,
+        l10n.movementDeleteAdjustmentMessage,
+      ),
+      MovementType.transfer => (
+        l10n.transferDeleteTitle,
+        l10n.movementDeleteMessage,
+      ),
+      _ => (l10n.movementDeleteTitle, l10n.movementDeleteMessage),
+    };
+    return IconButton(
+      tooltip: l10n.movementDeleteTooltip,
+      icon: const Icon(Icons.delete_outline_rounded),
+      onPressed: () async {
+        final selection = context.read<HistorySelectionCubit>();
+        final confirmed = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: Text(title),
+            content: Text(message),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: Text(l10n.actionCancel),
+              ),
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(true),
+                child: Text(l10n.actionDelete),
+              ),
+            ],
+          ),
+        );
+        if (confirmed ?? false) await selection.deleteSelected();
+      },
     );
   }
 }

@@ -285,6 +285,20 @@ void main() {
       expect(transfer.categoryId, 20);
       expect(transfer.note, 'ATM');
       expect(cubit.state.status, TransferFormStatus.saved);
+      expect(cubit.state.savedId, 1);
+      expect(cubit.state.makeRecurring, isFalse);
+    });
+
+    test('saves and asks for its recurring template', () async {
+      final cubit = await loaded();
+      await cubit.toChanged(1);
+      cubit.keyPressed(KeypadKey.d5);
+
+      await cubit.submit(makeRecurring: true);
+
+      expect(cubit.state.status, TransferFormStatus.saved);
+      expect(cubit.state.savedId, 1);
+      expect(cubit.state.makeRecurring, isTrue);
     });
 
     test('saves both amounts between currencies', () async {
