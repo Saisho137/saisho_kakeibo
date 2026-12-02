@@ -108,6 +108,21 @@ class SettingsView extends StatelessWidget {
                 const _AdvancedPeriods(),
                 SectionHeader(l10n.settingsSectionBalance),
                 const BalanceAccountsSection(),
+                // Monefy's carry over is on by default: turning it off is
+                // tucked away, as it is not the app's way.
+                ExpansionTile(
+                  title: Text(l10n.settingsAdvanced),
+                  children: [
+                    SwitchListTile(
+                      title: Text(l10n.settingsCarryOver),
+                      subtitle: Text(l10n.settingsCarryOverHint),
+                      value: settings.carryOver,
+                      onChanged: (enabled) => context
+                          .read<SettingsCubit>()
+                          .update((s) => s.copyWith(carryOver: enabled)),
+                    ),
+                  ],
+                ),
                 SectionHeader(l10n.settingsSectionCurrencies),
                 for (final currency in currencies)
                   CurrencyTile(

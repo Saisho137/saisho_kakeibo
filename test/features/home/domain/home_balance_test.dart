@@ -83,6 +83,22 @@ void main() {
       expect(result.balance, const Money(500, 'COP'));
     });
 
+    test('without carry over, the period starts from nothing', () {
+      final result = homeBalance(
+        accounts: accounts,
+        movements: [
+          movement(date: LocalDate(2026, 2, 27), amount: 40),
+          movement(date: LocalDate(2026, 3, 5), amount: 60),
+        ],
+        currencyCode: 'COP',
+        filter: BalanceFilter.cash,
+        period: march,
+        carryOver: false,
+      );
+      expect(result.carryOver, const Money(0, 'COP'));
+      expect(result.balance, const Money(-60, 'COP'));
+    });
+
     test('leaves out what comes after the period', () {
       final result = balance(
         BalanceFilter.cash,

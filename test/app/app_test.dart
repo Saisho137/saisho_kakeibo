@@ -441,7 +441,7 @@ void main() {
 
       await tester.goTo('Settings');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Advanced'));
+      await tester.tap(find.text('Advanced').first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Start new period now'));
       await tester.pumpAndSettle();
@@ -460,7 +460,7 @@ void main() {
       // Undoing that start takes its pending movement away too.
       await tester.goTo('Settings');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Advanced'));
+      await tester.tap(find.text('Advanced').first);
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Undo this start'));
       await tester.pumpAndSettle();

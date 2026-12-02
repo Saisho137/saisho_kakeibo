@@ -33,17 +33,19 @@ typedef PeriodBalance = ({Money carryOver, Money balance});
 
 /// The Home Balance of [period] (RF-17): what the accounts in the Balance
 /// in [currencyCode], narrowed by the quick menu's [filter], hold at its
-/// end. Its carry over is what they held as it started,
-/// with the opening balance of any account opened by its end, so that
+/// end. Its carry over is what they held as it started, with
+/// the opening balance of any account opened by its end, so that
 /// the carry over plus the period's movements make the Balance. Each
 /// movement moves them as the account balances count it: a pending
-/// income does not until confirmed.
+/// income does not until confirmed. Without [carryOver], the period
+/// starts from nothing: its Balance is only its own movements.
 PeriodBalance homeBalance({
   required List<Account> accounts,
   required Iterable<Movement> movements,
   required String currencyCode,
   required BalanceFilter filter,
   required Period period,
+  bool carryOver = true,
 }) {
   final end = period.end;
   bool byEnd(LocalDate date) => end == null || !date.isAfter(end);
@@ -54,25 +56,25 @@ PeriodBalance homeBalance({
           filter.keeps(a))
         a.id,
   };
-  var carryOver = 0;
+  var carried = 0;
   var during = 0;
   for (final a in accounts) {
-    if (kept.contains(a.id) && byEnd(a.openingDate)) {
-      carryOver += a.openingBalance;
+    if (carryOver && kept.contains(a.id) && byEnd(a.openingDate)) {
+      carried += a.openingBalance;
     }
   }
   for (final m in movements) {
     if (!byEnd(m.date)) continue;
     final effect = _effect(m, kept);
     if (m.date.isBefore(period.start)) {
-      carryOver += effect;
+      if (carryOver) carried += effect;
     } else {
       during += effect;
     }
   }
   return (
-    carryOver: Money(carryOver, currencyCode),
-    balance: Money(carryOver + during, currencyCode),
+    carryOver: Money(carried, currencyCode),
+    balance: Money(carried + during, currencyCode),
   );
 }
 

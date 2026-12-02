@@ -228,6 +228,7 @@ La grilla de categorías deja de ser un paso aparte: el cambio de pantalla era l
     - Por día va en el primer día del periodo y suma a su contador y a su balance.
     - Por categoría encabeza *Income*, o *Expenses* si es negativo, sin porcentaje.
   - Los totales del centro de la dona siguen siendo solo los ingresos y gastos del periodo.
+  - Interruptor *Carry over* en Settings → Balance → *Advanced*, prendido por defecto y escondido porque no es el uso pensado. Apagado, cada periodo arranca de cero: el Balance son solo sus movimientos, sin saldos de apertura. Columna `settings.carry_over` agregada al esquema 1 sin migración, porque aún no hay instalaciones con datos que conservar.
 - [x] Con el historial abierto, deslizarlo a los lados cambia de periodo como en el Home. `PeriodPageView` sin franja de fechas, sincronizado con el de la página por `index`.
 
 ## Fase 11 — Google Sign-In y respaldo en Drive

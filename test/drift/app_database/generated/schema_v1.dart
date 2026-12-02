@@ -176,6 +176,14 @@ class Settings extends Table with TableInfo {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
+  late final GeneratedColumn<int> carryOver = GeneratedColumn<int>(
+    'carry_over',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (carry_over IN (0, 1))',
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -188,6 +196,7 @@ class Settings extends Table with TableInfo {
     themeMode,
     balanceFilter,
     backupsToKeep,
+    carryOver,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;

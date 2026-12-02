@@ -985,6 +985,14 @@
   "@transferDeleteTitle": {
     "description": "Title of the transfer delete confirmation."
   },
+  "settingsCarryOver": "Carry over",
+  "@settingsCarryOver": {
+    "description": "Switch that starts each period with what the previous one left, as in Monefy."
+  },
+  "settingsCarryOverHint": "Each period starts with what the previous one left. Off, the Balance shows only the period's movements.",
+  "@settingsCarryOverHint": {
+    "description": "Explains the carry over switch."
+  },
   "settingsAdvanced": "Advanced",
   "@settingsAdvanced": {
     "description": "Collapsed group of rarely used period actions."

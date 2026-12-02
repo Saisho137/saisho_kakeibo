@@ -1408,6 +1408,18 @@ abstract class AppLocalizations {
   /// **'Delete this transfer?'**
   String get transferDeleteTitle;
 
+  /// Switch that starts each period with what the previous one left, as in Monefy.
+  ///
+  /// In en, this message translates to:
+  /// **'Carry over'**
+  String get settingsCarryOver;
+
+  /// Explains the carry over switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Each period starts with what the previous one left. Off, the Balance shows only the period\'s movements.'**
+  String get settingsCarryOverHint;
+
   /// Collapsed group of rarely used period actions.
   ///
   /// In en, this message translates to:

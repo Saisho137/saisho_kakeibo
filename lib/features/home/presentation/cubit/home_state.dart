@@ -196,6 +196,7 @@ abstract class HomeState with _$HomeState {
       currencyCode: code,
       filter: settings.balanceFilter,
       period: period,
+      carryOver: settings.carryOver,
     );
   }
 }

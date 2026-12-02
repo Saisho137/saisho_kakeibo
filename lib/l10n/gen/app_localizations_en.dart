@@ -746,6 +746,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transferDeleteTitle => 'Delete this transfer?';
 
   @override
+  String get settingsCarryOver => 'Carry over';
+
+  @override
+  String get settingsCarryOverHint =>
+      'Each period starts with what the previous one left. Off, the Balance shows only the period\'s movements.';
+
+  @override
   String get settingsAdvanced => 'Advanced';
 
   @override
