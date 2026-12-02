@@ -898,6 +898,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get historyCarryOver => 'Carry over';
+
+  @override
   String get historyEmpty => 'No movements in this period.';
 
   @override

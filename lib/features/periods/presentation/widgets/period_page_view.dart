@@ -9,18 +9,27 @@ import 'package:saisho_kakeibo/features/periods/presentation/widgets/period_labe
 /// like a photo gallery. Above, a strip with the periods' dates that
 /// scrolls on its own; tapping one goes to it. It opens on
 /// [initialIndex]; give it a new key to open there again, such as when the
-/// period type changes.
+/// period type changes. A new [index] moves it there, so that two of them
+/// show the same period, such as the Home and its history.
 class PeriodPageView extends StatefulWidget {
   const new({
     required this.periods,
     required this.initialIndex,
     required this.itemBuilder,
+    this.index,
     this.onPageChanged,
+    this.strip = true,
     super.key,
   });
 
   final List<Period> periods;
   final int initialIndex;
+
+  /// The period to show, when something else picks it.
+  final int? index;
+
+  /// Whether the strip of dates goes above the pages.
+  final bool strip;
   final Widget Function(BuildContext context, Period period) itemBuilder;
   final ValueChanged<Period>? onPageChanged;
 
@@ -33,6 +42,19 @@ class _PeriodPageViewState extends State<PeriodPageView> {
     initialPage: widget.initialIndex,
   );
   late int _index = widget.initialIndex;
+
+  @override
+  void didUpdateWidget(PeriodPageView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final index = widget.index;
+    if (index == null || index == _index) return;
+    // After the frame, as moving reports the page to whoever builds this.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _controller.hasClients && index != _index) {
+        _controller.jumpToPage(index);
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -62,19 +84,19 @@ class _PeriodPageViewState extends State<PeriodPageView> {
   @override
   Widget build(BuildContext context) {
     final periods = widget.periods;
+    final pages = PageView.builder(
+      controller: _controller,
+      reverse: true,
+      itemCount: periods.length,
+      onPageChanged: _pageChanged,
+      itemBuilder: (context, index) =>
+          widget.itemBuilder(context, periods[index]),
+    );
+    if (!widget.strip) return pages;
     return Column(
       children: [
         PeriodStrip(periods: periods, selected: _index, onSelected: _go),
-        Expanded(
-          child: PageView.builder(
-            controller: _controller,
-            reverse: true,
-            itemCount: periods.length,
-            onPageChanged: _pageChanged,
-            itemBuilder: (context, index) =>
-                widget.itemBuilder(context, periods[index]),
-          ),
-        ),
+        Expanded(child: pages),
       ],
     );
   }

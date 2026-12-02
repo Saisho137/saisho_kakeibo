@@ -10,6 +10,8 @@ import 'package:saisho_kakeibo/features/home/presentation/cubit/history_selectio
 import 'package:saisho_kakeibo/features/home/presentation/widgets/balance_pill.dart';
 import 'package:saisho_kakeibo/features/home/presentation/widgets/history_view.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
+import 'package:saisho_kakeibo/features/periods/domain/entities/period.dart';
+import 'package:saisho_kakeibo/features/periods/presentation/widgets/period_page_view.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
 /// Opens the history: by day or, with [categoryType], by category of
@@ -20,17 +22,26 @@ typedef OpenHistory = void Function({MovementType? categoryType});
 /// or pulling it up slides it to the top with the history (RF-14) under
 /// it, over the page; the same, or back, brings it down again. Whatever
 /// goes below this panel, the entry buttons, stays in sight. Back first
-/// lets go of a movement held down in the history.
+/// lets go of a movement held down in the history. Swiping the history
+/// sideways goes to another period, as on the page.
 class HistoryPanel extends StatefulWidget {
   const new({
     required this.balance,
     required this.currency,
+    required this.periods,
+    required this.index,
+    required this.onPeriodChanged,
     required this.pageBuilder,
     super.key,
   });
 
   final Money balance;
   final Currency currency;
+
+  /// The periods, newest first, and the one on screen.
+  final List<Period> periods;
+  final int index;
+  final ValueChanged<Period> onPeriodChanged;
 
   /// The page under the history, which may open it (the totals do).
   final Widget Function(BuildContext context, OpenHistory open) pageBuilder;
@@ -139,10 +150,21 @@ class _HistoryPanelState extends State<HistoryPanel>
                 id: _Slot.history,
                 child: Material(
                   color: background,
-                  child: HistoryView(
+                  child: PeriodPageView(
                     key: ValueKey(_openings),
-                    byCategory: _byCategory,
-                    categoryType: _categoryType,
+                    periods: widget.periods,
+                    initialIndex: widget.index,
+                    index: widget.index,
+                    strip: false,
+                    onPageChanged: (period) {
+                      selection.clear();
+                      widget.onPeriodChanged(period);
+                    },
+                    itemBuilder: (context, period) => HistoryView(
+                      period: period,
+                      byCategory: _byCategory,
+                      categoryType: _categoryType,
+                    ),
                   ),
                 ),
               ),

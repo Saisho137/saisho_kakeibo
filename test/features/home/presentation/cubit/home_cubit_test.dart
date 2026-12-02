@@ -12,7 +12,6 @@ import 'package:saisho_kakeibo/core/settings/app_settings.dart';
 import 'package:saisho_kakeibo/core/time/local_date.dart';
 import 'package:saisho_kakeibo/core/usecase/usecase.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/entities/account.dart';
-import 'package:saisho_kakeibo/features/accounts/domain/usecases/watch_account_balances.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/usecases/watch_accounts.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
 import 'package:saisho_kakeibo/features/categories/domain/usecases/watch_categories.dart';
@@ -38,8 +37,6 @@ class _MockWatchSettings extends Mock implements WatchSettings;
 
 class _MockWatchAccounts extends Mock implements WatchAccounts;
 
-class _MockWatchBalances extends Mock implements WatchAccountBalances;
-
 class _MockWatchCurrencies extends Mock implements WatchCurrencies;
 
 class _MockWatchMovements extends Mock implements WatchMovements;
@@ -59,7 +56,6 @@ class _MockWatchDebts extends Mock implements WatchDebts;
 void main() {
   late _MockWatchSettings watchSettings;
   late _MockWatchAccounts watchAccounts;
-  late _MockWatchBalances watchBalances;
   late _MockWatchCurrencies watchCurrencies;
   late _MockWatchMovements watchMovements;
   late _MockWatchStarts watchStarts;
@@ -72,7 +68,12 @@ void main() {
   const cop = Currency(code: 'COP', symbol: r'$', format: CurrencyFormat.cop);
   const usd = Currency(code: 'USD', symbol: r'US$', format: CurrencyFormat.usd);
   const eur = Currency(code: 'EUR', symbol: '€', format: CurrencyFormat.usd);
-  final cash = account(id: 1, type: AccountType.cash, includeInBalance: true);
+  final cash = account(
+    id: 1,
+    type: AccountType.cash,
+    includeInBalance: true,
+    openingBalance: 500,
+  );
   final card = account(id: 2, type: AccountType.creditCard);
   final dollars = account(id: 3, currencyCode: 'USD');
 
@@ -84,7 +85,6 @@ void main() {
   setUp(() {
     watchSettings = _MockWatchSettings();
     watchAccounts = _MockWatchAccounts();
-    watchBalances = _MockWatchBalances();
     watchCurrencies = _MockWatchCurrencies();
     watchMovements = _MockWatchMovements();
     watchStarts = _MockWatchStarts();
@@ -105,8 +105,6 @@ void main() {
         .thenAnswer((_) => Stream.value(const AppSettings()));
     when(() => watchAccounts(any()))
         .thenAnswer((_) => Stream.value([cash, card, dollars]));
-    when(() => watchBalances(any()))
-        .thenAnswer((_) => Stream.value({1: 500, 2: -300, 3: 9}));
     when(() => watchCurrencies(any()))
         .thenAnswer((_) => Stream.value([cop, usd, eur]));
     when(() => watchMovements(any())).thenAnswer((_) => Stream.value([]));
@@ -116,7 +114,6 @@ void main() {
   HomeCubit buildCubit() => HomeCubit(
     watchSettings: watchSettings,
     watchAccounts: watchAccounts,
-    watchBalances: watchBalances,
     watchCurrencies: watchCurrencies,
     watchMovements: watchMovements,
     watchPeriodStarts: watchStarts,
@@ -138,7 +135,10 @@ void main() {
         expect(state.today, LocalDate.today());
         expect(state.currency, cop);
         expect(state.currencyOptions, [cop, usd]);
-        expect(state.balance, const Money(500, 'COP'));
+        expect(
+          state.balanceOf(state.visiblePeriod!)?.balance,
+          const Money(500, 'COP'),
+        );
         expect(state.periods, hasLength(1));
         expect(state.currentIndex, 0);
       },
@@ -154,7 +154,10 @@ void main() {
       },
       verify: (cubit) {
         expect(cubit.state.currency, usd);
-        expect(cubit.state.balance, const Money(0, 'USD'));
+        expect(
+          cubit.state.balanceOf(cubit.state.visiblePeriod!)?.balance,
+          const Money(0, 'USD'),
+        );
       },
     );
 
@@ -219,7 +222,7 @@ void main() {
     test('has nothing to show before loading', () {
       const state = HomeState();
       expect(state.currency, isNull);
-      expect(state.balance, isNull);
+      expect(state.balanceOf(Period(start: movementDay)), isNull);
       expect(state.periods, isEmpty);
       expect(state.currentIndex, 0);
       expect(

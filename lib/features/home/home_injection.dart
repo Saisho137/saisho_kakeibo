@@ -8,7 +8,6 @@ void registerHomeDependencies(GetIt getIt) {
     () => HomeCubit(
       watchSettings: getIt(),
       watchAccounts: getIt(),
-      watchBalances: getIt(),
       watchCurrencies: getIt(),
       watchMovements: getIt(),
       watchPeriodStarts: getIt(),

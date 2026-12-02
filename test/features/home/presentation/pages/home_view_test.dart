@@ -49,7 +49,6 @@ void main() {
     today: today,
     settings: const AppSettings(),
     accounts: [cash, bank, dollars],
-    balances: const {1: 4250000, 2: 0, 3: 0},
     currencies: const [cop, usd],
     categories: [category(id: 10, name: 'Food')],
     pillars: pillars,
@@ -130,7 +129,7 @@ void main() {
       expect(find.text('2.040.000'), findsOneWidget);
       expect(find.text('1.200.000'), findsOneWidget);
       expect(
-        find.text('Balance COP 4.250.000', findRichText: true),
+        find.text('Balance COP 2.959.223', findRichText: true),
         findsOneWidget,
       );
     });

@@ -1194,6 +1194,10 @@
       }
     }
   },
+  "historyCarryOver": "Carry over",
+  "@historyCarryOver": {
+    "description": "Row of the history with what the period carried over from the one before, as in Monefy."
+  },
   "historyEmpty": "No movements in this period.",
   "@historyEmpty": {
     "description": "Empty history."

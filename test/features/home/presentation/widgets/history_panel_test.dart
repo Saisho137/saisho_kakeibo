@@ -42,7 +42,6 @@ void main() {
         today: today,
         settings: const AppSettings(),
         accounts: [account(id: 1)],
-        balances: const {},
         currencies: const [cop],
         categories: [
           category(id: 10, name: 'Food'),
@@ -50,7 +49,11 @@ void main() {
         ],
         pillars: pillars,
         periodStarts: [today.addDays(-1)],
-        movements: [movement(categoryId: 10, amount: 625, date: today)],
+        movements: [
+          movement(categoryId: 10, amount: 625, date: today),
+          // An older period, to swipe to.
+          movement(id: 2, categoryId: 10, amount: 9, date: today.addDays(-5)),
+        ],
       ),
     );
   });
@@ -71,6 +74,9 @@ void main() {
                 child: HistoryPanel(
                   balance: const Money(1000, 'COP'),
                   currency: cop,
+                  periods: cubit.state.periods,
+                  index: cubit.state.currentIndex,
+                  onPeriodChanged: cubit.periodSelected,
                   pageBuilder: (context, open) => Center(
                     child: TextButton(
                       onPressed: () => open(categoryType: MovementType.income),
@@ -134,6 +140,25 @@ void main() {
       await tester.tap(find.byTooltip('By day'));
       await tester.pumpAndSettle();
       expect(find.byType(SegmentedButton<MovementType>), findsNothing);
+    });
+
+    testWidgets('swiping the history goes to another period', (tester) async {
+      await pumpPanel(tester);
+      await tester.tap(find.byTooltip('History'));
+      await tester.pumpAndSettle();
+      expect(find.text('COP -625'), findsWidgets);
+      expect(find.text('COP -9'), findsNothing);
+
+      // Newest first: swiping right goes back in time, as on the page.
+      await tester.fling(
+        find.byType(HistoryView).first,
+        const Offset(600, 0),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      final older = cubit.state.periods.last;
+      verify(() => cubit.periodSelected(older)).called(1);
+      expect(find.text('COP -9'), findsWidgets);
     });
 
     testWidgets('the page opens it by category of a type', (tester) async {

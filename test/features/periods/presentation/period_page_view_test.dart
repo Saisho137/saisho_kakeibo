@@ -82,5 +82,35 @@ void main() {
       final width = tester.getSize(find.byType(PeriodStrip)).width;
       expect(centerOf(tester, '2025'), closeTo(width / 2, 0.5));
     });
+
+    testWidgets('a new index moves it there, without its strip', (
+      tester,
+    ) async {
+      final index = ValueNotifier(0);
+      addTearDown(index.dispose);
+      final shown = <Period>[];
+      await tester.pumpApp(
+        Scaffold(
+          body: ValueListenableBuilder(
+            valueListenable: index,
+            builder: (context, value, _) => PeriodPageView(
+              periods: periods,
+              initialIndex: 0,
+              index: value,
+              strip: false,
+              onPageChanged: shown.add,
+              itemBuilder: (context, period) =>
+                  Center(child: Text('Page ${period.start.year}')),
+            ),
+          ),
+        ),
+      );
+      expect(find.byType(PeriodStrip), findsNothing);
+
+      index.value = 3;
+      await tester.pumpAndSettle();
+      expect(find.text('Page 2023'), findsOneWidget);
+      expect(shown, [periods[3]]);
+    });
   });
 }

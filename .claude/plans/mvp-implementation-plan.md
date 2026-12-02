@@ -220,6 +220,15 @@ La grilla de categorías deja de ser un paso aparte: el cambio de pantalla era l
     - Los campos del registro usan *hint* en vez de etiqueta flotante, como Monefy: el ícono queda alineado con el valor y no entre la etiqueta y el valor.
     - Los desplegables y el calendario de la fecha llevan su ícono corrido lo medido.
     - El residuo de ~0,8 dp entre íconos de 24 dp y texto de 16 px es de las métricas de la fuente y es el mismo de Material. No se corrige: bajar todo el texto descentraría los textos que van solos, como las teclas.
+- [x] Balance por periodo con *Carry over*, como Monefy (RF-17):
+  - El Balance es el del periodo en pantalla: lo que tienen al final del periodo las cuentas incluidas en el Balance, con la moneda y el filtro activos. Antes era el saldo de hoy, igual en todos los periodos.
+  - El *Carry over* es lo que tenían al empezar el periodo, junto con el saldo de apertura de las cuentas abiertas hasta su final. Así, *Carry over* más los movimientos del periodo da el Balance.
+  - Se calcula en memoria (`homeBalance`), sin movimientos guardados ni cambio de esquema; editar un periodo viejo corrige todos los siguientes. El Home deja de leer `watchBalances`.
+  - En el historial es una fila sin movimiento detrás:
+    - Por día va en el primer día del periodo y suma a su contador y a su balance.
+    - Por categoría encabeza *Income*, o *Expenses* si es negativo, sin porcentaje.
+  - Los totales del centro de la dona siguen siendo solo los ingresos y gastos del periodo.
+- [x] Con el historial abierto, deslizarlo a los lados cambia de periodo como en el Home. `PeriodPageView` sin franja de fechas, sincronizado con el de la página por `index`.
 
 ## Fase 11 — Google Sign-In y respaldo en Drive
 

@@ -1672,6 +1672,12 @@ abstract class AppLocalizations {
   /// **'Balance of the day: {amount}'**
   String historyDayBalance(String amount);
 
+  /// Row of the history with what the period carried over from the one before, as in Monefy.
+  ///
+  /// In en, this message translates to:
+  /// **'Carry over'**
+  String get historyCarryOver;
+
   /// Empty history.
   ///
   /// In en, this message translates to:

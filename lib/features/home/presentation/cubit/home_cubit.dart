@@ -6,13 +6,11 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:saisho_kakeibo/core/error/failure.dart';
 import 'package:saisho_kakeibo/core/error/result.dart';
 import 'package:saisho_kakeibo/core/money/currency.dart';
-import 'package:saisho_kakeibo/core/money/money.dart';
 import 'package:saisho_kakeibo/core/settings/app_settings.dart';
 import 'package:saisho_kakeibo/core/time/local_date.dart';
 import 'package:saisho_kakeibo/core/usecase/usecase.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/entities/account.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/entities/accounts_x.dart';
-import 'package:saisho_kakeibo/features/accounts/domain/usecases/watch_account_balances.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/usecases/watch_accounts.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/categories_x.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
@@ -44,7 +42,6 @@ class HomeCubit extends Cubit<HomeState> {
   new({
     required this._watchSettings,
     required this._watchAccounts,
-    required this._watchBalances,
     required this._watchCurrencies,
     required this._watchMovements,
     required this._watchPeriodStarts,
@@ -57,7 +54,6 @@ class HomeCubit extends Cubit<HomeState> {
 
   final WatchSettings _watchSettings;
   final WatchAccounts _watchAccounts;
-  final WatchAccountBalances _watchBalances;
   final WatchCurrencies _watchCurrencies;
   final WatchMovements _watchMovements;
   final WatchPeriodStarts _watchPeriodStarts;
@@ -79,10 +75,6 @@ class HomeCubit extends Cubit<HomeState> {
       }, onError: _failed),
       _watchAccounts(const NoParams()).listen(
         (accounts) => _received(state.copyWith(accounts: accounts)),
-        onError: _failed,
-      ),
-      _watchBalances(const NoParams()).listen(
-        (balances) => _received(state.copyWith(balances: balances)),
         onError: _failed,
       ),
       _watchCurrencies(const NoParams()).listen(
@@ -138,7 +130,6 @@ class HomeCubit extends Cubit<HomeState> {
     final ready =
         next.settings != null &&
         next.accounts != null &&
-        next.balances != null &&
         next.currencies.isNotEmpty &&
         next.movements != null &&
         next.periodStarts != null &&

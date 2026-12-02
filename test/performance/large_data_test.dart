@@ -133,7 +133,6 @@ void main() {
         today: LocalDate.today(),
         settings: const AppSettings(),
         accounts: accounts,
-        balances: const {},
         currencies: const [cop],
         movements: movements,
         periodStarts: const [],
@@ -145,11 +144,12 @@ void main() {
       report('Home periods', await time(() async => home.periods), compute);
       final period = home.visiblePeriod!;
       report(
-        'Home page (totals + donut)',
+        'Home page (totals + donut + Balance)',
         await time(() async {
           home
             ..totalsOf(period)
-            ..donutOf(period);
+            ..donutOf(period)
+            ..balanceOf(period);
         }),
         compute,
       );
