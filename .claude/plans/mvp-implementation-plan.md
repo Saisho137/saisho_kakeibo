@@ -212,6 +212,15 @@ La grilla de categorías deja de ser un paso aparte: el cambio de pantalla era l
 - [x] Cuadro *+ Add* al final de la grilla: crea una categoría del tipo y vuelve con ella elegida.
 - [x] Categoría base *Other income* (`CategoryRole.otherIncome`), contraparte de *Uncategorized* en los ingresos y destino por defecto al borrar una categoría de ingreso. Reemplaza a *Extra income* (personalizada, borrable) en instalaciones nuevas; `CategoriesSeed.ensureCore` la agrega al abrir la app en instalaciones existentes, sin cambio de esquema.
 
+- [x] Retroalimentación en el teléfono:
+  - Caja del monto más baja: de 104 a 84 dp. El lado de la cuenta se encoge con texto grande.
+  - Borde de la tinta blanca en un ámbar oscuro opaco del matiz de la marca, `#875A06` (blanco 6,0:1). El negro translúcido se mezclaba con el ámbar en un oliva turbio.
+  - Centrado vertical medido sobre la tinta, con Roboto Flex, en todas las vistas:
+    - Un ícono de prefijo ya no hace más alto el campo, porque el texto, alineado arriba, quedaba 8,5 dp por encima del ícono. Se arregla en el tema (`prefixIconConstraints`) y cubre el buscador del registro y el de entidades.
+    - Los campos del registro usan *hint* en vez de etiqueta flotante, como Monefy: el ícono queda alineado con el valor y no entre la etiqueta y el valor.
+    - Los desplegables y el calendario de la fecha llevan su ícono corrido lo medido.
+    - El residuo de ~0,8 dp entre íconos de 24 dp y texto de 16 px es de las métricas de la fuente y es el mismo de Material. No se corrige: bajar todo el texto descentraría los textos que van solos, como las teclas.
+
 ## Fase 11 — Google Sign-In y respaldo en Drive
 
 Lo último del MVP (RF-12, RT-09).

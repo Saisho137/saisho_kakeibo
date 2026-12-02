@@ -330,7 +330,7 @@ class _Fields extends StatelessWidget {
                 ],
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.draw_outlined),
-                  labelText: l10n.movementNote,
+                  hintText: l10n.movementNote,
                 ),
               ),
               if (state.isSalary)
@@ -395,7 +395,7 @@ class _PayeeField extends StatelessWidget {
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.storefront_outlined),
-              labelText: state.alwaysNewDebt
+              hintText: state.alwaysNewDebt
                   ? l10n.movementDebtName
                   : l10n.movementPayee,
               errorText: !missing
@@ -484,8 +484,8 @@ class _DebtSection extends StatelessWidget {
               ],
               onChanged: cubit.debtChanged,
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.handshake_outlined),
-                labelText: l10n.movementDebt,
+                prefixIcon: const DropdownFieldIcon(Icons.handshake_outlined),
+                hintText: l10n.movementDebt,
                 errorText: missing && !state.createsDebt
                     ? l10n.movementErrorDebt
                     : null,
@@ -505,7 +505,7 @@ class _DebtSection extends StatelessWidget {
             ],
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.pending_outlined),
-              labelText: l10n.movementDebtPending,
+              hintText: l10n.movementDebtPending,
               helperText: l10n.movementDebtPendingHint,
             ),
             onChanged: cubit.debtPendingChanged,
@@ -520,8 +520,8 @@ class _DebtSection extends StatelessWidget {
               ],
               onChanged: cubit.debtPillarChanged,
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.view_column_outlined),
-                labelText: l10n.movementDebtPillar,
+                prefixIcon: const DropdownFieldIcon(Icons.view_column_outlined),
+                hintText: l10n.movementDebtPillar,
                 errorText: errors.contains(MovementError.missingDebtPillar)
                     ? l10n.movementErrorDebtPillar
                     : null,

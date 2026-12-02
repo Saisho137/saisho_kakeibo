@@ -63,7 +63,6 @@ class EntryCategoryGrid extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: l10n.entrySearchHint,
                 prefixIcon: const Icon(Icons.search_rounded),
-                isDense: true,
               ),
             ),
           ),
