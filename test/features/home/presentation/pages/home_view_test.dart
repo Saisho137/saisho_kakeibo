@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:saisho_kakeibo/core/error/failure.dart';
+import 'package:saisho_kakeibo/core/error/result.dart';
 import 'package:saisho_kakeibo/core/money/currency.dart';
 import 'package:saisho_kakeibo/core/money/currency_format.dart';
 import 'package:saisho_kakeibo/core/settings/app_settings.dart';
@@ -11,11 +13,13 @@ import 'package:saisho_kakeibo/core/theme/app_spacing.dart';
 import 'package:saisho_kakeibo/core/time/local_date.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/entities/account.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
+import 'package:saisho_kakeibo/features/home/presentation/cubit/history_selection_cubit.dart';
 import 'package:saisho_kakeibo/features/home/presentation/cubit/home_cubit.dart';
 import 'package:saisho_kakeibo/features/home/presentation/pages/home_page.dart';
 import 'package:saisho_kakeibo/features/home/presentation/widgets/balance_pill.dart';
 import 'package:saisho_kakeibo/features/home/presentation/widgets/donut/donut_chart.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/usecases/delete_movement.dart';
 import 'package:saisho_kakeibo/features/settings/presentation/cubit/settings_cubit.dart';
 
 import '../../../../helpers/account_fixtures.dart';
@@ -24,10 +28,14 @@ import '../../../../helpers/debt_fixtures.dart';
 import '../../../../helpers/helpers.dart';
 import '../../../../helpers/movement_fixtures.dart';
 
+class _MockDelete extends Mock implements DeleteMovement;
+
 void main() {
   late MockHomeCubit homeCubit;
   late MockSettingsCubit settingsCubit;
   late MockGoRouter router;
+  late _MockDelete delete;
+  late HistorySelectionCubit selection;
 
   const cop = Currency(code: 'COP', symbol: r'$', format: CurrencyFormat.cop);
   const usd = Currency(code: 'USD', symbol: r'US$', format: CurrencyFormat.usd);
@@ -64,6 +72,8 @@ void main() {
   setUpAll(() => registerFallbackValue((AppSettings s) => s));
 
   setUp(() {
+    delete = _MockDelete();
+    selection = HistorySelectionCubit(delete);
     homeCubit = MockHomeCubit();
     settingsCubit = MockSettingsCubit();
     router = MockGoRouter();
@@ -82,6 +92,7 @@ void main() {
         providers: [
           BlocProvider<HomeCubit>.value(value: homeCubit),
           BlocProvider<SettingsCubit>.value(value: settingsCubit),
+          BlocProvider<HistorySelectionCubit>.value(value: selection),
         ],
         child: const HomeView(),
       ),
@@ -305,6 +316,72 @@ void main() {
       await tester.pumpAndSettle();
 
       verify(() => homeCubit.periodSelected(ready.periods.last)).called(1);
+    });
+
+    testWidgets('a movement held down in the history can be deleted', (
+      tester,
+    ) async {
+      when(() => delete(any())).thenAnswer((_) async => const Ok(null));
+      await pumpView(tester);
+      await tester.tap(find.byTooltip('History'));
+      await tester.pumpAndSettle();
+
+      await tester.longPress(find.text('Food').last);
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.menu_rounded), findsNothing);
+
+      // Cancelling the dialog keeps it.
+      await tester.tap(find.byTooltip('Delete movement'));
+      await tester.pumpAndSettle();
+      expect(find.text('Delete this movement?'), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      verifyNever(() => delete(any()));
+
+      await tester.tap(find.byTooltip('Delete movement'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      verify(() => delete(2)).called(1);
+      expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
+    });
+
+    testWidgets('the bar lets a held movement go', (tester) async {
+      await pumpView(tester);
+      selection.toggle(ready.movements!.first);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Cancel selection'));
+      await tester.pumpAndSettle();
+      expect(selection.state.selected, isNull);
+      expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
+    });
+
+    testWidgets('names what it deletes and says when it fails', (tester) async {
+      when(() => delete(any()))
+          .thenAnswer((_) async => const Err(DatabaseFailure('x')));
+      await pumpView(tester);
+
+      for (final (held, title) in [
+        (ready.movements![2], 'Delete this transfer?'),
+        (
+          movement(id: 9, type: MovementType.adjustment),
+          'Delete this adjustment?',
+        ),
+      ]) {
+        selection.toggle(held);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Delete movement'));
+        await tester.pumpAndSettle();
+        expect(find.text(title), findsOneWidget);
+        await tester.tap(find.text('Delete'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Something went wrong. Please try again.'),
+          findsOneWidget,
+        );
+        selection.clear();
+      }
     });
   });
 }

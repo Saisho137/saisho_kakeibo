@@ -35,6 +35,12 @@ abstract class TransferFormState with _$TransferFormState {
 
     /// Last failure of a save or delete, shown once by the UI.
     Failure? failure,
+
+    /// The transfer's id once saved.
+    int? savedId,
+
+    /// Whether the save goes on to a recurring template (RF-06).
+    @Default(false) bool makeRecurring,
   }) = _TransferFormState;
 
   const new _();

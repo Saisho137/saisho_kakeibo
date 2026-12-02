@@ -22,7 +22,10 @@ enum KeypadKey {
   subtract,
   multiply,
   divide,
-  backspace;
+  backspace,
+
+  /// Replaces the operations with their result.
+  equals;
 
   bool get isOperator =>
       this == add || this == subtract || this == multiply || this == divide;
@@ -69,6 +72,10 @@ final class AmountInput {
     switch (key) {
       case KeypadKey.backspace:
         return isEmpty ? this : AmountInput(raw.substring(0, raw.length - 1));
+      case KeypadKey.equals:
+        if (!hasOperator) return this;
+        final result = evaluate(format);
+        return result == null ? this : AmountInput.fromMinor(result, format);
       case KeypadKey.decimal:
         if (format.decimals == 0 || dot >= 0) return this;
         return AmountInput('$raw${current.isEmpty ? '0' : ''}.');

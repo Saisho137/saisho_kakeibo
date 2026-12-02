@@ -159,9 +159,9 @@ void main() {
       expect(find.text('Yesterday'), findsOneWidget);
       expect(find.text('Eating out'), findsOneWidget);
       expect(find.text('Uber'), findsOneWidget);
-      expect(find.text('-1.000'), findsNWidgets(2));
+      expect(find.text('COP -1.000'), findsNWidgets(2));
       expect(find.text('March · Pending'), findsOneWidget);
-      expect(find.text('+4.000'), findsOneWidget);
+      expect(find.text('COP +4.000'), findsOneWidget);
       expect(find.text('To Fund'), findsOneWidget);
       expect(find.text('Sun, Jan 5, 2025'), findsNothing);
 
@@ -176,9 +176,9 @@ void main() {
       expect(find.textContaining('Jan 1, 2025 – '), findsOneWidget);
       expect(find.text('Sun, Jan 5, 2025'), findsOneWidget);
       expect(find.text('From Visa'), findsOneWidget);
-      expect(find.text('+500'), findsOneWidget);
+      expect(find.text('COP +500'), findsOneWidget);
       expect(find.text('Balance adjustment'), findsOneWidget);
-      expect(find.text('+30'), findsOneWidget);
+      expect(find.text('COP +30'), findsOneWidget);
       expect(find.text('Today'), findsNothing);
     });
 

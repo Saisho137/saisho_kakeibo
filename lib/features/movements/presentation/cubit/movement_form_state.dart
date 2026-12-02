@@ -55,6 +55,12 @@ abstract class MovementFormState with _$MovementFormState {
 
     /// Last failure of a save or delete, shown once by the UI.
     Failure? failure,
+
+    /// The movement's id once saved.
+    int? savedId,
+
+    /// Whether the save goes on to a recurring template (RF-06).
+    @Default(false) bool makeRecurring,
   }) = _MovementFormState;
 
   const new _();

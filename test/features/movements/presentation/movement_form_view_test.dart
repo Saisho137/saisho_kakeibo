@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:saisho_kakeibo/core/error/failure.dart';
@@ -69,6 +70,10 @@ void main() {
 
   setUpAll(() => registerFallbackValue(movementDay));
 
+  /// The date above the amount, with its weekday.
+  String longDate(LocalDate day) =>
+      DateFormat.MMMMEEEEd('en').format(day.toDateTime());
+
   Future<void> pumpView(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     addTearDown(tester.view.reset);
@@ -101,10 +106,12 @@ void main() {
 
     await pumpView(tester);
 
+    expect(find.text('New expense'), findsOneWidget);
     expect(find.text('Eating out'), findsOneWidget);
-    expect(find.text('COP 12.000 + 3.000'), findsOneWidget);
+    expect(find.text('COP'), findsOneWidget);
+    expect(find.text('12.000 + 3.000'), findsOneWidget);
     expect(find.text('= 15.000'), findsOneWidget);
-    expect(find.text('Today'), findsOneWidget);
+    expect(find.text(longDate(LocalDate.today())), findsOneWidget);
     expect(find.text('000'), findsOneWidget);
     expect(find.byTooltip('Delete movement'), findsNothing);
     expect(find.text('Starts period'), findsNothing);
@@ -112,12 +119,14 @@ void main() {
     await tester.tap(find.text('7'));
     await tester.tap(find.text('000'));
     await tester.tap(find.bySemanticsLabel('Plus'));
-    await tester.tap(find.bySemanticsLabel('Delete'));
+    await tester.tap(find.bySemanticsLabel('Equals'));
+    await tester.tap(find.byTooltip('Delete'));
     await tester.tap(find.text('Save'));
 
     verify(() => cubit.keyPressed(KeypadKey.d7)).called(1);
     verify(() => cubit.keyPressed(KeypadKey.triple0)).called(1);
     verify(() => cubit.keyPressed(KeypadKey.add)).called(1);
+    verify(() => cubit.keyPressed(KeypadKey.equals)).called(1);
     verify(() => cubit.keyPressed(KeypadKey.backspace)).called(1);
     verify(() => cubit.submit()).called(1);
   });
@@ -131,7 +140,8 @@ void main() {
     await tester.tap(find.text(','));
 
     verify(() => cubit.keyPressed(KeypadKey.decimal)).called(1);
-    expect(find.text('USD 0'), findsOneWidget);
+    expect(find.text('USD'), findsOneWidget);
+    expect(find.text('0'), findsWidgets);
   });
 
   testWidgets('changes category, account, payee, note and date', (
@@ -146,10 +156,11 @@ void main() {
     await tester.pumpAndSettle();
     verify(() => cubit.categoryChanged(11)).called(1);
 
-    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    // The account sits in the amount box; its menu lists them all.
+    await tester.tap(find.byTooltip('Choose account'));
     await tester.pumpAndSettle();
-    expect(find.text('↳ Fund'), findsWidgets);
-    await tester.tap(find.text('Wallet · USD').last);
+    expect(find.text('↳ Fund'), findsOneWidget);
+    await tester.tap(find.text('Wallet'));
     await tester.pumpAndSettle();
     verify(() => cubit.accountChanged(3)).called(1);
 
@@ -163,7 +174,7 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(1), 'Taxi');
     verify(() => cubit.noteChanged('Taxi')).called(1);
 
-    await tester.tap(find.text('Today'));
+    await tester.tap(find.byTooltip('Change date'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
@@ -203,8 +214,9 @@ void main() {
     await pumpView(tester);
 
     expect(find.text('Enter an amount above zero.'), findsOneWidget);
-    expect(find.text('Pick a category.'), findsWidgets);
+    expect(find.text('Pick a category.'), findsOneWidget);
     expect(find.text('Pick an account.'), findsOneWidget);
+    expect(find.text('?'), findsOneWidget);
   });
 
   testWidgets('a pending movement is confirmed and can be deleted', (
@@ -219,7 +231,8 @@ void main() {
     );
 
     await pumpView(tester);
-    expect(find.text('Yesterday'), findsOneWidget);
+    expect(find.text('Expense'), findsOneWidget);
+    expect(find.text(longDate(LocalDate.today().addDays(-1))), findsOneWidget);
     expect(find.text('Confirm'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Delete movement'));
@@ -236,14 +249,54 @@ void main() {
     verify(() => cubit.delete()).called(1);
   });
 
-  testWidgets('a stored movement can become recurring', (tester) async {
-    when(() => router.push<Object?>(any())).thenAnswer((_) async => null);
-    when(() => cubit.state)
-        .thenReturn(ready.copyWith(original: movement(id: 7)));
+  testWidgets('the repeat action saves it as recurring', (tester) async {
+    when(() => cubit.submit(makeRecurring: true)).thenAnswer((_) async {});
+    when(() => cubit.state).thenReturn(
+      ready.copyWith(
+        type: MovementType.income,
+        original: movement(id: 7, type: MovementType.income),
+      ),
+    );
 
     await pumpView(tester);
-    await tester.tap(find.byTooltip('Make recurring'));
-    verify(() => router.push<Object?>('/recurring/new?from=7')).called(1);
+    expect(find.text('Income'), findsOneWidget);
+    await tester.tap(find.byTooltip('Save and make recurring'));
+    verify(() => cubit.submit(makeRecurring: true)).called(1);
+  });
+
+  testWidgets('a movement of a template has no repeat action', (tester) async {
+    when(() => cubit.state).thenReturn(
+      ready.copyWith(
+        original: movement(id: 7).copyWith(recurringTemplateId: 2),
+      ),
+    );
+
+    await pumpView(tester);
+    expect(find.byTooltip('Save and make recurring'), findsNothing);
+  });
+
+  testWidgets('saved as recurring, it opens the template and goes back', (
+    tester,
+  ) async {
+    when(() => router.push<Object?>(any())).thenAnswer((_) async => null);
+    whenListen(
+      cubit,
+      Stream.value(
+        ready.copyWith(
+          status: MovementFormStatus.saved,
+          makeRecurring: true,
+          savedId: 9,
+        ),
+      ),
+      initialState: ready.copyWith(type: MovementType.income),
+    );
+
+    await pumpView(tester);
+    expect(find.text('New income'), findsOneWidget);
+    await tester.pump();
+
+    verify(() => router.push<Object?>('/recurring/new?from=9')).called(1);
+    verify(() => router.pop<bool>(true)).called(1);
   });
 
   testWidgets('hides the keypad while the system keyboard is open', (

@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:saisho_kakeibo/core/error/failure.dart';
@@ -99,25 +100,27 @@ void main() {
 
     await pumpView(tester);
     expect(find.text('New transfer'), findsOneWidget);
-    expect(find.text('COP 5.000 + 1.000'), findsOneWidget);
+    expect(find.text('5.000 + 1.000'), findsOneWidget);
     expect(find.text('= 6.000'), findsOneWidget);
     expect(find.text('Received'), findsNothing);
+    expect(find.text('Choose category'), findsOneWidget);
 
     await tester.tap(find.text('7'));
-    await tester.tap(find.byType(DropdownButtonFormField<int>).at(1));
+    await tester.tap(find.byType(DropdownButtonFormField<int>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('↳ Fund').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButtonFormField<int>).at(0));
+    // What leaves, from the account in the amount box.
+    await tester.tap(find.byTooltip('Choose account'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cash · COP').last);
+    await tester.tap(find.text('Cash'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButtonFormField<int>).at(2));
+    await tester.tap(find.byTooltip('Change category'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Between accounts').last);
+    await tester.tap(find.text('Between accounts'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField), 'ATM');
-    await tester.tap(find.text('Today'));
+    await tester.tap(find.byTooltip('Change date'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
@@ -144,14 +147,22 @@ void main() {
     );
 
     await pumpView(tester);
-    expect(find.text('USD 10,5'), findsOneWidget);
-    expect(find.text('COP 42.000'), findsOneWidget);
+    expect(find.text('Sent'), findsOneWidget);
+    expect(find.text('Received'), findsOneWidget);
+    expect(find.text('USD'), findsOneWidget);
+    expect(find.text('10,5'), findsOneWidget);
+    expect(find.text('COP'), findsOneWidget);
+    expect(find.text('42.000'), findsOneWidget);
     expect(find.text('000'), findsOneWidget);
 
-    await tester.tap(find.text('Sent'));
+    await tester.tap(find.text('10,5'));
     verify(() => cubit.editingToChanged(value: false)).called(1);
-    await tester.tap(find.text('Received'));
+    await tester.tap(find.text('42.000'));
     verify(() => cubit.editingToChanged(value: true)).called(1);
+    // Each box's backspace types into it.
+    await tester.tap(find.byTooltip('Delete').first);
+    verify(() => cubit.editingToChanged(value: false)).called(1);
+    verify(() => cubit.keyPressed(KeypadKey.backspace)).called(1);
   });
 
   testWidgets('a transfer inside one account explains the total', (
@@ -199,7 +210,7 @@ void main() {
 
     await pumpView(tester);
 
-    expect(find.text('Pick two different accounts.'), findsNWidgets(2));
+    expect(find.text('Pick two different accounts.'), findsOneWidget);
   });
 
   testWidgets('edits and deletes a stored transfer', (tester) async {
@@ -230,7 +241,7 @@ void main() {
   });
 
   testWidgets('a stored transfer can become recurring', (tester) async {
-    when(() => router.push<Object?>(any())).thenAnswer((_) async => null);
+    when(() => cubit.submit(makeRecurring: true)).thenAnswer((_) async {});
     when(() => cubit.state).thenReturn(
       ready.copyWith(
         original: movement(id: 9, type: MovementType.transfer, isPending: true),
@@ -240,8 +251,31 @@ void main() {
 
     await pumpView(tester);
     expect(find.text('Confirm'), findsOneWidget);
-    await tester.tap(find.byTooltip('Make recurring'));
+    await tester.tap(find.byTooltip('Save and make recurring'));
+    verify(() => cubit.submit(makeRecurring: true)).called(1);
+  });
+
+  testWidgets('saved as recurring, it opens the template and goes back', (
+    tester,
+  ) async {
+    when(() => router.push<Object?>(any())).thenAnswer((_) async => null);
+    whenListen(
+      cubit,
+      Stream.value(
+        ready.copyWith(
+          status: TransferFormStatus.saved,
+          makeRecurring: true,
+          savedId: 9,
+        ),
+      ),
+      initialState: ready,
+    );
+
+    await pumpView(tester);
+    await tester.pump();
+
     verify(() => router.push<Object?>('/recurring/new?from=9')).called(1);
+    verify(() => router.pop<bool>(true)).called(1);
   });
 
   testWidgets('a transfer of a template is already recurring', (tester) async {
@@ -256,7 +290,7 @@ void main() {
     );
 
     await pumpView(tester);
-    expect(find.byTooltip('Make recurring'), findsNothing);
+    expect(find.byTooltip('Save and make recurring'), findsNothing);
   });
 
   testWidgets('shows yesterday and hides the keypad with the keyboard', (
@@ -269,7 +303,13 @@ void main() {
 
     await pumpView(tester);
 
-    expect(find.text('Yesterday'), findsOneWidget);
+    expect(
+      find.text(
+        DateFormat.MMMMEEEEd('en')
+            .format(LocalDate.today().addDays(-1).toDateTime()),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('000'), findsNothing);
   });
 

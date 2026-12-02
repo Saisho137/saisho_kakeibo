@@ -6,18 +6,19 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saisho_kakeibo/app/di/injector.dart';
 import 'package:saisho_kakeibo/app/router/app_routes.dart';
-import 'package:saisho_kakeibo/core/extensions/build_context_x.dart';
+import 'package:saisho_kakeibo/core/money/amount_input.dart';
 import 'package:saisho_kakeibo/core/money/money.dart';
 import 'package:saisho_kakeibo/core/money/money_formatter.dart';
 import 'package:saisho_kakeibo/core/theme/app_spacing.dart';
 import 'package:saisho_kakeibo/core/time/local_date.dart';
-import 'package:saisho_kakeibo/core/widgets/catalog_icon_avatar.dart';
 import 'package:saisho_kakeibo/core/widgets/form_parts.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/movement_form_cubit.dart';
+import 'package:saisho_kakeibo/features/movements/presentation/widgets/amount_box.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/widgets/amount_keypad.dart';
+import 'package:saisho_kakeibo/features/movements/presentation/widgets/entry_parts.dart';
 import 'package:saisho_kakeibo/features/recurring/domain/rules/recurring_rules.dart';
 import 'package:saisho_kakeibo/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
@@ -75,10 +76,22 @@ class MovementFormView extends StatelessWidget {
       listeners: [
         BlocListener<MovementFormCubit, MovementFormState>(
           listenWhen: (previous, current) => previous.status != current.status,
-          listener: (context, state) {
-            if (state.status
-                case MovementFormStatus.saved || MovementFormStatus.deleted) {
-              context.pop(true);
+          listener: (context, state) async {
+            switch (state) {
+              // "Save and make recurring" opens the template's form on top
+              // and leaves once it closes (RF-06).
+              case MovementFormState(
+                status: MovementFormStatus.saved,
+                makeRecurring: true,
+                savedId: final id?,
+              ):
+                await context.push(AppRoutes.newRecurring(fromMovementId: id));
+                if (context.mounted) context.pop(true);
+              case MovementFormState(
+                status: MovementFormStatus.saved || MovementFormStatus.deleted,
+              ):
+                context.pop(true);
+              case _:
             }
           },
         ),
@@ -91,126 +104,59 @@ class MovementFormView extends StatelessWidget {
         ),
       ],
       child: BlocBuilder<MovementFormCubit, MovementFormState>(
-        builder: (context, state) => Scaffold(
-          appBar: AppBar(
-            leading: const CloseButton(),
-            title:
-                state.status == MovementFormStatus.loading ||
-                    state.status == MovementFormStatus.notFound
-                ? null
-                : _CategoryTitle(state: state),
-            actions: [
-              // A movement of a template is already recurring; loans never
-              // repeat.
-              if (state.original
-                  case Movement(:final id, recurringTemplateId: null)
-                  when RecurringRules.allows(
-                    state.category?.role ?? CategoryRole.custom,
-                  ))
-                IconButton(
-                  tooltip: l10n.movementMakeRecurring,
-                  icon: const Icon(Icons.event_repeat_rounded),
-                  onPressed: () =>
-                      context.push(AppRoutes.newRecurring(fromMovementId: id)),
-                ),
-              if (state.isEditing) const _DeleteButton(),
-            ],
-          ),
-          body: switch (state.status) {
-            MovementFormStatus.loading => const Center(
-              child: CircularProgressIndicator(),
-            ),
-            MovementFormStatus.notFound => Center(
-              child: Text(l10n.movementNotFound),
-            ),
-            // Read above the Scaffold, which hides the insets from its body.
-            _ => _MovementForm(
-              state: state,
-              keyboardOpen: MediaQuery.viewInsetsOf(context).bottom > 0,
-            ),
-          },
-        ),
-      ),
-    );
-  }
-}
-
-/// The category in the title; tapping it picks another one.
-class _CategoryTitle extends StatelessWidget {
-  const new({required this.state});
-
-  final MovementFormState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final category = state.category;
-    final hasError =
-        state.errors.contains(MovementError.missingCategory) &&
-        state.showErrors;
-    return Tooltip(
-      message: l10n.movementChangeCategory,
-      child: InkWell(
-        onTap: () async {
-          final cubit = context.read<MovementFormCubit>();
-          final picked = await showDialog<int>(
-            context: context,
-            builder: (context) => SimpleDialog(
-              title: Text(l10n.movementChangeCategory),
-              children: [
-                for (final option in state.categoryOptions)
-                  SimpleDialogOption(
-                    onPressed: () => Navigator.of(context).pop(option.id),
-                    child: Row(
-                      children: [
-                        CatalogIconAvatar(
-                          iconKey: option.iconKey,
-                          color: Color(option.color),
-                          radius: 14,
-                        ),
-                        const SizedBox(width: AppSpacing.sm),
-                        Flexible(child: Text(option.name)),
-                      ],
+        builder: (context, state) {
+          final income = state.type == MovementType.income;
+          return Scaffold(
+            appBar: AppBar(
+              leading: const BackButton(),
+              title: Text(switch ((state.isEditing, income)) {
+                (false, false) => l10n.movementNewExpenseTitle,
+                (false, true) => l10n.movementNewIncomeTitle,
+                (true, false) => l10n.movementEditExpenseTitle,
+                (true, true) => l10n.movementEditIncomeTitle,
+              }),
+              actions: [
+                // A movement of a template is already recurring; loans
+                // never repeat.
+                if (state.status == MovementFormStatus.editing &&
+                    state.original?.recurringTemplateId == null &&
+                    RecurringRules.allows(
+                      state.category?.role ?? CategoryRole.custom,
+                    ))
+                  IconButton(
+                    tooltip: l10n.movementSaveRecurring,
+                    icon: const Icon(Icons.repeat_rounded),
+                    onPressed: () => context.read<MovementFormCubit>().submit(
+                      makeRecurring: true,
                     ),
                   ),
+                if (state.isEditing) const _DeleteButton(),
               ],
             ),
-          );
-          if (picked != null) cubit.categoryChanged(picked);
-        },
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: kMinInteractiveDimension,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (category != null) ...[
-                CatalogIconAvatar(
-                  iconKey: category.iconKey,
-                  color: Color(category.color),
-                  radius: 16,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-              ],
-              Flexible(
-                child: Text(
-                  category?.name ?? l10n.movementErrorCategory,
-                  overflow: TextOverflow.ellipsis,
-                  style: hasError
-                      ? TextStyle(color: context.colors.error)
-                      : null,
-                ),
+            body: switch (state.status) {
+              MovementFormStatus.loading => const Center(
+                child: CircularProgressIndicator(),
               ),
-              const Icon(Icons.arrow_drop_down_rounded),
-            ],
-          ),
-        ),
+              MovementFormStatus.notFound => Center(
+                child: Text(l10n.movementNotFound),
+              ),
+              // Read above the Scaffold, which hides the insets from its
+              // body.
+              _ => _MovementForm(
+                state: state,
+                keyboardOpen: MediaQuery.viewInsetsOf(context).bottom > 0,
+              ),
+            },
+          );
+        },
       ),
     );
   }
 }
 
+/// The entry as in Monefy: the date, the amount on its brand box with the
+/// account, wide fields with icons, and the keypad with the category and
+/// Save under it.
 class _MovementForm extends StatelessWidget {
   const new({required this.state, required this.keyboardOpen});
 
@@ -225,80 +171,48 @@ class _MovementForm extends StatelessWidget {
     final l10n = context.l10n;
     final cubit = context.read<MovementFormCubit>();
     final errors = state.showErrors ? state.errors : const <MovementError>{};
-    final date = state.date ?? LocalDate.today();
     final result = state.result;
-    final currency = state.currency;
-    final amountText = state.amount.isEmpty
-        ? '0'
-        : state.amount.display(state.format);
+    final code = state.currency?.code ?? '';
     return Column(
       children: [
         Expanded(
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             children: [
-              const SizedBox(height: AppSpacing.md),
-              Center(
-                child: Text(
-                  '${currency?.code ?? ''} $amountText'.trim(),
-                  key: const Key('movementAmount'),
-                  style: context.textTheme.headlineMedium?.copyWith(
-                    backgroundColor: state.amountSelected
-                        ? context.colors.primaryContainer
-                        : null,
-                    color: errors.contains(MovementError.invalidAmount)
-                        ? context.colors.error
-                        : null,
-                  ),
-                ),
+              const SizedBox(height: AppSpacing.sm),
+              EntryDateButton(
+                date: state.date ?? LocalDate.today(),
+                onChanged: cubit.dateChanged,
               ),
-              if (result != null)
-                Center(
-                  child: Text(
-                    l10n.movementResult(
-                      MoneyFormatter.format(
-                        Money(result, currency?.code ?? ''),
-                        state.format,
-                      ),
-                    ),
-                    style: context.textTheme.bodyLarge,
-                  ),
-                ),
-              if (errors.contains(MovementError.invalidAmount))
-                Center(
-                  child: Text(
-                    l10n.movementErrorAmount,
-                    style: TextStyle(color: context.colors.error),
-                  ),
-                ),
               const SizedBox(height: AppSpacing.md),
               UnfocusOnPointer(
-                child: DropdownButtonFormField<int>(
-                  initialValue: state.accountId,
-                  isExpanded: true,
-                  items: [
-                    for (final account in state.accountOptions)
-                      DropdownMenuItem(
-                        value: account.id,
-                        child: Text(
-                          account.isPocket
-                              ? '↳ ${account.name}'
-                              : '${account.name} · ${account.currencyCode}',
-                          overflow: TextOverflow.ellipsis,
+                child: AmountBox(
+                  textKey: const Key('movementAmount'),
+                  account: state.account,
+                  code: code,
+                  text: state.amount.isEmpty
+                      ? '0'
+                      : state.amount.display(state.format),
+                  result: result == null
+                      ? null
+                      : l10n.movementResult(
+                          MoneyFormatter.format(
+                            Money(result, code),
+                            state.format,
+                          ),
                         ),
-                      ),
-                  ],
-                  onChanged: (id) {
-                    if (id != null) cubit.accountChanged(id);
-                  },
-                  decoration: InputDecoration(
-                    labelText: l10n.movementAccount,
-                    errorText: errors.contains(MovementError.missingAccount)
-                        ? l10n.movementErrorAccount
-                        : null,
-                  ),
+                  accounts: state.accountOptions,
+                  onAccountChanged: cubit.accountChanged,
+                  highlighted: state.amountSelected,
+                  hasError: errors.contains(MovementError.invalidAmount),
+                  onBackspace: () => cubit.keyPressed(KeypadKey.backspace),
                 ),
               ),
+              if (errors.contains(MovementError.invalidAmount))
+                FormNote(l10n.movementErrorAmount, isError: true),
+              if (errors.contains(MovementError.missingAccount))
+                FormNote(l10n.movementErrorAccount, isError: true),
+              const SizedBox(height: AppSpacing.sm),
               if (state.showsPayee) _PayeeField(state: state),
               if (state.debtType != null) _DebtSection(state: state),
               TextFormField(
@@ -308,27 +222,15 @@ class _MovementForm extends StatelessWidget {
                 inputFormatters: [
                   LengthLimitingTextInputFormatter(MovementRules.maxNoteLength),
                 ],
-                decoration: InputDecoration(labelText: l10n.movementNote),
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.calendar_today_rounded),
-                title: Text(_dateLabel(context, date)),
-                onTap: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: date.toDateTime(),
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2100),
-                  );
-                  if (picked != null) {
-                    await cubit.dateChanged(LocalDate.fromDateTime(picked));
-                  }
-                },
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.draw_outlined),
+                  labelText: l10n.movementNote,
+                ),
               ),
               if (state.isSalary)
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.flag_outlined),
                   title: Text(l10n.movementStartsPeriod),
                   subtitle: Text(l10n.movementStartsPeriodHint),
                   value: state.startsPeriod,
@@ -337,40 +239,28 @@ class _MovementForm extends StatelessWidget {
             ],
           ),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Column(
-              children: [
-                if (!keyboardOpen) ...[
-                  AmountKeypad(format: state.format, onKey: cubit.keyPressed),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: state.status == MovementFormStatus.saving
-                        ? null
-                        : cubit.submit,
-                    child: Text(
-                      state.isPending ? l10n.movementConfirm : l10n.actionSave,
-                    ),
-                  ),
-                ),
-              ],
-            ),
+        EntryFooter(
+          keypad: keyboardOpen
+              ? null
+              : AmountKeypad(format: state.format, onKey: cubit.keyPressed),
+          category: EntryCategoryButton(
+            category: state.category,
+            hasError: errors.contains(MovementError.missingCategory),
+            onTap: () async {
+              final picked = await showCategoryPicker(
+                context,
+                state.categoryOptions,
+              );
+              if (picked != null) cubit.categoryChanged(picked);
+            },
           ),
+          saveLabel: state.isPending ? l10n.movementConfirm : l10n.actionSave,
+          onSave: state.status == MovementFormStatus.saving
+              ? null
+              : cubit.submit,
         ),
       ],
     );
-  }
-
-  static String _dateLabel(BuildContext context, LocalDate date) {
-    final today = LocalDate.today();
-    if (date == today) return context.l10n.dayToday;
-    if (date == today.addDays(-1)) return context.l10n.dayYesterday;
-    return MaterialLocalizations.of(context).formatFullDate(date.toDateTime());
   }
 }
 
@@ -401,6 +291,7 @@ class _PayeeField extends StatelessWidget {
             onFieldSubmitted: (_) => onSubmitted(),
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.storefront_outlined),
               labelText: state.alwaysNewDebt
                   ? l10n.movementDebtName
                   : l10n.movementPayee,
@@ -490,6 +381,7 @@ class _DebtSection extends StatelessWidget {
               ],
               onChanged: cubit.debtChanged,
               decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.handshake_outlined),
                 labelText: l10n.movementDebt,
                 errorText: missing && !state.createsDebt
                     ? l10n.movementErrorDebt
@@ -509,6 +401,7 @@ class _DebtSection extends StatelessWidget {
               FilteringTextInputFormatter.allow(RegExp(r'[\d.,]')),
             ],
             decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.pending_outlined),
               labelText: l10n.movementDebtPending,
               helperText: l10n.movementDebtPendingHint,
             ),
@@ -524,6 +417,7 @@ class _DebtSection extends StatelessWidget {
               ],
               onChanged: cubit.debtPillarChanged,
               decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.view_column_outlined),
                 labelText: l10n.movementDebtPillar,
                 errorText: errors.contains(MovementError.missingDebtPillar)
                     ? l10n.movementErrorDebtPillar

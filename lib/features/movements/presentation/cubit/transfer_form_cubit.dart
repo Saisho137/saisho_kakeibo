@@ -160,16 +160,27 @@ class TransferFormCubit extends Cubit<TransferFormState> {
 
   void dateChanged(LocalDate date) => _change(state.copyWith(date: date));
 
-  Future<void> submit() async {
+  /// Validates and saves. [makeRecurring] asks the page to start a
+  /// template from it once saved (RF-06).
+  Future<void> submit({bool makeRecurring = false}) async {
     final (movement, errors) = _read(state);
     if (movement == null || errors.isNotEmpty) {
       emit(state.copyWith(errors: errors, showErrors: true));
       return;
     }
-    emit(state.copyWith(status: TransferFormStatus.saving, errors: {}));
+    emit(
+      state.copyWith(
+        status: TransferFormStatus.saving,
+        errors: {},
+        makeRecurring: makeRecurring,
+      ),
+    );
     final result = await _saveMovement(SaveMovementParams(movement));
     emit(switch (result) {
-      Ok() => state.copyWith(status: TransferFormStatus.saved),
+      Ok(:final value) => state.copyWith(
+        status: TransferFormStatus.saved,
+        savedId: value,
+      ),
       Err(:final failure) => state.copyWith(
         status: TransferFormStatus.editing,
         failure: failure,

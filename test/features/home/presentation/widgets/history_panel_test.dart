@@ -9,24 +9,32 @@ import 'package:saisho_kakeibo/core/settings/app_settings.dart';
 import 'package:saisho_kakeibo/core/theme/app_spacing.dart';
 import 'package:saisho_kakeibo/core/time/local_date.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
+import 'package:saisho_kakeibo/features/home/presentation/cubit/history_selection_cubit.dart';
 import 'package:saisho_kakeibo/features/home/presentation/cubit/home_cubit.dart';
 import 'package:saisho_kakeibo/features/home/presentation/widgets/balance_pill.dart';
 import 'package:saisho_kakeibo/features/home/presentation/widgets/history_panel.dart';
 import 'package:saisho_kakeibo/features/home/presentation/widgets/history_view.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/usecases/delete_movement.dart';
 
 import '../../../../helpers/account_fixtures.dart';
 import '../../../../helpers/category_fixtures.dart';
 import '../../../../helpers/helpers.dart';
 import '../../../../helpers/movement_fixtures.dart';
 
+class _MockDelete extends Mock implements DeleteMovement;
+
 void main() {
   late MockHomeCubit cubit;
+  late _MockDelete delete;
+  late HistorySelectionCubit selection;
 
   const cop = Currency(code: 'COP', symbol: r'$', format: CurrencyFormat.cop);
   final today = LocalDate.today();
 
   setUp(() {
+    delete = _MockDelete();
+    selection = HistorySelectionCubit(delete);
     cubit = MockHomeCubit();
     when(() => cubit.state).thenReturn(
       HomeState(
@@ -51,8 +59,11 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     addTearDown(tester.view.reset);
     await tester.pumpApp(
-      BlocProvider<HomeCubit>.value(
-        value: cubit,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<HomeCubit>.value(value: cubit),
+          BlocProvider<HistorySelectionCubit>.value(value: selection),
+        ],
         child: Scaffold(
           body: Column(
             children: [
@@ -178,6 +189,25 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(HistoryView), findsNothing);
       expect(find.text('Totals'), findsOneWidget);
+    });
+
+    testWidgets('back lets a held movement go before closing', (tester) async {
+      await pumpPanel(tester);
+      await tester.tap(find.byTooltip('History'));
+      await tester.pumpAndSettle();
+      selection.toggle(movement(id: 1));
+      await tester.pump();
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(selection.state.selected, isNull);
+      expect(find.byType(HistoryView), findsOneWidget);
+
+      // Closing the history lets it go too.
+      selection.toggle(movement(id: 1));
+      await tester.tap(find.byTooltip('Close the history'));
+      await tester.pumpAndSettle();
+      expect(selection.state.selected, isNull);
     });
   });
 }

@@ -303,6 +303,10 @@ void main() {
       final third = await loaded();
       third.keyPressed(KeypadKey.backspace);
       expect(third.state.amount.isEmpty, isTrue);
+
+      final fourth = await loaded();
+      fourth.keyPressed(KeypadKey.equals);
+      expect(fourth.state.amount.raw, '9000');
     });
 
     test('an account with other decimals clears the amount', () async {
@@ -372,6 +376,19 @@ void main() {
       expect(params.movement.note, 'Taxi');
       expect(params.movement.type, MovementType.expense);
       expect(cubit.state.status, MovementFormStatus.saved);
+      expect(cubit.state.savedId, 1);
+      expect(cubit.state.makeRecurring, isFalse);
+    });
+
+    test('saves and asks for its recurring template', () async {
+      final cubit = await loaded();
+      typeAll(cubit, [KeypadKey.d8]);
+
+      await cubit.submit(makeRecurring: true);
+
+      expect(cubit.state.status, MovementFormStatus.saved);
+      expect(cubit.state.savedId, 1);
+      expect(cubit.state.makeRecurring, isTrue);
     });
 
     test('confirms a pending movement', () async {

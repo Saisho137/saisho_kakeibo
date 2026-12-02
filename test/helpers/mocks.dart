@@ -9,6 +9,7 @@ import 'package:saisho_kakeibo/features/categories/presentation/cubit/category_f
 import 'package:saisho_kakeibo/features/debts/presentation/cubit/debt_detail_cubit.dart';
 import 'package:saisho_kakeibo/features/debts/presentation/cubit/debt_form_cubit.dart';
 import 'package:saisho_kakeibo/features/debts/presentation/cubit/debts_cubit.dart';
+import 'package:saisho_kakeibo/features/home/presentation/cubit/history_selection_cubit.dart';
 import 'package:saisho_kakeibo/features/home/presentation/cubit/home_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/category_grid_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/movement_form_cubit.dart';
@@ -61,6 +62,9 @@ class MockPeriodStartsCubit extends MockCubit<PeriodStartsState>
     implements PeriodStartsCubit;
 
 class MockHomeCubit extends MockCubit<HomeState> implements HomeCubit;
+
+class MockHistorySelectionCubit extends MockCubit<HistorySelectionState>
+    implements HistorySelectionCubit;
 
 class MockRecurringCubit extends MockCubit<RecurringState>
     implements RecurringCubit;

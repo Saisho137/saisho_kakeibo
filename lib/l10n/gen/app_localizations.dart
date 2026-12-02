@@ -1306,6 +1306,12 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get keypadBackspace;
 
+  /// Semantic label of the keypad equals key, which resolves the operations.
+  ///
+  /// In en, this message translates to:
+  /// **'Equals'**
+  String get keypadEquals;
+
   /// Semantic label of the keypad plus key.
   ///
   /// In en, this message translates to:
@@ -2511,6 +2517,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No movements in this currency. Merge or delete this entity if you no longer need it.'**
   String get payeeNoMovements;
+
+  /// Title of the form of a new expense.
+  ///
+  /// In en, this message translates to:
+  /// **'New expense'**
+  String get movementNewExpenseTitle;
+
+  /// Title of the form of a new income.
+  ///
+  /// In en, this message translates to:
+  /// **'New income'**
+  String get movementNewIncomeTitle;
+
+  /// Title of the form of a stored expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get movementEditExpenseTitle;
+
+  /// Title of the form of a stored income.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get movementEditIncomeTitle;
+
+  /// Tooltip of the form's repeat action: it saves the movement and opens its recurring template.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and make recurring'**
+  String get movementSaveRecurring;
+
+  /// Category button of the form before a category is picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose category'**
+  String get movementChooseCategory;
+
+  /// Account selector of the amount box: tooltip, and its label before an account is picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose account'**
+  String get movementChooseAccount;
+
+  /// Tooltip of the date above the amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Change date'**
+  String get movementChooseDate;
+
+  /// Back button of the Home's bar while a movement of the history is selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel selection'**
+  String get historySelectionClear;
 }
 
 class _AppLocalizationsDelegate

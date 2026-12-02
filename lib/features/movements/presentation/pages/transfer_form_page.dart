@@ -13,13 +13,13 @@ import 'package:saisho_kakeibo/core/money/money.dart';
 import 'package:saisho_kakeibo/core/money/money_formatter.dart';
 import 'package:saisho_kakeibo/core/theme/app_spacing.dart';
 import 'package:saisho_kakeibo/core/time/local_date.dart';
-import 'package:saisho_kakeibo/core/widgets/catalog_icon_avatar.dart';
 import 'package:saisho_kakeibo/core/widgets/form_parts.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/entities/account.dart';
-import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/transfer_form_cubit.dart';
+import 'package:saisho_kakeibo/features/movements/presentation/widgets/amount_box.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/widgets/amount_keypad.dart';
+import 'package:saisho_kakeibo/features/movements/presentation/widgets/entry_parts.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
 /// A new transfer from [fromAccountId], or the transfer [id] to edit.
@@ -52,10 +52,22 @@ class TransferFormView extends StatelessWidget {
       listeners: [
         BlocListener<TransferFormCubit, TransferFormState>(
           listenWhen: (previous, current) => previous.status != current.status,
-          listener: (context, state) {
-            if (state.status
-                case TransferFormStatus.saved || TransferFormStatus.deleted) {
-              context.pop(true);
+          listener: (context, state) async {
+            switch (state) {
+              // "Save and make recurring" opens the template's form on top
+              // and leaves once it closes (RF-06).
+              case TransferFormState(
+                status: TransferFormStatus.saved,
+                makeRecurring: true,
+                savedId: final id?,
+              ):
+                await context.push(AppRoutes.newRecurring(fromMovementId: id));
+                if (context.mounted) context.pop(true);
+              case TransferFormState(
+                status: TransferFormStatus.saved || TransferFormStatus.deleted,
+              ):
+                context.pop(true);
+              case _:
             }
           },
         ),
@@ -70,21 +82,20 @@ class TransferFormView extends StatelessWidget {
       child: BlocBuilder<TransferFormCubit, TransferFormState>(
         builder: (context, state) => Scaffold(
           appBar: AppBar(
-            leading: const CloseButton(),
+            leading: const BackButton(),
             title: Text(
               state.isEditing ? l10n.transferEditTitle : l10n.transferNewTitle,
             ),
             actions: [
               // A movement of a template is already recurring.
-              if (state.original case Movement(
-                :final id,
-                recurringTemplateId: null,
-              ))
+              if (state.status == TransferFormStatus.editing &&
+                  state.original?.recurringTemplateId == null)
                 IconButton(
-                  tooltip: l10n.movementMakeRecurring,
-                  icon: const Icon(Icons.event_repeat_rounded),
-                  onPressed: () =>
-                      context.push(AppRoutes.newRecurring(fromMovementId: id)),
+                  tooltip: l10n.movementSaveRecurring,
+                  icon: const Icon(Icons.repeat_rounded),
+                  onPressed: () => context.read<TransferFormCubit>().submit(
+                    makeRecurring: true,
+                  ),
                 ),
               if (state.isEditing) const _DeleteButton(),
             ],
@@ -108,6 +119,10 @@ class TransferFormView extends StatelessWidget {
   }
 }
 
+/// The transfer as the quick entry: the date, what leaves on the brand box
+/// with the account it leaves from, what arrives on a second box when the
+/// currencies differ, the account it goes to, and the keypad with the
+/// category and Save under it.
 class _TransferForm extends StatelessWidget {
   const new({required this.state, required this.keyboardOpen});
 
@@ -119,55 +134,72 @@ class _TransferForm extends StatelessWidget {
     final l10n = context.l10n;
     final cubit = context.read<TransferFormCubit>();
     final errors = state.showErrors ? state.errors : const <MovementError>{};
-    final date = state.date ?? LocalDate.today();
-    final accountError = errors.contains(MovementError.sameAccounts)
-        ? l10n.transferErrorSame
-        : null;
+    final invalidAmount = errors.contains(MovementError.invalidAmount);
+    final twoAmounts = !state.sameCurrency;
+    String? result(AmountInput input, String code, CurrencyFormat format) {
+      final value = input.hasOperator ? input.evaluate(format) : null;
+      return value == null
+          ? null
+          : l10n.movementResult(
+              MoneyFormatter.format(Money(value, code), format),
+            );
+    }
+
+    void backspace({required bool to}) {
+      cubit
+        ..editingToChanged(value: to)
+        ..keyPressed(KeypadKey.backspace);
+    }
+
+    final fromCode = state.fromCurrency?.code ?? '';
+    final toCode = state.toCurrency?.code ?? '';
     return Column(
       children: [
         Expanded(
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             children: [
-              const SizedBox(height: AppSpacing.md),
-              _AmountLine(
-                label: l10n.transferSent,
-                code: state.fromCurrency?.code,
-                input: state.amount,
-                format: state.fromFormat,
-                selected: !state.editingTo,
-                hasError: errors.contains(MovementError.invalidAmount),
-                onTap: () => cubit.editingToChanged(value: false),
+              const SizedBox(height: AppSpacing.sm),
+              EntryDateButton(
+                date: state.date ?? LocalDate.today(),
+                onChanged: cubit.dateChanged,
               ),
-              if (!state.sameCurrency)
-                _AmountLine(
-                  label: l10n.transferReceived,
-                  code: state.toCurrency?.code,
-                  input: state.toAmount,
-                  format: state.toFormat,
-                  selected: state.editingTo,
-                  hasError: errors.contains(MovementError.invalidAmount),
+              const SizedBox(height: AppSpacing.md),
+              if (twoAmounts) _BoxLabel(l10n.transferSent),
+              UnfocusOnPointer(
+                child: AmountBox(
+                  account: state.from,
+                  code: fromCode,
+                  text: _text(state.amount, state.fromFormat),
+                  result: result(state.amount, fromCode, state.fromFormat),
+                  accounts: state.accountOptions,
+                  onAccountChanged: cubit.fromChanged,
+                  hasError: invalidAmount,
+                  focused: twoAmounts && !state.editingTo,
+                  onTap: () => cubit.editingToChanged(value: false),
+                  onBackspace: () => backspace(to: false),
+                ),
+              ),
+              if (twoAmounts) ...[
+                const SizedBox(height: AppSpacing.md),
+                _BoxLabel(l10n.transferReceived),
+                AmountBox(
+                  account: state.to,
+                  code: toCode,
+                  text: _text(state.toAmount, state.toFormat),
+                  result: result(state.toAmount, toCode, state.toFormat),
+                  hasError: invalidAmount,
+                  focused: state.editingTo,
                   onTap: () => cubit.editingToChanged(value: true),
+                  onBackspace: () => backspace(to: true),
                 ),
-              if (errors.contains(MovementError.invalidAmount))
-                Center(
-                  child: Text(
-                    l10n.movementErrorAmount,
-                    style: TextStyle(color: context.colors.error),
-                  ),
-                ),
-              const SizedBox(height: AppSpacing.md),
-              _AccountPicker(
-                label: l10n.transferFrom,
-                value: state.fromAccountId,
-                options: state.accountOptions,
-                errorText:
-                    errors.contains(MovementError.missingAccount) &&
-                        state.from == null
-                    ? l10n.movementErrorAccount
-                    : accountError,
-                onChanged: cubit.fromChanged,
-              ),
+              ],
+              if (invalidAmount)
+                FormNote(l10n.movementErrorAmount, isError: true),
+              if (errors.contains(MovementError.missingAccount) &&
+                  state.from == null)
+                FormNote(l10n.movementErrorAccount, isError: true),
+              const SizedBox(height: AppSpacing.sm),
               _AccountPicker(
                 label: l10n.transferTo,
                 value: state.toAccountId,
@@ -176,49 +208,12 @@ class _TransferForm extends StatelessWidget {
                     errors.contains(MovementError.missingAccount) &&
                         state.to == null
                     ? l10n.transferErrorTo
-                    : accountError,
+                    : errors.contains(MovementError.sameAccounts)
+                    ? l10n.transferErrorSame
+                    : null,
                 onChanged: cubit.toChanged,
               ),
               if (state.isInternal) FormNote(l10n.transferInternalHint),
-              UnfocusOnPointer(
-                child: DropdownButtonFormField<int>(
-                  // Rebuilt when the suggestion changes the category.
-                  key: ValueKey(state.categoryId),
-                  initialValue: state.categoryId,
-                  isExpanded: true,
-                  items: [
-                    for (final category in state.categoryOptions)
-                      DropdownMenuItem(
-                        value: category.id,
-                        child: Row(
-                          children: [
-                            CatalogIconAvatar(
-                              iconKey: category.iconKey,
-                              color: Color(category.color),
-                              radius: 12,
-                            ),
-                            const SizedBox(width: AppSpacing.sm),
-                            Flexible(
-                              child: Text(
-                                category.name,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
-                  onChanged: (id) {
-                    if (id != null) cubit.categoryChanged(id);
-                  },
-                  decoration: InputDecoration(
-                    labelText: l10n.transferCategory,
-                    errorText: errors.contains(MovementError.missingCategory)
-                        ? l10n.movementErrorCategory
-                        : null,
-                  ),
-                ),
-              ),
               TextFormField(
                 initialValue: state.note,
                 onChanged: cubit.noteChanged,
@@ -226,119 +221,59 @@ class _TransferForm extends StatelessWidget {
                 inputFormatters: [
                   LengthLimitingTextInputFormatter(MovementRules.maxNoteLength),
                 ],
-                decoration: InputDecoration(labelText: l10n.movementNote),
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.calendar_today_rounded),
-                title: Text(_dateLabel(context, date)),
-                onTap: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: date.toDateTime(),
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2100),
-                  );
-                  if (picked != null) {
-                    cubit.dateChanged(LocalDate.fromDateTime(picked));
-                  }
-                },
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.draw_outlined),
+                  labelText: l10n.movementNote,
+                ),
               ),
             ],
           ),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.sm),
-            child: Column(
-              children: [
-                if (!keyboardOpen) ...[
-                  AmountKeypad(
-                    format: state.editingTo ? state.toFormat : state.fromFormat,
-                    onKey: cubit.keyPressed,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                ],
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: state.status == TransferFormStatus.saving
-                        ? null
-                        : cubit.submit,
-                    child: Text(
-                      state.isPending ? l10n.movementConfirm : l10n.actionSave,
-                    ),
-                  ),
+        EntryFooter(
+          keypad: keyboardOpen
+              ? null
+              : AmountKeypad(
+                  format: state.editingTo ? state.toFormat : state.fromFormat,
+                  onKey: cubit.keyPressed,
                 ),
-              ],
-            ),
+          category: EntryCategoryButton(
+            category: state.category,
+            hasError: errors.contains(MovementError.missingCategory),
+            onTap: () async {
+              final picked = await showCategoryPicker(
+                context,
+                state.categoryOptions,
+              );
+              if (picked != null) cubit.categoryChanged(picked);
+            },
           ),
+          saveLabel: state.isPending ? l10n.movementConfirm : l10n.actionSave,
+          onSave: state.status == TransferFormStatus.saving
+              ? null
+              : cubit.submit,
         ),
       ],
     );
   }
 
-  static String _dateLabel(BuildContext context, LocalDate date) {
-    final today = LocalDate.today();
-    if (date == today) return context.l10n.dayToday;
-    if (date == today.addDays(-1)) return context.l10n.dayYesterday;
-    return MaterialLocalizations.of(context).formatFullDate(date.toDateTime());
-  }
+  static String _text(AmountInput input, CurrencyFormat format) =>
+      input.isEmpty ? '0' : input.display(format);
 }
 
-/// An amount of the transfer; the selected one receives the keypad.
-class _AmountLine extends StatelessWidget {
-  const new({
-    required this.label,
-    required this.code,
-    required this.input,
-    required this.format,
-    required this.selected,
-    required this.hasError,
-    required this.onTap,
-  });
+/// What a box of a transfer between currencies holds: sent or received.
+class _BoxLabel extends StatelessWidget {
+  const new(this.text);
 
-  final String label;
-  final String? code;
-  final AmountInput input;
-  final CurrencyFormat format;
-  final bool selected;
-  final bool hasError;
-  final VoidCallback onTap;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
-    final result = input.hasOperator ? input.evaluate(format) : null;
-    final text = input.isEmpty ? '0' : input.display(format);
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(context.tokens.radiusSmall),
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(context.tokens.radiusSmall),
-          border: Border.all(
-            color: selected ? context.colors.primary : Colors.transparent,
-          ),
-        ),
-        child: Column(
-          children: [
-            Text(label, style: context.textTheme.labelMedium),
-            Text(
-              '${code ?? ''} $text'.trim(),
-              style: context.textTheme.headlineSmall?.copyWith(
-                color: hasError ? context.colors.error : null,
-              ),
-            ),
-            if (result != null)
-              Text(
-                context.l10n.movementResult(
-                  MoneyFormatter.format(Money(result, code ?? ''), format),
-                ),
-              ),
-          ],
-        ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: context.textTheme.labelLarge,
       ),
     );
   }
@@ -380,7 +315,11 @@ class _AccountPicker extends StatelessWidget {
         onChanged: (id) {
           if (id != null) onChanged(id);
         },
-        decoration: InputDecoration(labelText: label, errorText: errorText),
+        decoration: InputDecoration(
+          prefixIcon: const Icon(Icons.call_received_rounded),
+          labelText: label,
+          errorText: errorText,
+        ),
       ),
     );
   }
