@@ -12,7 +12,6 @@ import 'package:saisho_kakeibo/features/debts/presentation/pages/debt_form_page.
 import 'package:saisho_kakeibo/features/debts/presentation/pages/debts_page.dart';
 import 'package:saisho_kakeibo/features/home/presentation/pages/home_page.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
-import 'package:saisho_kakeibo/features/movements/presentation/pages/category_grid_page.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/pages/movement_form_page.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/pages/transfer_form_page.dart';
 import 'package:saisho_kakeibo/features/payees/presentation/pages/payee_detail_page.dart';
@@ -81,12 +80,6 @@ GoRouter createAppRouter() => GoRouter(
           ),
         ),
       ],
-    ),
-    GoRoute(
-      path: '/entry/:type',
-      name: 'entry',
-      builder: (context, state) =>
-          CategoryGridPage(type: _movementType(state.pathParameters['type'])),
     ),
     GoRoute(
       path: '/movements/new',

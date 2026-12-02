@@ -29,7 +29,6 @@ abstract final class CategoriesSeed {
     _Seed(CategoryType.income, 'Salary', 'work', CategoryRole.salary),
     _Seed(CategoryType.income, 'Bonus', 'redeem'),
     _Seed(CategoryType.income, 'Returns', 'trending_up'),
-    _Seed(CategoryType.income, 'Extra income', 'attach_money'),
     _Seed(
       CategoryType.income,
       'Loan received',
@@ -41,6 +40,12 @@ abstract final class CategoriesSeed {
       'Loan repaid',
       'price_check',
       CategoryRole.loanRepaid,
+    ),
+    _Seed(
+      CategoryType.income,
+      'Other income',
+      'attach_money',
+      CategoryRole.otherIncome,
     ),
     // Expense
     // Monefy's expenses, in its alphabetical order, with its icons and
@@ -159,6 +164,31 @@ abstract final class CategoriesSeed {
       );
     }
     return result;
+  }
+
+  /// Adds, last in their type, the core categories an older install
+  /// lacks: a role that came later, such as Other income (10i).
+  static Future<void> ensureCore(AppDatabase db) async {
+    final dao = db.categoryDao;
+    final existing = [for (final row in await dao.getAll()) row.toEntity()];
+    for (final seed in _categories) {
+      final role = seed.role;
+      if (role == null || existing.byRole(role) != null) continue;
+      final suggested = IconCatalog.resolve(seed.iconKey).color;
+      final inUse = existing.colorsInUse(seed.type).map(Color.new);
+      final category = Category(
+        type: seed.type,
+        role: role,
+        name: seed.name,
+        iconKey: seed.iconKey,
+        color: ColorVariants.closestFree(suggested, inUse).toARGB32(),
+        defaultName: seed.name,
+        defaultIconKey: seed.iconKey,
+        sortOrder: existing.nextSortOrder(seed.type),
+      );
+      final id = await dao.create(category.toInsertCompanion());
+      existing.add(category.copyWith(id: id));
+    }
   }
 
   static Future<void> insert(AppDatabase db) async {

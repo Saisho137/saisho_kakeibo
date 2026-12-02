@@ -828,14 +828,6 @@
   "@homeNewIncome": {
     "description": "Home button that starts an income."
   },
-  "entryExpenseTitle": "New expense",
-  "@entryExpenseTitle": {
-    "description": "Title of the category grid for expenses."
-  },
-  "entryIncomeTitle": "New income",
-  "@entryIncomeTitle": {
-    "description": "Title of the category grid for incomes."
-  },
   "entrySearchHint": "Search categories and entities",
   "@entrySearchHint": {
     "description": "Hint of the search field of the category grid."
@@ -1940,5 +1932,13 @@
   "historySelectionClear": "Cancel selection",
   "@historySelectionClear": {
     "description": "Back button of the Home's bar while a movement of the history is selected."
+  },
+  "entryAddCategory": "Add",
+  "@entryAddCategory": {
+    "description": "Last tile of the entry's category grid: adds a category."
+  },
+  "movementPickToSave": "Choose a category to save",
+  "@movementPickToSave": {
+    "description": "Above the entry's category grid after Save was tapped without one: picking it saves."
   }
 }

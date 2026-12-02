@@ -629,12 +629,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNewIncome => 'Income';
 
   @override
-  String get entryExpenseTitle => 'New expense';
-
-  @override
-  String get entryIncomeTitle => 'New income';
-
-  @override
   String get entrySearchHint => 'Search categories and entities';
 
   @override
@@ -1414,4 +1408,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historySelectionClear => 'Cancel selection';
+
+  @override
+  String get entryAddCategory => 'Add';
+
+  @override
+  String get movementPickToSave => 'Choose a category to save';
 }

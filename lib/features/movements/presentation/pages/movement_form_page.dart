@@ -15,16 +15,19 @@ import 'package:saisho_kakeibo/core/widgets/form_parts.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
+import 'package:saisho_kakeibo/features/movements/presentation/cubit/category_grid_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/movement_form_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/widgets/amount_box.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/widgets/amount_keypad.dart';
+import 'package:saisho_kakeibo/features/movements/presentation/widgets/entry_category_grid.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/widgets/entry_parts.dart';
 import 'package:saisho_kakeibo/features/recurring/domain/rules/recurring_rules.dart';
 import 'package:saisho_kakeibo/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
-/// The quick entry form (RF-01): a new income or expense from a category
-/// or a payee, or the movement [id] to edit. It pops `true` once saved.
+/// The quick entry (RF-01) in one screen: a new income or expense, which
+/// starts on its category grid unless it comes with a category, a payee or
+/// a debt, or the movement [id] to edit. It pops `true` once saved.
 class MovementFormPage extends StatelessWidget {
   const new({
     this.id,
@@ -45,22 +48,28 @@ class MovementFormPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) {
-        final cubit = getIt<MovementFormCubit>();
-        final settings = context.read<SettingsCubit>().state.settings;
-        unawaited(
-          cubit.load(
-            type: type,
-            categoryId: categoryId,
-            payeeId: payeeId,
-            debtId: debtId,
-            id: id,
-            minDays: settings.minDaysBetweenPeriods,
-          ),
-        );
-        return cubit;
-      },
+    return MultiBlocProvider(
+      providers: [
+        // Loaded once the form knows its type (an edited movement's too).
+        BlocProvider(create: (_) => getIt<CategoryGridCubit>()),
+        BlocProvider(
+          create: (context) {
+            final cubit = getIt<MovementFormCubit>();
+            final settings = context.read<SettingsCubit>().state.settings;
+            unawaited(
+              cubit.load(
+                type: type,
+                categoryId: categoryId,
+                payeeId: payeeId,
+                debtId: debtId,
+                id: id,
+                minDays: settings.minDaysBetweenPeriods,
+              ),
+            );
+            return cubit;
+          },
+        ),
+      ],
       child: const MovementFormView(),
     );
   }
@@ -74,6 +83,13 @@ class MovementFormView extends StatelessWidget {
     final l10n = context.l10n;
     return MultiBlocListener(
       listeners: [
+        BlocListener<MovementFormCubit, MovementFormState>(
+          listenWhen: (previous, current) =>
+              previous.status == MovementFormStatus.loading &&
+              current.status == MovementFormStatus.editing,
+          listener: (context, state) =>
+              context.read<CategoryGridCubit>().load(state.type),
+        ),
         BlocListener<MovementFormCubit, MovementFormState>(
           listenWhen: (previous, current) => previous.status != current.status,
           listener: (context, state) async {
@@ -154,9 +170,11 @@ class MovementFormView extends StatelessWidget {
   }
 }
 
-/// The entry as in Monefy: the date, the amount on its brand box with the
-/// account, wide fields with icons, and the keypad with the category and
-/// Save under it.
+/// The entry in one screen: the date and the amount on its brand box on
+/// top; under them, either the category grid or, like a curtain coming
+/// down once a category is picked, the category's fields, the keypad, and
+/// the category beside Save. Tapping the category brings the grid back in
+/// the keypad's place; back or the amount box bring the keypad back.
 class _MovementForm extends StatelessWidget {
   const new({required this.state, required this.keyboardOpen});
 
@@ -173,47 +191,135 @@ class _MovementForm extends StatelessWidget {
     final errors = state.showErrors ? state.errors : const <MovementError>{};
     final result = state.result;
     final code = state.currency?.code ?? '';
+    final picking = state.panel == EntryPanel.categories;
+    // From the grid, back returns to the keypad when there is something
+    // to return to: a category, or a Save waiting for one.
+    final backToKeypad =
+        picking && (state.categoryId != null || state.saveOnPick);
+    return PopScope(
+      canPop: !backToKeypad,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) cubit.showKeypad();
+      },
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            child: Column(
+              children: [
+                const SizedBox(height: AppSpacing.sm),
+                EntryDateButton(
+                  date: state.date ?? LocalDate.today(),
+                  onChanged: cubit.dateChanged,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                UnfocusOnPointer(
+                  child: AmountBox(
+                    textKey: const Key('movementAmount'),
+                    account: state.account,
+                    code: code,
+                    text: state.amount.isEmpty
+                        ? '0'
+                        : state.amount.display(state.format),
+                    result: result == null
+                        ? null
+                        : l10n.movementResult(
+                            MoneyFormatter.format(
+                              Money(result, code),
+                              state.format,
+                            ),
+                          ),
+                    accounts: state.accountOptions,
+                    onAccountChanged: cubit.accountChanged,
+                    highlighted: state.amountSelected,
+                    hasError: errors.contains(MovementError.invalidAmount),
+                    // The amount first: the box brings the keypad up.
+                    onTap: picking ? cubit.showKeypad : null,
+                    onBackspace: () => cubit.keyPressed(KeypadKey.backspace),
+                  ),
+                ),
+                if (errors.contains(MovementError.invalidAmount))
+                  FormNote(l10n.movementErrorAmount, isError: true),
+                if (errors.contains(MovementError.missingAccount))
+                  FormNote(l10n.movementErrorAccount, isError: true),
+              ],
+            ),
+          ),
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: _curtain,
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) => ClipRect(
+                child: SlideTransition(
+                  position: Tween(
+                    begin: const Offset(0, 1),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: FadeTransition(opacity: animation, child: child),
+                ),
+              ),
+              child: picking
+                  ? EntryCategoryGrid(
+                      key: const ValueKey(EntryPanel.categories),
+                      selectedId: state.categoryId,
+                      notice: state.saveOnPick ? l10n.movementPickToSave : null,
+                      onCategory: cubit.categoryPicked,
+                      onPayee: cubit.payeePicked,
+                      onDebt: cubit.debtPicked,
+                      onAdd: () async {
+                        final grid = context.read<CategoryGridCubit>();
+                        await context.push(
+                          AppRoutes.newCategory(
+                            state.type == MovementType.income
+                                ? CategoryType.income
+                                : CategoryType.expense,
+                          ),
+                        );
+                        await grid.load(state.type);
+                        await cubit.categoryAdded();
+                      },
+                    )
+                  : _Fields(
+                      key: const ValueKey(EntryPanel.keypad),
+                      state: state,
+                      keyboardOpen: keyboardOpen,
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static const Duration _curtain = Duration(milliseconds: 280);
+}
+
+/// What comes down with the category: its fields, the keypad, and the
+/// category beside Save.
+class _Fields extends StatelessWidget {
+  const new({required this.state, required this.keyboardOpen, super.key});
+
+  final MovementFormState state;
+  final bool keyboardOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final cubit = context.read<MovementFormCubit>();
+    final errors = state.showErrors ? state.errors : const <MovementError>{};
     return Column(
       children: [
         Expanded(
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             children: [
-              const SizedBox(height: AppSpacing.sm),
-              EntryDateButton(
-                date: state.date ?? LocalDate.today(),
-                onChanged: cubit.dateChanged,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              UnfocusOnPointer(
-                child: AmountBox(
-                  textKey: const Key('movementAmount'),
-                  account: state.account,
-                  code: code,
-                  text: state.amount.isEmpty
-                      ? '0'
-                      : state.amount.display(state.format),
-                  result: result == null
-                      ? null
-                      : l10n.movementResult(
-                          MoneyFormatter.format(
-                            Money(result, code),
-                            state.format,
-                          ),
-                        ),
-                  accounts: state.accountOptions,
-                  onAccountChanged: cubit.accountChanged,
-                  highlighted: state.amountSelected,
-                  hasError: errors.contains(MovementError.invalidAmount),
-                  onBackspace: () => cubit.keyPressed(KeypadKey.backspace),
+              // Rebuilt with the category, which may bring a payee.
+              if (state.showsPayee)
+                _PayeeField(
+                  key: ValueKey(('payee', state.categoryId)),
+                  state: state,
                 ),
-              ),
-              if (errors.contains(MovementError.invalidAmount))
-                FormNote(l10n.movementErrorAmount, isError: true),
-              if (errors.contains(MovementError.missingAccount))
-                FormNote(l10n.movementErrorAccount, isError: true),
-              const SizedBox(height: AppSpacing.sm),
-              if (state.showsPayee) _PayeeField(state: state),
               if (state.debtType != null) _DebtSection(state: state),
               TextFormField(
                 initialValue: state.note,
@@ -246,12 +352,9 @@ class _MovementForm extends StatelessWidget {
           category: EntryCategoryButton(
             category: state.category,
             hasError: errors.contains(MovementError.missingCategory),
-            onTap: () async {
-              final picked = await showCategoryPicker(
-                context,
-                state.categoryOptions,
-              );
-              if (picked != null) cubit.categoryChanged(picked);
+            onTap: () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              cubit.showCategories();
             },
           ),
           saveLabel: state.isPending ? l10n.movementConfirm : l10n.actionSave,
@@ -267,7 +370,7 @@ class _MovementForm extends StatelessWidget {
 /// The payee field, autocompleted with the stored payees (RF-07). A loan
 /// received names its debt here, since the debt is its own payee (RF-09).
 class _PayeeField extends StatelessWidget {
-  const new({required this.state});
+  const new({required this.state, super.key});
 
   final MovementFormState state;
 

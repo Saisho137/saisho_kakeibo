@@ -62,7 +62,7 @@ void main() {
           if (c.type == CategoryType.income) c.name,
       ];
 
-      expect(names.first, 'Loan repaid');
+      expect(names.first, 'Other income');
       expect(names.last, 'Paycheck');
     });
 

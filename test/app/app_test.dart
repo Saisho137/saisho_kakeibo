@@ -216,7 +216,7 @@ void main() {
 
       await tester.tap(find.byTooltip('Expense'));
       await tester.pumpAndSettle();
-      expect(find.text('Debt payment'), findsOneWidget);
+      expect(find.text('Bills'), findsOneWidget);
       await tester.tap(find.text('Eating out'));
       await tester.pumpAndSettle();
       for (final key in ['2', '5', '000']) {

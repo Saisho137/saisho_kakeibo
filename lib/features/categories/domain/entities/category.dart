@@ -16,6 +16,10 @@ enum CategoryRole {
   loanReceived,
   loanRepaid,
 
+  /// An income left unclassified: Uncategorized's counterpart, and where
+  /// a deleted income category's movements go by default.
+  otherIncome,
+
   // Expense
   loanGiven,
   debtPayment,
@@ -38,7 +42,7 @@ enum CategoryRole {
   /// Type of the only category with this role; `null` for [custom].
   CategoryType? get type => switch (this) {
     custom => null,
-    salary || loanReceived || loanRepaid => CategoryType.income,
+    salary || loanReceived || loanRepaid || otherIncome => CategoryType.income,
     loanGiven || debtPayment || uncategorized => CategoryType.expense,
     _ => CategoryType.transfer,
   };

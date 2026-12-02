@@ -220,9 +220,11 @@ void main() {
       await pumpView(tester);
 
       await tester.tap(find.byTooltip('Expense'));
-      verify(() => router.push<Object?>('/entry/expense')).called(1);
+      verify(() => router.push<Object?>('/movements/new?type=expense'))
+          .called(1);
       await tester.tap(find.byTooltip('Income'));
-      verify(() => router.push<Object?>('/entry/income')).called(1);
+      verify(() => router.push<Object?>('/movements/new?type=income'))
+          .called(1);
       await tester.tap(find.byTooltip('Transfer'));
       verify(() => router.push<Object?>('/transfers/new')).called(1);
     });
@@ -299,7 +301,8 @@ void main() {
       expect(find.text('Food'), findsWidgets);
       // The entry buttons stay in sight over the history.
       await tester.tap(find.byTooltip('Expense'));
-      verify(() => router.push<Object?>('/entry/expense')).called(1);
+      verify(() => router.push<Object?>('/movements/new?type=expense'))
+          .called(1);
       await tester.tap(find.byTooltip('Close the history'));
       await tester.pumpAndSettle();
 

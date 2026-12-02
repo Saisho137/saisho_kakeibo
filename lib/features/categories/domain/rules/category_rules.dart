@@ -43,12 +43,12 @@ abstract final class CategoryRules {
   }
 
   /// Category that receives the movements of a deleted one by default:
-  /// Uncategorized for expenses and Between accounts for transfers. Incomes
-  /// have none: the user picks the target.
-  static CategoryRole? defaultTargetRole(CategoryType type) => switch (type) {
+  /// Uncategorized for expenses, Other income for incomes and Between
+  /// accounts for transfers.
+  static CategoryRole defaultTargetRole(CategoryType type) => switch (type) {
     CategoryType.expense => CategoryRole.uncategorized,
+    CategoryType.income => CategoryRole.otherIncome,
     CategoryType.transfer => CategoryRole.betweenAccounts,
-    CategoryType.income => null,
   };
 
   /// Whether [target] can receive the movements of [deleted]: an active

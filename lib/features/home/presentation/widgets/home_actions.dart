@@ -33,7 +33,7 @@ class HomeActions extends StatelessWidget {
             icon: Icons.remove_rounded,
             tooltip: l10n.homeNewExpense,
             onPressed: () =>
-                context.push(AppRoutes.entry(MovementType.expense)),
+                context.push(AppRoutes.newMovement(MovementType.expense)),
           ),
           _RingButton(
             size: _transferRing,
@@ -47,7 +47,8 @@ class HomeActions extends StatelessWidget {
             color: tokens.incomeAccent,
             icon: Icons.add_rounded,
             tooltip: l10n.homeNewIncome,
-            onPressed: () => context.push(AppRoutes.entry(MovementType.income)),
+            onPressed: () =>
+                context.push(AppRoutes.newMovement(MovementType.income)),
           ),
         ],
       ),

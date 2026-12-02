@@ -30,7 +30,7 @@
 | 8 | Deudas | RF-09 |
 | 9 | Entidades | RF-08 |
 | 10 | Pulido del MVP | RF-17, accesibilidad, rendimiento |
-| 10d–10h | Identidad visual y retroalimentación de uso | RF-01, RF-06, RF-14, RF-17 |
+| 10d–10i | Identidad visual y retroalimentación de uso | RF-01, RF-06, RF-14, RF-17 |
 | 11 | Google Sign-In y respaldo en Drive | RF-12, RT-09 |
 | 12 | Release 1.0.0 | RT-01 |
 
@@ -149,7 +149,7 @@ El núcleo contable. Es la fase más grande: conviene dividirla en dos o tres PR
 - [x] Ícono de la app y pantalla de inicio (splash). (10c: ícono provisional en vectores, adaptativo y temático; splash del sistema en Android 12+.)
 - [x] Revisión de cobertura por capa y deuda técnica acumulada. (10c: 99,5 %; se quitó código y textos sin uso y comentarios de fases viejas.)
 
-## Fases 10d–10h — Identidad visual y retroalimentación de uso
+## Fases 10d–10i — Identidad visual y retroalimentación de uso
 
 Fase intermedia larga, antes de OAuth, a partir del uso real en el teléfono y con Monefy como referencia de estética (no de identidad): mismos contrastes, color sólido e iconografía de línea, pero con un **amarillo** propio en lugar de verde. Cada sub-fase es su rama y su PR; la lista crece con cada ronda de retroalimentación.
 
@@ -199,6 +199,18 @@ Fase intermedia larga, antes de OAuth, a partir del uso real en el teléfono y c
 - [x] Transferencias con la misma distribución: la caja lleva la cuenta de origen; si las monedas difieren, una segunda caja con lo recibido; *To* como campo con ícono y su categoría en el recuadro de abajo.
 - [x] Montos de las listas con el código de la moneda pequeño delante (`MoneyText`, *COP 5.500*): filas y días del historial, vista por categoría, detalle de cuenta, deudas y entidades.
 - [x] Borrar desde el historial: dejar presionada una fila la selecciona (resaltada) y la barra del Home cambia a ← y papelera, con confirmación (`HistorySelectionCubit`). Con una fila seleccionada, tocar otra cambia la selección; *Atrás* o la flecha la sueltan antes de cerrar el historial.
+
+### 10i — Registro en una sola pantalla
+
+La grilla de categorías deja de ser un paso aparte: el cambio de pantalla era lo que se sentía lento, no los toques.
+
+- [x] Los botones − y + abren directo el formulario; desaparecen la ruta `/entry` y `CategoryGridPage`. La dona y *Pay* siguen abriéndolo con su categoría o deuda.
+- [x] Sin categoría, el formulario abre con la fecha, la caja del monto y, en el lugar del teclado, la grilla (`EntryCategoryGrid`): buscador de categorías, entidades y deudas, y cuadros con borde ámbar, ícono de línea y nombre en su color, como Monefy. La categoría actual va resaltada.
+- [x] Tocar una categoría baja el telón: el teclado y los campos de la categoría suben en su lugar (`AnimatedSwitcher` con deslizamiento), ya prellenados. La categoría trae la cuenta de su último movimiento (salvo que el usuario haya elegido una, o que cambie la moneda de un monto ya escrito) y su entidad (si no hay una escrita). Una entidad de la búsqueda trae categoría, cuenta y último monto; una deuda, su categoría de pago y su cuota.
+- [x] El recuadro de categoría bajo el teclado vuelve a subir la grilla en el lugar del teclado (adiós a la ventana con la lista). *Atrás* o tocar la caja del monto devuelven el teclado.
+- [x] Monto primero: tocar la caja del monto con la grilla abierta muestra el teclado; *Save* sin categoría sube la grilla con *Choose a category to save* y la categoría elegida guarda en ese toque, salvo que todavía pida algo (préstamos y pagos de deudas), en cuyo caso muestra sus campos.
+- [x] Cuadro *+ Add* al final de la grilla: crea una categoría del tipo y vuelve con ella elegida.
+- [x] Categoría base *Other income* (`CategoryRole.otherIncome`), contraparte de *Uncategorized* en los ingresos y destino por defecto al borrar una categoría de ingreso. Reemplaza a *Extra income* (personalizada, borrable) en instalaciones nuevas; `CategoriesSeed.ensureCore` la agrega al abrir la app en instalaciones existentes, sin cambio de esquema.
 
 ## Fase 11 — Google Sign-In y respaldo en Drive
 

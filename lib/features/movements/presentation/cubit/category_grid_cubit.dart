@@ -17,7 +17,7 @@ part 'category_grid_cubit.freezed.dart';
 part 'category_grid_state.dart';
 
 /// The categories of a type in their manual order, the payees used with
-/// that type and the open debts it pays or collects, for the first step of
+/// that type and the open debts it pays or collects, for the grid inside
 /// the quick entry (RF-01, RF-09).
 class CategoryGridCubit extends Cubit<CategoryGridState> {
   new({
