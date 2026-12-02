@@ -561,6 +561,20 @@ class $SettingsTableTable extends SettingsTable
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _carryOverMeta = const VerificationMeta(
+    'carryOver',
+  );
+  @override
+  late final GeneratedColumn<bool> carryOver = GeneratedColumn<bool>(
+    'carry_over',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("carry_over" IN (0, 1))',
+    ),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -573,6 +587,7 @@ class $SettingsTableTable extends SettingsTable
     themeMode,
     balanceFilter,
     backupsToKeep,
+    carryOver,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -652,6 +667,14 @@ class $SettingsTableTable extends SettingsTable
     } else if (isInserting) {
       context.missing(_backupsToKeepMeta);
     }
+    if (data.containsKey('carry_over')) {
+      context.handle(
+        _carryOverMeta,
+        carryOver.isAcceptableOrUnknown(data['carry_over']!, _carryOverMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_carryOverMeta);
+    }
     return context;
   }
 
@@ -707,6 +730,10 @@ class $SettingsTableTable extends SettingsTable
         DriftSqlType.int,
         data['${effectivePrefix}backups_to_keep'],
       )!,
+      carryOver: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}carry_over'],
+      )!,
     );
   }
 
@@ -737,6 +764,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   final AppThemeMode themeMode;
   final BalanceFilter balanceFilter;
   final int backupsToKeep;
+  final bool carryOver;
   const SettingsRow({
     required this.id,
     required this.mainCurrencyCode,
@@ -748,6 +776,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     required this.themeMode,
     required this.balanceFilter,
     required this.backupsToKeep,
+    required this.carryOver,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -774,6 +803,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       );
     }
     map['backups_to_keep'] = Variable<int>(backupsToKeep);
+    map['carry_over'] = Variable<bool>(carryOver);
     return map;
   }
 
@@ -789,6 +819,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       themeMode: Value(themeMode),
       balanceFilter: Value(balanceFilter),
       backupsToKeep: Value(backupsToKeep),
+      carryOver: Value(carryOver),
     );
   }
 
@@ -818,6 +849,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
         serializer.fromJson<String>(json['balanceFilter']),
       ),
       backupsToKeep: serializer.fromJson<int>(json['backupsToKeep']),
+      carryOver: serializer.fromJson<bool>(json['carryOver']),
     );
   }
   @override
@@ -840,6 +872,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
         $SettingsTableTable.$converterbalanceFilter.toJson(balanceFilter),
       ),
       'backupsToKeep': serializer.toJson<int>(backupsToKeep),
+      'carryOver': serializer.toJson<bool>(carryOver),
     };
   }
 
@@ -854,6 +887,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     AppThemeMode? themeMode,
     BalanceFilter? balanceFilter,
     int? backupsToKeep,
+    bool? carryOver,
   }) => SettingsRow(
     id: id ?? this.id,
     mainCurrencyCode: mainCurrencyCode ?? this.mainCurrencyCode,
@@ -865,6 +899,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     themeMode: themeMode ?? this.themeMode,
     balanceFilter: balanceFilter ?? this.balanceFilter,
     backupsToKeep: backupsToKeep ?? this.backupsToKeep,
+    carryOver: carryOver ?? this.carryOver,
   );
   SettingsRow copyWithCompanion(SettingsTableCompanion data) {
     return SettingsRow(
@@ -892,6 +927,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       backupsToKeep: data.backupsToKeep.present
           ? data.backupsToKeep.value
           : this.backupsToKeep,
+      carryOver: data.carryOver.present ? data.carryOver.value : this.carryOver,
     );
   }
 
@@ -907,7 +943,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('reminderMinutes: $reminderMinutes, ')
           ..write('themeMode: $themeMode, ')
           ..write('balanceFilter: $balanceFilter, ')
-          ..write('backupsToKeep: $backupsToKeep')
+          ..write('backupsToKeep: $backupsToKeep, ')
+          ..write('carryOver: $carryOver')
           ..write(')'))
         .toString();
   }
@@ -924,6 +961,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     themeMode,
     balanceFilter,
     backupsToKeep,
+    carryOver,
   );
   @override
   bool operator ==(Object other) =>
@@ -938,7 +976,8 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           other.reminderMinutes == this.reminderMinutes &&
           other.themeMode == this.themeMode &&
           other.balanceFilter == this.balanceFilter &&
-          other.backupsToKeep == this.backupsToKeep);
+          other.backupsToKeep == this.backupsToKeep &&
+          other.carryOver == this.carryOver);
 }
 
 class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
@@ -952,6 +991,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
   final Value<AppThemeMode> themeMode;
   final Value<BalanceFilter> balanceFilter;
   final Value<int> backupsToKeep;
+  final Value<bool> carryOver;
   const SettingsTableCompanion({
     this.id = const Value.absent(),
     this.mainCurrencyCode = const Value.absent(),
@@ -963,6 +1003,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     this.themeMode = const Value.absent(),
     this.balanceFilter = const Value.absent(),
     this.backupsToKeep = const Value.absent(),
+    this.carryOver = const Value.absent(),
   });
   SettingsTableCompanion.insert({
     this.id = const Value.absent(),
@@ -975,6 +1016,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     required AppThemeMode themeMode,
     required BalanceFilter balanceFilter,
     required int backupsToKeep,
+    required bool carryOver,
   }) : mainCurrencyCode = Value(mainCurrencyCode),
        periodType = Value(periodType),
        cutoffDay = Value(cutoffDay),
@@ -983,7 +1025,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
        reminderMinutes = Value(reminderMinutes),
        themeMode = Value(themeMode),
        balanceFilter = Value(balanceFilter),
-       backupsToKeep = Value(backupsToKeep);
+       backupsToKeep = Value(backupsToKeep),
+       carryOver = Value(carryOver);
   static Insertable<SettingsRow> custom({
     Expression<int>? id,
     Expression<String>? mainCurrencyCode,
@@ -995,6 +1038,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     Expression<String>? themeMode,
     Expression<String>? balanceFilter,
     Expression<int>? backupsToKeep,
+    Expression<bool>? carryOver,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1009,6 +1053,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
       if (themeMode != null) 'theme_mode': themeMode,
       if (balanceFilter != null) 'balance_filter': balanceFilter,
       if (backupsToKeep != null) 'backups_to_keep': backupsToKeep,
+      if (carryOver != null) 'carry_over': carryOver,
     });
   }
 
@@ -1023,6 +1068,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     Value<AppThemeMode>? themeMode,
     Value<BalanceFilter>? balanceFilter,
     Value<int>? backupsToKeep,
+    Value<bool>? carryOver,
   }) {
     return SettingsTableCompanion(
       id: id ?? this.id,
@@ -1036,6 +1082,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
       themeMode: themeMode ?? this.themeMode,
       balanceFilter: balanceFilter ?? this.balanceFilter,
       backupsToKeep: backupsToKeep ?? this.backupsToKeep,
+      carryOver: carryOver ?? this.carryOver,
     );
   }
 
@@ -1080,6 +1127,9 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     if (backupsToKeep.present) {
       map['backups_to_keep'] = Variable<int>(backupsToKeep.value);
     }
+    if (carryOver.present) {
+      map['carry_over'] = Variable<bool>(carryOver.value);
+    }
     return map;
   }
 
@@ -1095,7 +1145,8 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
           ..write('reminderMinutes: $reminderMinutes, ')
           ..write('themeMode: $themeMode, ')
           ..write('balanceFilter: $balanceFilter, ')
-          ..write('backupsToKeep: $backupsToKeep')
+          ..write('backupsToKeep: $backupsToKeep, ')
+          ..write('carryOver: $carryOver')
           ..write(')'))
         .toString();
   }
@@ -6898,6 +6949,7 @@ typedef $$SettingsTableTableCreateCompanionBuilder =
       required AppThemeMode themeMode,
       required BalanceFilter balanceFilter,
       required int backupsToKeep,
+      required bool carryOver,
     });
 typedef $$SettingsTableTableUpdateCompanionBuilder =
     SettingsTableCompanion Function({
@@ -6911,6 +6963,7 @@ typedef $$SettingsTableTableUpdateCompanionBuilder =
       Value<AppThemeMode> themeMode,
       Value<BalanceFilter> balanceFilter,
       Value<int> backupsToKeep,
+      Value<bool> carryOver,
     });
 
 final class $$SettingsTableTableReferences
@@ -6997,6 +7050,11 @@ class $$SettingsTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<bool> get carryOver => $composableBuilder(
+    column: $table.carryOver,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$CurrenciesTableFilterComposer get mainCurrencyCode {
     final $$CurrenciesTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -7075,6 +7133,11 @@ class $$SettingsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get carryOver => $composableBuilder(
+    column: $table.carryOver,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$CurrenciesTableOrderingComposer get mainCurrencyCode {
     final $$CurrenciesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -7149,6 +7212,9 @@ class $$SettingsTableTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get carryOver =>
+      $composableBuilder(column: $table.carryOver, builder: (column) => column);
+
   $$CurrenciesTableAnnotationComposer get mainCurrencyCode {
     final $$CurrenciesTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -7211,6 +7277,7 @@ class $$SettingsTableTableTableManager
                 Value<AppThemeMode> themeMode = const Value.absent(),
                 Value<BalanceFilter> balanceFilter = const Value.absent(),
                 Value<int> backupsToKeep = const Value.absent(),
+                Value<bool> carryOver = const Value.absent(),
               }) => SettingsTableCompanion(
                 id: id,
                 mainCurrencyCode: mainCurrencyCode,
@@ -7222,6 +7289,7 @@ class $$SettingsTableTableTableManager
                 themeMode: themeMode,
                 balanceFilter: balanceFilter,
                 backupsToKeep: backupsToKeep,
+                carryOver: carryOver,
               ),
           createCompanionCallback:
               ({
@@ -7235,6 +7303,7 @@ class $$SettingsTableTableTableManager
                 required AppThemeMode themeMode,
                 required BalanceFilter balanceFilter,
                 required int backupsToKeep,
+                required bool carryOver,
               }) => SettingsTableCompanion.insert(
                 id: id,
                 mainCurrencyCode: mainCurrencyCode,
@@ -7246,6 +7315,7 @@ class $$SettingsTableTableTableManager
                 themeMode: themeMode,
                 balanceFilter: balanceFilter,
                 backupsToKeep: backupsToKeep,
+                carryOver: carryOver,
               ),
           withReferenceMapper: (p0) => p0
               .map(

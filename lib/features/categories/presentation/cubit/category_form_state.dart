@@ -76,11 +76,10 @@ abstract class CategoryFormState with _$CategoryFormState {
     ];
   }
 
-  /// Target picked by default: Uncategorized or Between accounts. Incomes
-  /// have none.
-  Category? get defaultDeleteTarget =>
-      switch (CategoryRules.defaultTargetRole(type)) {
-        final role? => deleteTargets.where((c) => c.role == role).firstOrNull,
-        null => null,
-      };
+  /// Target picked by default: Uncategorized, Other income or Between
+  /// accounts.
+  Category? get defaultDeleteTarget {
+    final role = CategoryRules.defaultTargetRole(type);
+    return deleteTargets.where((c) => c.role == role).firstOrNull;
+  }
 }

@@ -47,7 +47,6 @@ void main() {
     today: today,
     settings: const AppSettings(),
     accounts: [cash, bank],
-    balances: const {},
     currencies: const [cop],
     categories: [food, car, salary, savings],
     pillars: pillars,
@@ -102,6 +101,7 @@ void main() {
         ],
         child: Scaffold(
           body: HistoryView(
+            period: cubit.state.visiblePeriod ?? ready.visiblePeriod!,
             byCategory: categoryType != null,
             categoryType: categoryType,
           ),
@@ -177,6 +177,71 @@ void main() {
       await tester.tap(find.text('Income'));
       await tester.pumpAndSettle();
       expect(find.text('No movements in this period.'), findsOneWidget);
+    });
+
+    testWidgets('the carry over opens the period, as in Monefy', (
+      tester,
+    ) async {
+      // What the Balance's cash held before the period, with nothing in
+      // it yet.
+      when(() => cubit.state).thenReturn(
+        ready.copyWith(
+          accounts: [
+            cash.copyWith(includeInBalance: true, openingBalance: 3000),
+            bank,
+          ],
+          movements: const [],
+        ),
+      );
+      await open(tester);
+
+      expect(find.text('No movements in this period.'), findsNothing);
+      expect(find.text(fullDate(today.addDays(-1))), findsOneWidget);
+      expect(find.text('Carry over'), findsOneWidget);
+      expect(find.text('COP +3.000'), findsOneWidget);
+      expect(find.text('1'), findsOneWidget);
+
+      // Tapping it opens nothing.
+      await tester.tap(find.text('Carry over'));
+      verifyNever(() => router.push<Object?>(any()));
+    });
+
+    testWidgets('the carry over joins the first day of the period', (
+      tester,
+    ) async {
+      when(() => cubit.state).thenReturn(
+        ready.copyWith(
+          accounts: [
+            cash.copyWith(includeInBalance: true, openingBalance: 3000),
+            bank,
+          ],
+        ),
+      );
+      await open(tester);
+
+      expect(find.text('Carry over'), findsOneWidget);
+      expect(find.text('4'), findsOneWidget);
+      expect(find.text('COP 3.000'), findsOneWidget);
+    });
+
+    testWidgets('by category, the carry over leads its type', (tester) async {
+      when(() => cubit.state).thenReturn(
+        ready.copyWith(
+          accounts: [
+            cash.copyWith(includeInBalance: true, openingBalance: -3000),
+            bank,
+          ],
+        ),
+      );
+      await open(tester, categoryType: MovementType.income);
+      expect(find.text('Carry over'), findsNothing);
+
+      await tester.tap(find.text('Expenses'));
+      await tester.pumpAndSettle();
+      expect(find.text('Carry over'), findsOneWidget);
+      expect(find.text('COP 3.000'), findsOneWidget);
+      // The categories keep their share of the period's expenses.
+      expect(find.text('63% of Expenses'), findsOneWidget);
     });
 
     testWidgets('shows nothing before loading', (tester) async {

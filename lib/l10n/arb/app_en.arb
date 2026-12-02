@@ -828,14 +828,6 @@
   "@homeNewIncome": {
     "description": "Home button that starts an income."
   },
-  "entryExpenseTitle": "New expense",
-  "@entryExpenseTitle": {
-    "description": "Title of the category grid for expenses."
-  },
-  "entryIncomeTitle": "New income",
-  "@entryIncomeTitle": {
-    "description": "Title of the category grid for incomes."
-  },
   "entrySearchHint": "Search categories and entities",
   "@entrySearchHint": {
     "description": "Hint of the search field of the category grid."
@@ -992,6 +984,14 @@
   "transferDeleteTitle": "Delete this transfer?",
   "@transferDeleteTitle": {
     "description": "Title of the transfer delete confirmation."
+  },
+  "settingsCarryOver": "Carry over",
+  "@settingsCarryOver": {
+    "description": "Switch that starts each period with what the previous one left, as in Monefy."
+  },
+  "settingsCarryOverHint": "Each period starts with what the previous one left. Off, the Balance shows only the period's movements.",
+  "@settingsCarryOverHint": {
+    "description": "Explains the carry over switch."
   },
   "settingsAdvanced": "Advanced",
   "@settingsAdvanced": {
@@ -1201,6 +1201,10 @@
         "type": "String"
       }
     }
+  },
+  "historyCarryOver": "Carry over",
+  "@historyCarryOver": {
+    "description": "Row of the history with what the period carried over from the one before, as in Monefy."
   },
   "historyEmpty": "No movements in this period.",
   "@historyEmpty": {
@@ -1940,5 +1944,13 @@
   "historySelectionClear": "Cancel selection",
   "@historySelectionClear": {
     "description": "Back button of the Home's bar while a movement of the history is selected."
+  },
+  "entryAddCategory": "Add",
+  "@entryAddCategory": {
+    "description": "Last tile of the entry's category grid: adds a category."
+  },
+  "movementPickToSave": "Choose a category to save",
+  "@movementPickToSave": {
+    "description": "Above the entry's category grid after Save was tapped without one: picking it saves."
   }
 }

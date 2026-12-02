@@ -30,7 +30,7 @@
 | 8 | Deudas | RF-09 |
 | 9 | Entidades | RF-08 |
 | 10 | Pulido del MVP | RF-17, accesibilidad, rendimiento |
-| 10d–10h | Identidad visual y retroalimentación de uso | RF-01, RF-06, RF-14, RF-17 |
+| 10d–10i | Identidad visual y retroalimentación de uso | RF-01, RF-06, RF-14, RF-17 |
 | 11 | Google Sign-In y respaldo en Drive | RF-12, RT-09 |
 | 12 | Release 1.0.0 | RT-01 |
 
@@ -149,7 +149,7 @@ El núcleo contable. Es la fase más grande: conviene dividirla en dos o tres PR
 - [x] Ícono de la app y pantalla de inicio (splash). (10c: ícono provisional en vectores, adaptativo y temático; splash del sistema en Android 12+.)
 - [x] Revisión de cobertura por capa y deuda técnica acumulada. (10c: 99,5 %; se quitó código y textos sin uso y comentarios de fases viejas.)
 
-## Fases 10d–10h — Identidad visual y retroalimentación de uso
+## Fases 10d–10i — Identidad visual y retroalimentación de uso
 
 Fase intermedia larga, antes de OAuth, a partir del uso real en el teléfono y con Monefy como referencia de estética (no de identidad): mismos contrastes, color sólido e iconografía de línea, pero con un **amarillo** propio en lugar de verde. Cada sub-fase es su rama y su PR; la lista crece con cada ronda de retroalimentación.
 
@@ -199,6 +199,37 @@ Fase intermedia larga, antes de OAuth, a partir del uso real en el teléfono y c
 - [x] Transferencias con la misma distribución: la caja lleva la cuenta de origen; si las monedas difieren, una segunda caja con lo recibido; *To* como campo con ícono y su categoría en el recuadro de abajo.
 - [x] Montos de las listas con el código de la moneda pequeño delante (`MoneyText`, *COP 5.500*): filas y días del historial, vista por categoría, detalle de cuenta, deudas y entidades.
 - [x] Borrar desde el historial: dejar presionada una fila la selecciona (resaltada) y la barra del Home cambia a ← y papelera, con confirmación (`HistorySelectionCubit`). Con una fila seleccionada, tocar otra cambia la selección; *Atrás* o la flecha la sueltan antes de cerrar el historial.
+
+### 10i — Registro en una sola pantalla
+
+La grilla de categorías deja de ser un paso aparte: el cambio de pantalla era lo que se sentía lento, no los toques.
+
+- [x] Los botones − y + abren directo el formulario; desaparecen la ruta `/entry` y `CategoryGridPage`. La dona y *Pay* siguen abriéndolo con su categoría o deuda.
+- [x] Sin categoría, el formulario abre con la fecha, la caja del monto y, en el lugar del teclado, la grilla (`EntryCategoryGrid`): buscador de categorías, entidades y deudas, y cuadros con borde ámbar, ícono de línea y nombre en su color, como Monefy. La categoría actual va resaltada.
+- [x] Tocar una categoría baja el telón: el teclado y los campos de la categoría suben en su lugar (`AnimatedSwitcher` con deslizamiento), ya prellenados. La categoría trae la cuenta de su último movimiento (salvo que el usuario haya elegido una, o que cambie la moneda de un monto ya escrito) y su entidad (si no hay una escrita). Una entidad de la búsqueda trae categoría, cuenta y último monto; una deuda, su categoría de pago y su cuota.
+- [x] El recuadro de categoría bajo el teclado vuelve a subir la grilla en el lugar del teclado (adiós a la ventana con la lista). *Atrás* o tocar la caja del monto devuelven el teclado.
+- [x] Monto primero: tocar la caja del monto con la grilla abierta muestra el teclado; *Save* sin categoría sube la grilla con *Choose a category to save* y la categoría elegida guarda en ese toque, salvo que todavía pida algo (préstamos y pagos de deudas), en cuyo caso muestra sus campos.
+- [x] Cuadro *+ Add* al final de la grilla: crea una categoría del tipo y vuelve con ella elegida.
+- [x] Categoría base *Other income* (`CategoryRole.otherIncome`), contraparte de *Uncategorized* en los ingresos y destino por defecto al borrar una categoría de ingreso. Reemplaza a *Extra income* (personalizada, borrable) en instalaciones nuevas; `CategoriesSeed.ensureCore` la agrega al abrir la app en instalaciones existentes, sin cambio de esquema.
+
+- [x] Retroalimentación en el teléfono:
+  - Caja del monto más baja: de 104 a 84 dp. El lado de la cuenta se encoge con texto grande.
+  - Borde de la tinta blanca en un ámbar oscuro opaco del matiz de la marca, `#875A06` (blanco 6,0:1). El negro translúcido se mezclaba con el ámbar en un oliva turbio.
+  - Centrado vertical medido sobre la tinta, con Roboto Flex, en todas las vistas:
+    - Un ícono de prefijo ya no hace más alto el campo, porque el texto, alineado arriba, quedaba 8,5 dp por encima del ícono. Se arregla en el tema (`prefixIconConstraints`) y cubre el buscador del registro y el de entidades.
+    - Los campos del registro usan *hint* en vez de etiqueta flotante, como Monefy: el ícono queda alineado con el valor y no entre la etiqueta y el valor.
+    - Los desplegables y el calendario de la fecha llevan su ícono corrido lo medido.
+    - El residuo de ~0,8 dp entre íconos de 24 dp y texto de 16 px es de las métricas de la fuente y es el mismo de Material. No se corrige: bajar todo el texto descentraría los textos que van solos, como las teclas.
+- [x] Balance por periodo con *Carry over*, como Monefy (RF-17):
+  - El Balance es el del periodo en pantalla: lo que tienen al final del periodo las cuentas incluidas en el Balance, con la moneda y el filtro activos. Antes era el saldo de hoy, igual en todos los periodos.
+  - El *Carry over* es lo que tenían al empezar el periodo, junto con el saldo de apertura de las cuentas abiertas hasta su final. Así, *Carry over* más los movimientos del periodo da el Balance.
+  - Se calcula en memoria (`homeBalance`), sin movimientos guardados ni cambio de esquema; editar un periodo viejo corrige todos los siguientes. El Home deja de leer `watchBalances`.
+  - En el historial es una fila sin movimiento detrás:
+    - Por día va en el primer día del periodo y suma a su contador y a su balance.
+    - Por categoría encabeza *Income*, o *Expenses* si es negativo, sin porcentaje.
+  - Los totales del centro de la dona siguen siendo solo los ingresos y gastos del periodo.
+  - Interruptor *Carry over* en Settings → Balance → *Advanced*, prendido por defecto y escondido porque no es el uso pensado. Apagado, cada periodo arranca de cero: el Balance son solo sus movimientos, sin saldos de apertura. Columna `settings.carry_over` agregada al esquema 1 sin migración, porque aún no hay instalaciones con datos que conservar.
+- [x] Con el historial abierto, deslizarlo a los lados cambia de periodo como en el Home. `PeriodPageView` sin franja de fechas, sincronizado con el de la página por `index`.
 
 ## Fase 11 — Google Sign-In y respaldo en Drive
 

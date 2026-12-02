@@ -49,7 +49,6 @@ void main() {
     today: today,
     settings: const AppSettings(),
     accounts: [cash, bank, dollars],
-    balances: const {1: 4250000, 2: 0, 3: 0},
     currencies: const [cop, usd],
     categories: [category(id: 10, name: 'Food')],
     pillars: pillars,
@@ -130,7 +129,7 @@ void main() {
       expect(find.text('2.040.000'), findsOneWidget);
       expect(find.text('1.200.000'), findsOneWidget);
       expect(
-        find.text('Balance COP 4.250.000', findRichText: true),
+        find.text('Balance COP 2.959.223', findRichText: true),
         findsOneWidget,
       );
     });
@@ -220,9 +219,11 @@ void main() {
       await pumpView(tester);
 
       await tester.tap(find.byTooltip('Expense'));
-      verify(() => router.push<Object?>('/entry/expense')).called(1);
+      verify(() => router.push<Object?>('/movements/new?type=expense'))
+          .called(1);
       await tester.tap(find.byTooltip('Income'));
-      verify(() => router.push<Object?>('/entry/income')).called(1);
+      verify(() => router.push<Object?>('/movements/new?type=income'))
+          .called(1);
       await tester.tap(find.byTooltip('Transfer'));
       verify(() => router.push<Object?>('/transfers/new')).called(1);
     });
@@ -299,7 +300,8 @@ void main() {
       expect(find.text('Food'), findsWidgets);
       // The entry buttons stay in sight over the history.
       await tester.tap(find.byTooltip('Expense'));
-      verify(() => router.push<Object?>('/entry/expense')).called(1);
+      verify(() => router.push<Object?>('/movements/new?type=expense'))
+          .called(1);
       await tester.tap(find.byTooltip('Close the history'));
       await tester.pumpAndSettle();
 

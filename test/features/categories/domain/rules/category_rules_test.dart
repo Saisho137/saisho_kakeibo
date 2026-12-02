@@ -121,7 +121,10 @@ void main() {
         CategoryRules.defaultTargetRole(CategoryType.transfer),
         CategoryRole.betweenAccounts,
       );
-      expect(CategoryRules.defaultTargetRole(CategoryType.income), isNull);
+      expect(
+        CategoryRules.defaultTargetRole(CategoryType.income),
+        CategoryRole.otherIncome,
+      );
     });
 
     test('only active categories of the same type receive movements', () {

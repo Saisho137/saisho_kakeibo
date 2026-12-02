@@ -57,7 +57,9 @@ class HomeView extends StatelessWidget {
       child: BlocBuilder<HomeCubit, HomeState>(
         builder: (context, state) {
           final currency = state.currency;
-          final balance = state.balance;
+          final period = state.visiblePeriod;
+          final balance = period == null ? null : state.balanceOf(period);
+          final index = period == null ? 0 : state.periods.indexOf(period);
           return Scaffold(
             drawer: const QuickMenu(),
             endDrawer: const NavigationMenu(),
@@ -101,8 +103,13 @@ class HomeView extends StatelessWidget {
                   children: [
                     Expanded(
                       child: HistoryPanel(
-                        balance: balance,
+                        balance: balance.balance,
                         currency: currency,
+                        periods: state.periods,
+                        index: index,
+                        onPeriodChanged: context
+                            .read<HomeCubit>()
+                            .periodSelected,
                         // A new period type or cutoff day starts over on today.
                         pageBuilder: (context, openHistory) => PeriodPageView(
                           key: ValueKey((
@@ -111,6 +118,7 @@ class HomeView extends StatelessWidget {
                           )),
                           periods: state.periods,
                           initialIndex: state.currentIndex,
+                          index: index,
                           onPageChanged: context
                               .read<HomeCubit>()
                               .periodSelected,

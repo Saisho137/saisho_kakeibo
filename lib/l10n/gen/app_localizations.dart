@@ -1180,18 +1180,6 @@ abstract class AppLocalizations {
   /// **'Income'**
   String get homeNewIncome;
 
-  /// Title of the category grid for expenses.
-  ///
-  /// In en, this message translates to:
-  /// **'New expense'**
-  String get entryExpenseTitle;
-
-  /// Title of the category grid for incomes.
-  ///
-  /// In en, this message translates to:
-  /// **'New income'**
-  String get entryIncomeTitle;
-
   /// Hint of the search field of the category grid.
   ///
   /// In en, this message translates to:
@@ -1419,6 +1407,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete this transfer?'**
   String get transferDeleteTitle;
+
+  /// Switch that starts each period with what the previous one left, as in Monefy.
+  ///
+  /// In en, this message translates to:
+  /// **'Carry over'**
+  String get settingsCarryOver;
+
+  /// Explains the carry over switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Each period starts with what the previous one left. Off, the Balance shows only the period\'s movements.'**
+  String get settingsCarryOverHint;
 
   /// Collapsed group of rarely used period actions.
   ///
@@ -1683,6 +1683,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Balance of the day: {amount}'**
   String historyDayBalance(String amount);
+
+  /// Row of the history with what the period carried over from the one before, as in Monefy.
+  ///
+  /// In en, this message translates to:
+  /// **'Carry over'**
+  String get historyCarryOver;
 
   /// Empty history.
   ///
@@ -2571,6 +2577,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel selection'**
   String get historySelectionClear;
+
+  /// Last tile of the entry's category grid: adds a category.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get entryAddCategory;
+
+  /// Above the entry's category grid after Save was tapped without one: picking it saves.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category to save'**
+  String get movementPickToSave;
 }
 
 class _AppLocalizationsDelegate

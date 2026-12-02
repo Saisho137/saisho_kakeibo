@@ -13,7 +13,6 @@ abstract class HomeState with _$HomeState {
     /// Every stream's latest value; `null` until it arrives.
     AppSettings? settings,
     List<Account>? accounts,
-    Map<int, int>? balances,
     @Default(<Currency>[]) List<Currency> currencies,
     List<Movement>? movements,
     List<LocalDate>? periodStarts,
@@ -178,23 +177,26 @@ abstract class HomeState with _$HomeState {
     );
   }
 
-  /// Balance of the main view in the active currency; `null` until loaded.
-  Money? get balance {
+  /// The Balance of [period] in the active currency, with what it
+  /// carried over (RF-17); `null` until loaded.
+  PeriodBalance? balanceOf(Period period) {
     final accounts = this.accounts;
-    final balances = this.balances;
+    final movements = this.movements;
     final code = currencyCode;
     final settings = this.settings;
     if (accounts == null ||
-        balances == null ||
+        movements == null ||
         code == null ||
         settings == null) {
       return null;
     }
     return homeBalance(
       accounts: accounts,
-      balances: balances,
+      movements: movements,
       currencyCode: code,
       filter: settings.balanceFilter,
+      period: period,
+      carryOver: settings.carryOver,
     );
   }
 }

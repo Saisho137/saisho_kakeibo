@@ -629,12 +629,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeNewIncome => 'Income';
 
   @override
-  String get entryExpenseTitle => 'New expense';
-
-  @override
-  String get entryIncomeTitle => 'New income';
-
-  @override
   String get entrySearchHint => 'Search categories and entities';
 
   @override
@@ -750,6 +744,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferDeleteTitle => 'Delete this transfer?';
+
+  @override
+  String get settingsCarryOver => 'Carry over';
+
+  @override
+  String get settingsCarryOverHint =>
+      'Each period starts with what the previous one left. Off, the Balance shows only the period\'s movements.';
 
   @override
   String get settingsAdvanced => 'Advanced';
@@ -902,6 +903,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String historyDayBalance(String amount) {
     return 'Balance of the day: $amount';
   }
+
+  @override
+  String get historyCarryOver => 'Carry over';
 
   @override
   String get historyEmpty => 'No movements in this period.';
@@ -1414,4 +1418,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historySelectionClear => 'Cancel selection';
+
+  @override
+  String get entryAddCategory => 'Add';
+
+  @override
+  String get movementPickToSave => 'Choose a category to save';
 }

@@ -15,6 +15,7 @@ import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/services/debt_status.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
+import 'package:saisho_kakeibo/features/movements/presentation/cubit/category_grid_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/movement_form_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/pages/movement_form_page.dart';
 import 'package:saisho_kakeibo/features/payees/domain/entities/payee.dart';
@@ -28,6 +29,7 @@ import '../../../helpers/movement_fixtures.dart';
 void main() {
   late MockMovementFormCubit cubit;
   late MockGoRouter router;
+  late MockCategoryGridCubit grid;
 
   const cop = Currency(code: 'COP', symbol: r'$', format: CurrencyFormat.cop);
   const usd = Currency(code: 'USD', symbol: r'US$', format: CurrencyFormat.usd);
@@ -66,9 +68,30 @@ void main() {
     when(() => cubit.delete()).thenAnswer((_) async {});
     when(() => cubit.dateChanged(any())).thenAnswer((_) async {});
     when(() => router.canPop()).thenReturn(true);
+    grid = MockCategoryGridCubit();
+    when(() => grid.state).thenReturn(
+      CategoryGridState(
+        status: CategoryGridStatus.success,
+        categories: [food, car],
+        payees: const [Payee(id: 5, name: 'Uber', key: 'uber')],
+        debts: [fixtures.debt(id: 4)],
+        paymentCategory: category(
+          id: 15,
+          name: 'Debt payment',
+          role: CategoryRole.debtPayment,
+        ),
+      ),
+    );
+    when(() => grid.load(any())).thenAnswer((_) async {});
+    when(() => cubit.categoryPicked(any())).thenAnswer((_) async {});
+    when(() => cubit.payeePicked(any())).thenAnswer((_) async {});
+    when(() => cubit.categoryAdded()).thenAnswer((_) async {});
   });
 
-  setUpAll(() => registerFallbackValue(movementDay));
+  setUpAll(() {
+    registerFallbackValue(movementDay);
+    registerFallbackValue(MovementType.expense);
+  });
 
   /// The date above the amount, with its weekday.
   String longDate(LocalDate day) =>
@@ -78,8 +101,11 @@ void main() {
     tester.view.physicalSize = const Size(1080, 2400);
     addTearDown(tester.view.reset);
     await tester.pumpApp(
-      BlocProvider<MovementFormCubit>.value(
-        value: cubit,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<MovementFormCubit>.value(value: cubit),
+          BlocProvider<CategoryGridCubit>.value(value: grid),
+        ],
         child: const MovementFormView(),
       ),
       router: router,
@@ -150,11 +176,9 @@ void main() {
     when(() => cubit.state).thenReturn(ready);
 
     await pumpView(tester);
+    // The category brings the grid up in the keypad's place.
     await tester.tap(find.byTooltip('Change category'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Car'));
-    await tester.pumpAndSettle();
-    verify(() => cubit.categoryChanged(11)).called(1);
+    verify(() => cubit.showCategories()).called(1);
 
     // The account sits in the amount box; its menu lists them all.
     await tester.tap(find.byTooltip('Choose account'));
@@ -335,6 +359,125 @@ void main() {
     await tester.pump();
 
     expect(find.text('Something went wrong. Please try again.'), findsOne);
+  });
+
+  group('category grid (10i)', () {
+    final picking = ready.copyWith(
+      categoryId: null,
+      panel: EntryPanel.categories,
+    );
+
+    testWidgets('loads the grid once the form knows its type', (tester) async {
+      whenListen(
+        cubit,
+        Stream.value(ready.copyWith(type: MovementType.income)),
+        initialState: const MovementFormState(),
+      );
+
+      await pumpView(tester);
+      await tester.pump();
+
+      verify(() => grid.load(MovementType.income)).called(1);
+    });
+
+    testWidgets('shows the categories in the keypad place', (tester) async {
+      when(() => cubit.state).thenReturn(picking);
+
+      await pumpView(tester);
+
+      expect(find.text('Eating out'), findsOneWidget);
+      expect(find.text('Car'), findsOneWidget);
+      expect(find.text('Add'), findsOneWidget);
+      expect(find.text('000'), findsNothing);
+      expect(find.text('Note'), findsNothing);
+      expect(find.text('Choose a category to save'), findsNothing);
+
+      await tester.tap(find.text('Car'));
+      verify(() => cubit.categoryPicked(11)).called(1);
+      await tester.enterText(find.byType(TextField), 'u');
+      verify(() => grid.queryChanged('u')).called(1);
+      // The amount first: its box brings the keypad.
+      await tester.tap(find.byKey(const Key('movementAmount')));
+      verify(() => cubit.showKeypad()).called(1);
+    });
+
+    testWidgets('marks the current category and a waiting Save', (
+      tester,
+    ) async {
+      when(() => cubit.state)
+          .thenReturn(picking.copyWith(categoryId: 11, saveOnPick: true));
+
+      await pumpView(tester);
+
+      expect(find.text('Choose a category to save'), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text('Car')),
+        isSemantics(isSelected: true),
+      );
+
+      // Back returns to the keypad instead of leaving.
+      await tester.binding.handlePopRoute();
+      verify(() => cubit.showKeypad()).called(1);
+    });
+
+    testWidgets('the search finds payees and debts', (tester) async {
+      when(() => cubit.state).thenReturn(picking);
+      when(() => grid.state).thenReturn(grid.state.copyWith(query: 'o'));
+
+      await pumpView(tester);
+
+      await tester.tap(find.text('Mortgage'));
+      verify(() => cubit.debtPicked(categoryId: 15, debtId: 4)).called(1);
+      expect(find.text('Add'), findsNothing);
+    });
+
+    testWidgets('a payee of the search is picked', (tester) async {
+      when(() => cubit.state).thenReturn(picking);
+      when(() => grid.state).thenReturn(grid.state.copyWith(query: 'ub'));
+
+      await pumpView(tester);
+      await tester.tap(find.text('Uber'));
+      verify(() => cubit.payeePicked(5)).called(1);
+    });
+
+    testWidgets('nothing matching says so', (tester) async {
+      when(() => cubit.state).thenReturn(picking);
+      when(() => grid.state).thenReturn(grid.state.copyWith(query: 'zzz'));
+
+      await pumpView(tester);
+
+      expect(find.text('Nothing matches.'), findsOneWidget);
+    });
+
+    testWidgets('Add creates a category and picks it', (tester) async {
+      when(() => cubit.state).thenReturn(picking);
+      when(() => router.push<Object?>(any())).thenAnswer((_) async => null);
+
+      await pumpView(tester);
+      await tester.tap(find.text('Add'));
+      await tester.pump();
+
+      verify(() => router.push<Object?>('/categories/new?type=expense'))
+          .called(1);
+      verify(() => grid.load(MovementType.expense)).called(1);
+      verify(() => cubit.categoryAdded()).called(1);
+    });
+
+    testWidgets('shows a loading and a failed grid', (tester) async {
+      when(() => cubit.state).thenReturn(picking);
+      when(() => grid.state).thenReturn(const CategoryGridState());
+      await pumpView(tester);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
+
+    testWidgets('a failed grid says so', (tester) async {
+      when(() => cubit.state).thenReturn(picking);
+      when(
+        () => grid.state,
+      ).thenReturn(const CategoryGridState(status: CategoryGridStatus.failure));
+      await pumpView(tester);
+      expect(find.text('Something went wrong. Please try again.'), findsOne);
+    });
   });
 
   group('debt section', () {

@@ -54,7 +54,7 @@ class AmountBox extends StatelessWidget {
   final VoidCallback onBackspace;
   final Key? textKey;
 
-  static const double _height = 104;
+  static const double _height = 84;
 
   /// Most accounts the menu shows before it scrolls.
   static const double _menuMaxHeight = 320;
@@ -122,7 +122,7 @@ class AmountBox extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpacing.sm,
-                        vertical: AppSpacing.md,
+                        vertical: AppSpacing.xs,
                       ),
                       // The amount and its result shrink together to fit.
                       child: FittedBox(
@@ -188,25 +188,29 @@ class _AccountSide extends StatelessWidget {
     final account = this.account;
     return SizedBox(
       width: 72,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            account == null
-                ? Icons.account_balance_wallet_outlined
-                : IconCatalog.resolve(account.iconKey).icon,
-            size: 32,
-            color: tokens.onBrand,
-            shadows: tokens.onBrandShadows,
-          ),
-          Text(
-            account == null ? '?' : code,
-            style: context.textTheme.labelMedium?.copyWith(
+      // Shrinks to the box's height with large text.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              account == null
+                  ? Icons.account_balance_wallet_outlined
+                  : IconCatalog.resolve(account.iconKey).icon,
+              size: 32,
               color: tokens.onBrand,
               shadows: tokens.onBrandShadows,
             ),
-          ),
-        ],
+            Text(
+              account == null ? '?' : code,
+              style: context.textTheme.labelMedium?.copyWith(
+                color: tokens.onBrand,
+                shadows: tokens.onBrandShadows,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

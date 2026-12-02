@@ -174,6 +174,10 @@ class MovementFormCubit extends Cubit<MovementFormState> {
     emit(
       next.copyWith(
         status: MovementFormStatus.editing,
+        // Without a category, the grid comes first (10i).
+        panel: next.categoryId == null
+            ? EntryPanel.categories
+            : EntryPanel.keypad,
         amount: amount == null
             ? const AmountInput()
             : AmountInput.fromMinor(amount, next.format),
@@ -196,6 +200,114 @@ class MovementFormCubit extends Cubit<MovementFormState> {
         amountSelected: false,
       ),
     );
+  }
+
+  /// Shows the category grid in the keypad's place.
+  void showCategories() => emit(state.copyWith(panel: EntryPanel.categories));
+
+  /// Shows the keypad again; Save no longer waits for a category.
+  void showKeypad() => emit(
+    state.copyWith(
+      panel: EntryPanel.keypad,
+      saveOnPick: false,
+      makeRecurring: false,
+    ),
+  );
+
+  /// A category of the grid: a new movement takes the account (unless the
+  /// user picked one) and the payee (unless one is typed) of its last
+  /// movement, and the keypad comes back. When Save was waiting for it, it
+  /// saves, unless the category still asks for something (a debt).
+  Future<void> categoryPicked(int id) async {
+    final saving = state.saveOnPick;
+    MovementDraft? draft;
+    if (!state.isEditing) {
+      final drafted = await _prefill(
+        PrefillMovementParams(type: state.type, categoryId: id),
+      );
+      if (drafted case Ok(:final value)) draft = value;
+    }
+    categoryChanged(id);
+    _applyDraft(draft, payee: false);
+    emit(state.copyWith(panel: EntryPanel.keypad, saveOnPick: false));
+    await _suggestStart();
+    if (saving && _read(state).$2.isEmpty) await submit();
+  }
+
+  /// A payee found in the grid's search: its last category, account and
+  /// amount (when none is typed), as the search of the old grid did (RF-08).
+  Future<void> payeePicked(int payeeId) async {
+    final drafted = await _prefill(
+      PrefillMovementParams(type: state.type, payeeId: payeeId),
+    );
+    if (drafted case Err()) return;
+    final draft = (drafted as Ok<MovementDraft>).value;
+    if (draft.categoryId case final id?) categoryChanged(id);
+    _applyDraft(draft, payee: true);
+    final amount = draft.amount;
+    if (amount != null && state.amount.isEmpty) {
+      _change(
+        state.copyWith(
+          amount: AmountInput.fromMinor(amount, state.format),
+          amountSelected: true,
+        ),
+      );
+    }
+    emit(
+      state.copyWith(
+        panel: state.categoryId == null
+            ? EntryPanel.categories
+            : EntryPanel.keypad,
+        saveOnPick: false,
+      ),
+    );
+    await _suggestStart();
+  }
+
+  /// A debt found in the grid's search: the category that pays or collects
+  /// it, with its installment (RF-09).
+  void debtPicked({required int categoryId, required int debtId}) {
+    categoryChanged(categoryId);
+    debtChanged(debtId);
+    emit(state.copyWith(panel: EntryPanel.keypad, saveOnPick: false));
+  }
+
+  /// Takes the account of [draft] unless the user picked one or it would
+  /// read a typed amount in another currency; and its payee when [payee]
+  /// or none is typed.
+  void _applyDraft(MovementDraft? draft, {required bool payee}) {
+    if (draft == null) return;
+    final account = state.accounts.byId(draft.accountId);
+    final keepsAmount =
+        state.amount.isEmpty ||
+        account?.currencyCode == state.account?.currencyCode;
+    final takesAccount =
+        !state.accountTouched && account != null && keepsAmount;
+    final takesPayee = payee || (state.payeeName ?? '').trim().isEmpty;
+    _change(
+      _withDebtDefaults(
+        state.copyWith(
+          accountId: takesAccount ? account.id : state.accountId,
+          payeeName: takesPayee && draft.payeeName != null
+              ? draft.payeeName
+              : state.payeeName,
+        ),
+      ),
+    );
+  }
+
+  /// Reloads the categories after one was added from the grid ("+ Add")
+  /// and picks it.
+  Future<void> categoryAdded() async {
+    final known = {for (final c in state.categories) c.id};
+    final loaded = await _getCategories(const NoParams());
+    if (loaded case Err()) return;
+    final categories = (loaded as Ok<List<Category>>).value;
+    emit(state.copyWith(categories: categories));
+    final added = state.categoryOptions
+        .where((c) => !known.contains(c.id))
+        .firstOrNull;
+    if (added != null) await categoryPicked(added.id);
   }
 
   /// Another category starts its debt choice over.
@@ -239,7 +351,7 @@ class MovementFormCubit extends Cubit<MovementFormState> {
   /// is never read with the wrong number of decimals.
   void accountChanged(int id) {
     final before = state.format.decimals;
-    final next = state.copyWith(accountId: id);
+    final next = state.copyWith(accountId: id, accountTouched: true);
     _change(
       next.format.decimals == before
           ? next
@@ -291,6 +403,17 @@ class MovementFormCubit extends Cubit<MovementFormState> {
   /// [makeRecurring] asks the page to start a template from it once saved
   /// (RF-06).
   Future<void> submit({bool makeRecurring = false}) async {
+    // Without a category, Save brings the grid up: picking one saves.
+    if (!state.isEditing && state.categoryId == null) {
+      emit(
+        state.copyWith(
+          panel: EntryPanel.categories,
+          saveOnPick: true,
+          makeRecurring: makeRecurring,
+        ),
+      );
+      return;
+    }
     final (movement, errors) = _read(state);
     if (movement == null || errors.isNotEmpty) {
       emit(state.copyWith(errors: errors, showErrors: true));
@@ -300,7 +423,7 @@ class MovementFormCubit extends Cubit<MovementFormState> {
       state.copyWith(
         status: MovementFormStatus.saving,
         errors: {},
-        makeRecurring: makeRecurring,
+        makeRecurring: makeRecurring || state.makeRecurring,
       ),
     );
     final result = await _saveMovement(

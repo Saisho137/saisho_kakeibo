@@ -20,9 +20,6 @@ abstract final class AppRoutes {
 
   static String editAccount(int id) => '/accounts/$id/edit';
 
-  /// Quick entry: the category grid of an income or expense.
-  static String entry(MovementType type) => '/entry/${type.name}';
-
   static String newMovement(
     MovementType type, {
     int? categoryId,

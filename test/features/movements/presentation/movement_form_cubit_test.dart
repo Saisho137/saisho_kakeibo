@@ -348,15 +348,13 @@ void main() {
         (_) async => const Ok(MovementDraft(categoryId: null, accountId: 1)),
       );
       final cubit = await loaded(categoryId: null);
+      cubit.categoryChanged(10);
 
       await cubit.submit();
-      expect(cubit.state.errors, {
-        MovementError.invalidAmount,
-        MovementError.missingCategory,
-      });
+      expect(cubit.state.errors, {MovementError.invalidAmount});
 
       cubit.keyPressed(KeypadKey.d3);
-      expect(cubit.state.errors, {MovementError.missingCategory});
+      expect(cubit.state.errors, isEmpty);
       verifyNever(() => save(any()));
     });
 
@@ -566,6 +564,165 @@ void main() {
       expect(cubit.state.debtId, 3);
       expect(cubit.state.debtOptions.map((d) => d.debt), [mortgage, settled]);
       expect(cubit.state.mayCreateDebt, isFalse);
+    });
+  });
+
+  group('MovementFormCubit grid (10i)', () {
+    /// A category brings Wallet and Ana; Uber brings Eating out, the bank
+    /// and 12.000.
+    void history() => when(() => prefill(any())).thenAnswer((invocation) async {
+      final params =
+          invocation.positionalArguments.single as PrefillMovementParams;
+      if (params.payeeId != null) {
+        return const Ok(
+          MovementDraft(
+            categoryId: 10,
+            accountId: 1,
+            payeeName: 'Uber',
+            amount: 12000,
+          ),
+        );
+      }
+      if (params.categoryId != null) {
+        return const Ok(
+          MovementDraft(categoryId: 10, accountId: 2, payeeName: 'Ana'),
+        );
+      }
+      return const Ok(MovementDraft(categoryId: null, accountId: 1));
+    });
+
+    test('a new movement without a category starts on the grid', () async {
+      history();
+      final state = (await loaded(categoryId: null)).state;
+
+      expect(state.panel, EntryPanel.categories);
+      expect(state.account, bank);
+      expect((await loaded()).state.panel, EntryPanel.keypad);
+    });
+
+    test('picking a category brings its account and payee', () async {
+      history();
+      final cubit = await loaded(categoryId: null);
+
+      await cubit.categoryPicked(10);
+
+      expect(cubit.state.panel, EntryPanel.keypad);
+      expect(cubit.state.category, food);
+      expect(cubit.state.account, wallet);
+      expect(cubit.state.payeeName, 'Ana');
+      verifyNever(() => save(any()));
+    });
+
+    test('a picked account, a typed payee or a typed amount stay', () async {
+      history();
+      final cubit = await loaded(categoryId: null)
+        ..accountChanged(1)
+        ..payeeChanged('Uber');
+      await cubit.categoryPicked(10);
+      expect(cubit.state.account, bank);
+      expect(cubit.state.payeeName, 'Uber');
+
+      // An amount typed in pesos keeps the pesos account.
+      final typed = await loaded(categoryId: null);
+      typed.keyPressed(KeypadKey.d5);
+      await typed.categoryPicked(10);
+      expect(typed.state.account, bank);
+      expect(typed.state.amount.raw, '5');
+    });
+
+    test('Save without a category brings the grid; a pick saves', () async {
+      history();
+      final cubit = await loaded(categoryId: null);
+      cubit.showKeypad();
+      typeAll(cubit, [KeypadKey.d8, KeypadKey.triple0]);
+
+      await cubit.submit(makeRecurring: true);
+      expect(cubit.state.panel, EntryPanel.categories);
+      expect(cubit.state.saveOnPick, isTrue);
+      verifyNever(() => save(any()));
+
+      await cubit.categoryPicked(10);
+      expect(saved().movement.amount, 8000);
+      expect(cubit.state.status, MovementFormStatus.saved);
+      expect(cubit.state.makeRecurring, isTrue);
+    });
+
+    test('a pick that still asks for something does not save', () async {
+      // A loan given with nobody to lend to.
+      when(() => prefill(any())).thenAnswer(
+        (_) async => const Ok(MovementDraft(categoryId: null, accountId: 1)),
+      );
+      final cubit = await loaded(categoryId: null);
+      typeAll(cubit, [KeypadKey.d8]);
+      await cubit.submit();
+
+      await cubit.categoryPicked(14);
+
+      expect(cubit.state.panel, EntryPanel.keypad);
+      expect(cubit.state.saveOnPick, isFalse);
+      verifyNever(() => save(any()));
+    });
+
+    test('back to the keypad forgets the waiting Save', () async {
+      final cubit = await loaded(categoryId: null);
+      await cubit.submit(makeRecurring: true);
+
+      cubit.showKeypad();
+      expect(cubit.state.saveOnPick, isFalse);
+      expect(cubit.state.makeRecurring, isFalse);
+
+      cubit.showCategories();
+      expect(cubit.state.panel, EntryPanel.categories);
+    });
+
+    test('a payee of the search brings its category and amount', () async {
+      history();
+      final cubit = await loaded(categoryId: null);
+
+      await cubit.payeePicked(5);
+
+      expect(cubit.state.panel, EntryPanel.keypad);
+      expect(cubit.state.category, food);
+      expect(cubit.state.payeeName, 'Uber');
+      expect(cubit.state.amount.raw, '12000');
+      expect(cubit.state.amountSelected, isTrue);
+    });
+
+    test('a debt of the search starts its payment', () async {
+      final cubit = await loaded(categoryId: null);
+
+      cubit.debtPicked(categoryId: 12, debtId: mortgage.id);
+
+      expect(cubit.state.panel, EntryPanel.keypad);
+      expect(cubit.state.category, debt);
+      expect(cubit.state.debtId, mortgage.id);
+      expect(cubit.state.amount.evaluate(cubit.state.format), 1500000);
+    });
+
+    test('a category added from the grid is picked', () async {
+      history();
+      final cubit = await loaded(categoryId: null);
+      final pets = category(id: 20, name: 'Pets');
+      when(() => getCategories(any())).thenAnswer(
+        (_) async => Ok([food, salary, debt, loanReceived, loanGiven, pets]),
+      );
+
+      await cubit.categoryAdded();
+
+      expect(cubit.state.category, pets);
+      expect(cubit.state.panel, EntryPanel.keypad);
+    });
+
+    test('editing changes the category without prefilling', () async {
+      when(() => getMovement(7))
+          .thenAnswer((_) async => Ok(movement(id: 7, categoryId: 10)));
+      final cubit = await loaded(id: 7);
+      clearInteractions(prefill);
+
+      await cubit.categoryPicked(12);
+
+      expect(cubit.state.category, debt);
+      verifyNever(() => prefill(any()));
     });
   });
 }

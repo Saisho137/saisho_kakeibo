@@ -35,6 +35,7 @@ void main() {
         themeMode: AppThemeMode.dark,
         balanceFilter: BalanceFilter.cash,
         backupsToKeep: 5,
+        carryOver: false,
       );
 
       await repository.save(changed);

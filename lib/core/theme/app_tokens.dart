@@ -30,7 +30,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
   static const AppTokens light = AppTokens(
     brand: Color(0xFFE5A93B),
     onBrand: Color(0xFFFFFFFF),
-    onBrandOutline: Color(0x9934260A),
+    onBrandOutline: Color(0xFF875A06),
     income: Color(0xFF127033),
     incomeAccent: Color(0xFF2E9E4E),
     expense: Color(0xFFBF2626),
@@ -49,7 +49,7 @@ class AppTokens extends ThemeExtension<AppTokens> {
   static const AppTokens dark = AppTokens(
     brand: Color(0xFFD99D33),
     onBrand: Color(0xFFFFFFFF),
-    onBrandOutline: Color(0x992B1F07),
+    onBrandOutline: Color(0xFF875A06),
     income: Color(0xFF6FD08A),
     incomeAccent: Color(0xFF6FD08A),
     expense: Color(0xFFFF8A80),
@@ -72,7 +72,10 @@ class AppTokens extends ThemeExtension<AppTokens> {
   /// enough with it, so they carry [onBrandShadows].
   final Color onBrand;
 
-  /// The thin dark outline around [onBrand] that makes it readable.
+  /// The thin outline around [onBrand] that makes it readable: a deep
+  /// amber of the brand's own hue, opaque, so it reads as a shade of the
+  /// bar rather than a dark halo (a translucent black turned a murky
+  /// olive on the amber).
   final Color onBrandOutline;
 
   /// A hairline outline of [onBrandOutline], drawn as shadows on eight

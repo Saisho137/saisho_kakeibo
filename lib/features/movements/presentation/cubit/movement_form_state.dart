@@ -2,6 +2,10 @@ part of 'movement_form_cubit.dart';
 
 enum MovementFormStatus { loading, editing, saving, saved, deleted, notFound }
 
+/// What the foot of the quick entry shows, in the same place: the
+/// category grid or the keypad.
+enum EntryPanel { categories, keypad }
+
 @freezed
 abstract class MovementFormState with _$MovementFormState {
   const factory({
@@ -61,6 +65,14 @@ abstract class MovementFormState with _$MovementFormState {
 
     /// Whether the save goes on to a recurring template (RF-06).
     @Default(false) bool makeRecurring,
+    @Default(EntryPanel.keypad) EntryPanel panel,
+
+    /// Save was tapped without a category: picking one saves.
+    @Default(false) bool saveOnPick,
+
+    /// Whether the user picked the account; then a category no longer
+    /// does.
+    @Default(false) bool accountTouched,
   }) = _MovementFormState;
 
   const new _();

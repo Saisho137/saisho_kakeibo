@@ -2,6 +2,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:saisho_kakeibo/core/database/app_database.dart';
 import 'package:saisho_kakeibo/core/icons/icon_catalog.dart';
+import 'package:saisho_kakeibo/features/categories/data/datasources/categories_seed.dart';
 import 'package:saisho_kakeibo/features/categories/data/models/category_row_mapper.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
 
@@ -41,9 +42,9 @@ void main() {
         'Salary',
         'Bonus',
         'Returns',
-        'Extra income',
         'Loan received',
         'Loan repaid',
+        'Other income',
       ]);
       expect(names(CategoryType.expense), [
         'Bills',
@@ -143,6 +144,28 @@ void main() {
         ];
         expect(colors.toSet(), hasLength(colors.length), reason: '$type');
       }
+    });
+
+    test('adds the core categories an older install lacks', () async {
+      final before = await stored();
+      await (db.delete(
+        db.categories,
+      )..where((c) => c.role.equalsValue(CategoryRole.otherIncome))).go();
+
+      await CategoriesSeed.ensureCore(db);
+      await CategoriesSeed.ensureCore(db);
+
+      final after = await stored();
+      final added = after.where((c) => c.role == CategoryRole.otherIncome);
+      expect(added, hasLength(1));
+      expect(added.single.name, 'Other income');
+      expect(added.single.isCore, isTrue);
+      expect(after, hasLength(before.length));
+      final incomes = [
+        for (final c in after)
+          if (c.type == CategoryType.income) c.sortOrder,
+      ];
+      expect(added.single.sortOrder, incomes.reduce((a, b) => a > b ? a : b));
     });
   });
 }

@@ -223,7 +223,7 @@ class _TransferForm extends StatelessWidget {
                 ],
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.draw_outlined),
-                  labelText: l10n.movementNote,
+                  hintText: l10n.movementNote,
                 ),
               ),
             ],
@@ -316,8 +316,8 @@ class _AccountPicker extends StatelessWidget {
           if (id != null) onChanged(id);
         },
         decoration: InputDecoration(
-          prefixIcon: const Icon(Icons.call_received_rounded),
-          labelText: label,
+          prefixIcon: const DropdownFieldIcon(Icons.call_received_rounded),
+          hintText: label,
           errorText: errorText,
         ),
       ),

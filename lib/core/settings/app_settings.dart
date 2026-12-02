@@ -30,6 +30,11 @@ abstract class AppSettings with _$AppSettings {
     @Default(8 * 60) int reminderMinutes,
     @Default(AppThemeMode.system) AppThemeMode themeMode,
     @Default(BalanceFilter.both) BalanceFilter balanceFilter,
+
+    /// Whether each period starts with what the one before left, as
+    /// Monefy's *Carry over* (RF-17). Off, the Balance is only the period's
+    /// own movements.
+    @Default(true) bool carryOver,
     @Default(3) int backupsToKeep,
   }) = _AppSettings;
 }

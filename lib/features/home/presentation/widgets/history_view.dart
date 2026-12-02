@@ -24,11 +24,20 @@ import 'package:saisho_kakeibo/features/periods/domain/entities/period.dart';
 import 'package:saisho_kakeibo/features/periods/presentation/widgets/period_label.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
-/// The period's movements by day, newest first, or, [byCategory], its
+/// The [period]'s movements by day, newest first, or, [byCategory], its
 /// categories of one type by amount (RF-14). Pending movements are dimmed.
+/// What the period carried over from before it opens it, as in Monefy
+/// (RF-17): on its first day, and atop the income (or the expenses, when
+/// negative) by category.
 class HistoryView extends StatefulWidget {
-  const new({required this.byCategory, this.categoryType, super.key});
+  const new({
+    required this.period,
+    required this.byCategory,
+    this.categoryType,
+    super.key,
+  });
 
+  final Period period;
   final bool byCategory;
 
   /// The type the view by category starts on; expenses otherwise.
@@ -48,9 +57,9 @@ class _HistoryViewState extends State<HistoryView> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final state = context.watch<HomeCubit>().state;
-    final period = state.visiblePeriod;
+    final period = widget.period;
     final currency = state.currency;
-    if (period == null || currency == null) return const SizedBox.shrink();
+    if (currency == null) return const SizedBox.shrink();
     return ListView(
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       children: [
@@ -104,15 +113,23 @@ class _HistoryViewState extends State<HistoryView> {
     Period period,
     Currency currency,
   ) {
-    final days = state.daysOf(period);
+    final carry = _carryOver(state, period);
+    final start = period.start;
+    final days = [
+      ...state.daysOf(period),
+      if (carry != 0 && !state.daysOf(period).any((d) => d.$1 == start))
+        (start, const <({Movement movement, int accountId})>[]),
+    ];
     if (days.isEmpty) return [_empty(context)];
     return [
       for (final (day, entries) in days) ...[
         _DayHeader(
           key: ValueKey(day),
           day: day,
-          count: entries.length,
-          net: state.netOf(entries.map((e) => e.movement)),
+          count: entries.length + (carry != 0 && day == start ? 1 : 0),
+          net:
+              state.netOf(entries.map((e) => e.movement)) +
+              (day == start ? carry : 0),
           currency: currency,
           collapsed: _collapsed.contains(day),
           onTap: () => setState(
@@ -121,12 +138,19 @@ class _HistoryViewState extends State<HistoryView> {
                 : _collapsed.add(day),
           ),
         ),
-        if (!_collapsed.contains(day))
+        if (!_collapsed.contains(day)) ...[
           for (final entry in entries)
             _tile(context, state, entry, currency, dot: true),
+          if (carry != 0 && day == start)
+            _CarryOverTile(amount: carry, currency: currency, compact: true),
+        ],
       ],
     ];
   }
+
+  /// What [period] carried over, in the active currency's minor unit.
+  int _carryOver(HomeState state, Period period) =>
+      state.balanceOf(period)?.carryOver.minor ?? 0;
 
   List<Widget> _categories(
     BuildContext context,
@@ -135,7 +159,13 @@ class _HistoryViewState extends State<HistoryView> {
     Currency currency,
   ) {
     final rows = state.categoriesOf(period, _type);
-    if (rows.isEmpty) return [_empty(context)];
+    final carry = _carryOver(state, period);
+    final carried = switch (_type) {
+      MovementType.income => carry > 0,
+      MovementType.expense => carry < 0,
+      _ => false,
+    };
+    if (rows.isEmpty && !carried) return [_empty(context)];
     final typeName = switch (_type) {
       MovementType.income => context.l10n.homeIncome,
       MovementType.transfer => context.l10n.homeTransfers,
@@ -144,6 +174,7 @@ class _HistoryViewState extends State<HistoryView> {
     final history = state.historyOf(period);
     final percents = roundPercents([for (final row in rows) row.share]);
     return [
+      if (carried) _CarryOverTile(amount: carry.abs(), currency: currency),
       for (final (index, (:category, :amount, share: _)) in rows.indexed)
         ExpansionTile(
           key: ValueKey(category.id),
@@ -337,6 +368,49 @@ class _DayHeader extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What the period carried over from before it, as Monefy's *Carry over*
+/// (RF-17): a row of the history that is no movement, so it opens
+/// nothing. [compact], it is a row of the view by day, signed.
+class _CarryOverTile extends StatelessWidget {
+  const new({
+    required this.amount,
+    required this.currency,
+    this.compact = false,
+  });
+
+  final int amount;
+  final Currency currency;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final color = amount < 0 ? tokens.expense : tokens.income;
+    final formatted = MoneyFormatter.format(
+      Money(amount, currency.code),
+      currency.format,
+    );
+    return ListTile(
+      visualDensity: compact ? VisualDensity.compact : null,
+      minLeadingWidth: compact ? 16 : null,
+      leading: compact
+          ? Icon(Icons.redo_rounded, size: 16, color: color)
+          : SizedBox.square(
+              dimension: 40,
+              child: Icon(Icons.redo_rounded, size: 30, color: color),
+            ),
+      title: Text(context.l10n.historyCarryOver),
+      trailing: MoneyText(
+        amount: compact && amount > 0 ? '+$formatted' : formatted,
+        code: currency.code,
+        style: context.textTheme.titleSmall?.copyWith(
+          color: compact ? context.colors.onSurface : null,
         ),
       ),
     );

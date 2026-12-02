@@ -37,6 +37,11 @@ abstract final class AppTheme {
     final shadows = tokens.onBrandShadows;
     final ink = IconThemeData(color: tokens.onBrand, shadows: shadows);
     return base.copyWith(
+      // A prefix icon no taller than its text: otherwise it makes the
+      // field taller and the text, aligned to the top, sits above it.
+      inputDecorationTheme: const InputDecorationThemeData(
+        prefixIconConstraints: BoxConstraints(minWidth: 48, minHeight: 24),
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: tokens.brand,
         foregroundColor: tokens.onBrand,

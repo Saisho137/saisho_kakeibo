@@ -200,6 +200,19 @@ void main() {
       expect(lastUpdate().notificationsEnabled, isFalse);
     });
 
+    testWidgets('turns the carry over off, tucked under Balance', (
+      tester,
+    ) async {
+      await pumpView(tester);
+      expect(find.text('Carry over'), findsNothing);
+
+      await tester.tap(find.text('Advanced').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Carry over'));
+
+      expect(lastUpdate().carryOver, isFalse);
+    });
+
     testWidgets('changes the reminder time', (tester) async {
       await pumpView(tester);
 
@@ -258,7 +271,7 @@ void main() {
     testWidgets('starts a period now after confirming', (tester) async {
       await pumpView(tester);
       expect(find.text('Start new period now'), findsNothing);
-      await tester.tap(find.text('Advanced'));
+      await tester.tap(find.text('Advanced').first);
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Start new period now'));
@@ -277,7 +290,7 @@ void main() {
 
     testWidgets('undoes a manual start after confirming', (tester) async {
       await pumpView(tester);
-      await tester.tap(find.text('Advanced'));
+      await tester.tap(find.text('Advanced').first);
       await tester.pumpAndSettle();
 
       expect(find.text('Manual start · Nov 3, 2026'), findsOneWidget);

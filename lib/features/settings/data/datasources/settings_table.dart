@@ -31,6 +31,8 @@ class SettingsTable extends Table {
 
   IntColumn get backupsToKeep => integer()();
 
+  BoolColumn get carryOver => boolean()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
