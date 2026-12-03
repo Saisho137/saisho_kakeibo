@@ -8,6 +8,10 @@ enum PeriodType { dynamic, monthly, yearly }
 /// Theme choice; [system] follows the device.
 enum AppThemeMode { system, light, dark }
 
+/// The app's color themes, each with a light and a dark version. [sumi]
+/// (ink) is the default.
+enum AppPalette { sumi, ai, fuji, urushi }
+
 /// Accounts summed by the Home Balance (RF-17).
 enum BalanceFilter { cash, bank, both }
 
@@ -29,6 +33,7 @@ abstract class AppSettings with _$AppSettings {
     /// Time of every reminder, in minutes after midnight (RT-11).
     @Default(8 * 60) int reminderMinutes,
     @Default(AppThemeMode.system) AppThemeMode themeMode,
+    @Default(AppPalette.sumi) AppPalette palette,
     @Default(BalanceFilter.both) BalanceFilter balanceFilter,
 
     /// Whether each period starts with what the one before left, as

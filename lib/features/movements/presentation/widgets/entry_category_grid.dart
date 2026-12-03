@@ -211,8 +211,8 @@ class _Tile extends StatelessWidget {
           borderRadius: radius,
           side: BorderSide(
             color: selected
-                ? tokens.brand
-                : tokens.brand.withValues(alpha: 0.6),
+                ? tokens.brandLine
+                : tokens.brandLine.withValues(alpha: 0.6),
             width: selected ? 2 : 1,
           ),
         ),

@@ -542,6 +542,15 @@ class $SettingsTableTable extends SettingsTable
         requiredDuringInsert: true,
       ).withConverter<AppThemeMode>($SettingsTableTable.$converterthemeMode);
   @override
+  late final GeneratedColumnWithTypeConverter<AppPalette, String> palette =
+      GeneratedColumn<String>(
+        'palette',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<AppPalette>($SettingsTableTable.$converterpalette);
+  @override
   late final GeneratedColumnWithTypeConverter<BalanceFilter, String>
   balanceFilter = GeneratedColumn<String>(
     'balance_filter',
@@ -585,6 +594,7 @@ class $SettingsTableTable extends SettingsTable
     notificationsEnabled,
     reminderMinutes,
     themeMode,
+    palette,
     balanceFilter,
     backupsToKeep,
     carryOver,
@@ -720,6 +730,12 @@ class $SettingsTableTable extends SettingsTable
           data['${effectivePrefix}theme_mode'],
         )!,
       ),
+      palette: $SettingsTableTable.$converterpalette.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}palette'],
+        )!,
+      ),
       balanceFilter: $SettingsTableTable.$converterbalanceFilter.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
@@ -746,6 +762,8 @@ class $SettingsTableTable extends SettingsTable
       const EnumNameConverter<PeriodType>(PeriodType.values);
   static JsonTypeConverter2<AppThemeMode, String, String> $converterthemeMode =
       const EnumNameConverter<AppThemeMode>(AppThemeMode.values);
+  static JsonTypeConverter2<AppPalette, String, String> $converterpalette =
+      const EnumNameConverter<AppPalette>(AppPalette.values);
   static JsonTypeConverter2<BalanceFilter, String, String>
   $converterbalanceFilter = const EnumNameConverter<BalanceFilter>(
     BalanceFilter.values,
@@ -762,6 +780,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
   final bool notificationsEnabled;
   final int reminderMinutes;
   final AppThemeMode themeMode;
+  final AppPalette palette;
   final BalanceFilter balanceFilter;
   final int backupsToKeep;
   final bool carryOver;
@@ -774,6 +793,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     required this.notificationsEnabled,
     required this.reminderMinutes,
     required this.themeMode,
+    required this.palette,
     required this.balanceFilter,
     required this.backupsToKeep,
     required this.carryOver,
@@ -798,6 +818,11 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       );
     }
     {
+      map['palette'] = Variable<String>(
+        $SettingsTableTable.$converterpalette.toSql(palette),
+      );
+    }
+    {
       map['balance_filter'] = Variable<String>(
         $SettingsTableTable.$converterbalanceFilter.toSql(balanceFilter),
       );
@@ -817,6 +842,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       notificationsEnabled: Value(notificationsEnabled),
       reminderMinutes: Value(reminderMinutes),
       themeMode: Value(themeMode),
+      palette: Value(palette),
       balanceFilter: Value(balanceFilter),
       backupsToKeep: Value(backupsToKeep),
       carryOver: Value(carryOver),
@@ -845,6 +871,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       themeMode: $SettingsTableTable.$converterthemeMode.fromJson(
         serializer.fromJson<String>(json['themeMode']),
       ),
+      palette: $SettingsTableTable.$converterpalette.fromJson(
+        serializer.fromJson<String>(json['palette']),
+      ),
       balanceFilter: $SettingsTableTable.$converterbalanceFilter.fromJson(
         serializer.fromJson<String>(json['balanceFilter']),
       ),
@@ -868,6 +897,9 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
       'themeMode': serializer.toJson<String>(
         $SettingsTableTable.$converterthemeMode.toJson(themeMode),
       ),
+      'palette': serializer.toJson<String>(
+        $SettingsTableTable.$converterpalette.toJson(palette),
+      ),
       'balanceFilter': serializer.toJson<String>(
         $SettingsTableTable.$converterbalanceFilter.toJson(balanceFilter),
       ),
@@ -885,6 +917,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     bool? notificationsEnabled,
     int? reminderMinutes,
     AppThemeMode? themeMode,
+    AppPalette? palette,
     BalanceFilter? balanceFilter,
     int? backupsToKeep,
     bool? carryOver,
@@ -897,6 +930,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
     reminderMinutes: reminderMinutes ?? this.reminderMinutes,
     themeMode: themeMode ?? this.themeMode,
+    palette: palette ?? this.palette,
     balanceFilter: balanceFilter ?? this.balanceFilter,
     backupsToKeep: backupsToKeep ?? this.backupsToKeep,
     carryOver: carryOver ?? this.carryOver,
@@ -921,6 +955,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ? data.reminderMinutes.value
           : this.reminderMinutes,
       themeMode: data.themeMode.present ? data.themeMode.value : this.themeMode,
+      palette: data.palette.present ? data.palette.value : this.palette,
       balanceFilter: data.balanceFilter.present
           ? data.balanceFilter.value
           : this.balanceFilter,
@@ -942,6 +977,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           ..write('notificationsEnabled: $notificationsEnabled, ')
           ..write('reminderMinutes: $reminderMinutes, ')
           ..write('themeMode: $themeMode, ')
+          ..write('palette: $palette, ')
           ..write('balanceFilter: $balanceFilter, ')
           ..write('backupsToKeep: $backupsToKeep, ')
           ..write('carryOver: $carryOver')
@@ -959,6 +995,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
     notificationsEnabled,
     reminderMinutes,
     themeMode,
+    palette,
     balanceFilter,
     backupsToKeep,
     carryOver,
@@ -975,6 +1012,7 @@ class SettingsRow extends DataClass implements Insertable<SettingsRow> {
           other.notificationsEnabled == this.notificationsEnabled &&
           other.reminderMinutes == this.reminderMinutes &&
           other.themeMode == this.themeMode &&
+          other.palette == this.palette &&
           other.balanceFilter == this.balanceFilter &&
           other.backupsToKeep == this.backupsToKeep &&
           other.carryOver == this.carryOver);
@@ -989,6 +1027,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
   final Value<bool> notificationsEnabled;
   final Value<int> reminderMinutes;
   final Value<AppThemeMode> themeMode;
+  final Value<AppPalette> palette;
   final Value<BalanceFilter> balanceFilter;
   final Value<int> backupsToKeep;
   final Value<bool> carryOver;
@@ -1001,6 +1040,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     this.notificationsEnabled = const Value.absent(),
     this.reminderMinutes = const Value.absent(),
     this.themeMode = const Value.absent(),
+    this.palette = const Value.absent(),
     this.balanceFilter = const Value.absent(),
     this.backupsToKeep = const Value.absent(),
     this.carryOver = const Value.absent(),
@@ -1014,6 +1054,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     required bool notificationsEnabled,
     required int reminderMinutes,
     required AppThemeMode themeMode,
+    required AppPalette palette,
     required BalanceFilter balanceFilter,
     required int backupsToKeep,
     required bool carryOver,
@@ -1024,6 +1065,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
        notificationsEnabled = Value(notificationsEnabled),
        reminderMinutes = Value(reminderMinutes),
        themeMode = Value(themeMode),
+       palette = Value(palette),
        balanceFilter = Value(balanceFilter),
        backupsToKeep = Value(backupsToKeep),
        carryOver = Value(carryOver);
@@ -1036,6 +1078,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     Expression<bool>? notificationsEnabled,
     Expression<int>? reminderMinutes,
     Expression<String>? themeMode,
+    Expression<String>? palette,
     Expression<String>? balanceFilter,
     Expression<int>? backupsToKeep,
     Expression<bool>? carryOver,
@@ -1051,6 +1094,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
         'notifications_enabled': notificationsEnabled,
       if (reminderMinutes != null) 'reminder_minutes': reminderMinutes,
       if (themeMode != null) 'theme_mode': themeMode,
+      if (palette != null) 'palette': palette,
       if (balanceFilter != null) 'balance_filter': balanceFilter,
       if (backupsToKeep != null) 'backups_to_keep': backupsToKeep,
       if (carryOver != null) 'carry_over': carryOver,
@@ -1066,6 +1110,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
     Value<bool>? notificationsEnabled,
     Value<int>? reminderMinutes,
     Value<AppThemeMode>? themeMode,
+    Value<AppPalette>? palette,
     Value<BalanceFilter>? balanceFilter,
     Value<int>? backupsToKeep,
     Value<bool>? carryOver,
@@ -1080,6 +1125,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
       reminderMinutes: reminderMinutes ?? this.reminderMinutes,
       themeMode: themeMode ?? this.themeMode,
+      palette: palette ?? this.palette,
       balanceFilter: balanceFilter ?? this.balanceFilter,
       backupsToKeep: backupsToKeep ?? this.backupsToKeep,
       carryOver: carryOver ?? this.carryOver,
@@ -1119,6 +1165,11 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
         $SettingsTableTable.$converterthemeMode.toSql(themeMode.value),
       );
     }
+    if (palette.present) {
+      map['palette'] = Variable<String>(
+        $SettingsTableTable.$converterpalette.toSql(palette.value),
+      );
+    }
     if (balanceFilter.present) {
       map['balance_filter'] = Variable<String>(
         $SettingsTableTable.$converterbalanceFilter.toSql(balanceFilter.value),
@@ -1144,6 +1195,7 @@ class SettingsTableCompanion extends UpdateCompanion<SettingsRow> {
           ..write('notificationsEnabled: $notificationsEnabled, ')
           ..write('reminderMinutes: $reminderMinutes, ')
           ..write('themeMode: $themeMode, ')
+          ..write('palette: $palette, ')
           ..write('balanceFilter: $balanceFilter, ')
           ..write('backupsToKeep: $backupsToKeep, ')
           ..write('carryOver: $carryOver')
@@ -6947,6 +6999,7 @@ typedef $$SettingsTableTableCreateCompanionBuilder =
       required bool notificationsEnabled,
       required int reminderMinutes,
       required AppThemeMode themeMode,
+      required AppPalette palette,
       required BalanceFilter balanceFilter,
       required int backupsToKeep,
       required bool carryOver,
@@ -6961,6 +7014,7 @@ typedef $$SettingsTableTableUpdateCompanionBuilder =
       Value<bool> notificationsEnabled,
       Value<int> reminderMinutes,
       Value<AppThemeMode> themeMode,
+      Value<AppPalette> palette,
       Value<BalanceFilter> balanceFilter,
       Value<int> backupsToKeep,
       Value<bool> carryOver,
@@ -7038,6 +7092,12 @@ class $$SettingsTableTableFilterComposer
     column: $table.themeMode,
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<AppPalette, AppPalette, String> get palette =>
+      $composableBuilder(
+        column: $table.palette,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnWithTypeConverterFilters<BalanceFilter, BalanceFilter, String>
   get balanceFilter => $composableBuilder(
@@ -7123,6 +7183,11 @@ class $$SettingsTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get palette => $composableBuilder(
+    column: $table.palette,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get balanceFilter => $composableBuilder(
     column: $table.balanceFilter,
     builder: (column) => ColumnOrderings(column),
@@ -7201,6 +7266,9 @@ class $$SettingsTableTableAnnotationComposer
   GeneratedColumnWithTypeConverter<AppThemeMode, String> get themeMode =>
       $composableBuilder(column: $table.themeMode, builder: (column) => column);
 
+  GeneratedColumnWithTypeConverter<AppPalette, String> get palette =>
+      $composableBuilder(column: $table.palette, builder: (column) => column);
+
   GeneratedColumnWithTypeConverter<BalanceFilter, String> get balanceFilter =>
       $composableBuilder(
         column: $table.balanceFilter,
@@ -7275,6 +7343,7 @@ class $$SettingsTableTableTableManager
                 Value<bool> notificationsEnabled = const Value.absent(),
                 Value<int> reminderMinutes = const Value.absent(),
                 Value<AppThemeMode> themeMode = const Value.absent(),
+                Value<AppPalette> palette = const Value.absent(),
                 Value<BalanceFilter> balanceFilter = const Value.absent(),
                 Value<int> backupsToKeep = const Value.absent(),
                 Value<bool> carryOver = const Value.absent(),
@@ -7287,6 +7356,7 @@ class $$SettingsTableTableTableManager
                 notificationsEnabled: notificationsEnabled,
                 reminderMinutes: reminderMinutes,
                 themeMode: themeMode,
+                palette: palette,
                 balanceFilter: balanceFilter,
                 backupsToKeep: backupsToKeep,
                 carryOver: carryOver,
@@ -7301,6 +7371,7 @@ class $$SettingsTableTableTableManager
                 required bool notificationsEnabled,
                 required int reminderMinutes,
                 required AppThemeMode themeMode,
+                required AppPalette palette,
                 required BalanceFilter balanceFilter,
                 required int backupsToKeep,
                 required bool carryOver,
@@ -7313,6 +7384,7 @@ class $$SettingsTableTableTableManager
                 notificationsEnabled: notificationsEnabled,
                 reminderMinutes: reminderMinutes,
                 themeMode: themeMode,
+                palette: palette,
                 balanceFilter: balanceFilter,
                 backupsToKeep: backupsToKeep,
                 carryOver: carryOver,

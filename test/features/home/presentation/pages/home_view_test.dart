@@ -148,7 +148,7 @@ void main() {
           ),
         );
         await pumpView(tester);
-        expect(find.text('Saisho Kakeibo'), findsOneWidget);
+        expect(find.text('Kakeibo'), findsOneWidget);
         expect(find.text(label), findsOneWidget);
       });
     }

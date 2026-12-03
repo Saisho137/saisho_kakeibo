@@ -345,7 +345,6 @@ class _DayHeader extends StatelessWidget {
                               '$count',
                               style: textTheme.labelMedium?.copyWith(
                                 color: tokens.onBrand,
-                                shadows: tokens.onBrandShadows,
                               ),
                             ),
                           ),

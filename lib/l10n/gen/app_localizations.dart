@@ -100,6 +100,12 @@ abstract class AppLocalizations {
   /// **'Saisho Kakeibo'**
   String get appTitle;
 
+  /// Short app name in the Home bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Kakeibo'**
+  String get homeWordmark;
+
   /// Fallback message for unexpected failures.
   ///
   /// In en, this message translates to:
@@ -117,6 +123,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'General'**
   String get settingsSectionGeneral;
+
+  /// Settings section header: the color theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsSectionAppearance;
+
+  /// Settings: the color theme picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// Color theme name (a traditional Japanese color).
+  ///
+  /// In en, this message translates to:
+  /// **'Sumi'**
+  String get paletteSumi;
+
+  /// What the color theme name means.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink'**
+  String get paletteSumiHint;
+
+  /// Color theme name (a traditional Japanese color).
+  ///
+  /// In en, this message translates to:
+  /// **'Ai'**
+  String get paletteAi;
+
+  /// What the color theme name means.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get paletteAiHint;
+
+  /// Color theme name (a traditional Japanese color).
+  ///
+  /// In en, this message translates to:
+  /// **'Fuji'**
+  String get paletteFuji;
+
+  /// What the color theme name means.
+  ///
+  /// In en, this message translates to:
+  /// **'Wisteria'**
+  String get paletteFujiHint;
+
+  /// Color theme name (a traditional Japanese color).
+  ///
+  /// In en, this message translates to:
+  /// **'Urushi'**
+  String get paletteUrushi;
+
+  /// What the color theme name means.
+  ///
+  /// In en, this message translates to:
+  /// **'Lacquer & gold'**
+  String get paletteUrushiHint;
 
   /// Settings section header.
   ///
@@ -1618,10 +1684,10 @@ abstract class AppLocalizations {
   /// **'Bank accounts'**
   String get homeFilterBank;
 
-  /// Quick menu group: theme.
+  /// Quick menu group: light, dark or the device's mode.
   ///
   /// In en, this message translates to:
-  /// **'Theme'**
+  /// **'Mode'**
   String get quickMenuTheme;
 
   /// Theme that follows the device.

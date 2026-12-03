@@ -10,7 +10,7 @@ extension PumpApp on WidgetTester {
   Future<void> pumpApp(Widget widget, {GoRouter? router}) {
     return pumpWidget(
       MaterialApp(
-        theme: AppTheme.light,
+        theme: AppTheme.light(),
         locale: const Locale('en'),
         localizationsDelegates: const [
           AppLocalizations.delegate,

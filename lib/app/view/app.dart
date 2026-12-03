@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saisho_kakeibo/app/di/injector.dart';
 import 'package:saisho_kakeibo/app/router/app_router.dart';
+import 'package:saisho_kakeibo/core/settings/app_settings.dart';
 import 'package:saisho_kakeibo/core/theme/app_theme.dart';
 import 'package:saisho_kakeibo/core/theme/app_theme_mode_x.dart';
 import 'package:saisho_kakeibo/features/reminders/presentation/reminder_sync.dart';
@@ -38,21 +39,25 @@ class _AppState extends State<App> {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => getIt<SettingsCubit>()..load(),
-      child: BlocSelector<SettingsCubit, SettingsState, ThemeMode>(
-        selector: (state) => state.settings.themeMode.themeMode,
-        builder: (context, themeMode) => MaterialApp.router(
-          onGenerateTitle: (context) => context.l10n.appTitle,
-          theme: AppTheme.light,
-          darkTheme: AppTheme.dark,
-          themeMode: themeMode,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            ...GlobalMaterialLocalizations.delegates,
-          ],
-          supportedLocales: AppLocalizations.supportedLocales,
-          routerConfig: _router,
-        ),
-      ),
+      child:
+          BlocSelector<SettingsCubit, SettingsState, (ThemeMode, AppPalette)>(
+            selector: (state) =>
+                (state.settings.themeMode.themeMode, state.settings.palette),
+            builder: (context, theme) => MaterialApp.router(
+              onGenerateTitle: (context) => context.l10n.appTitle,
+              theme: AppTheme.light(theme.$2),
+              darkTheme: AppTheme.dark(theme.$2),
+              themeMode: theme.$1,
+              // A palette or mode change blends in instead of snapping.
+              themeAnimationStyle: AppTheme.animation,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                ...GlobalMaterialLocalizations.delegates,
+              ],
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: _router,
+            ),
+          ),
     );
   }
 }

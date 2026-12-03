@@ -13,6 +13,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Saisho Kakeibo';
 
   @override
+  String get homeWordmark => 'Kakeibo';
+
+  @override
   String get genericError => 'Something went wrong. Please try again.';
 
   @override
@@ -20,6 +23,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionGeneral => 'General';
+
+  @override
+  String get settingsSectionAppearance => 'Appearance';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get paletteSumi => 'Sumi';
+
+  @override
+  String get paletteSumiHint => 'Ink';
+
+  @override
+  String get paletteAi => 'Ai';
+
+  @override
+  String get paletteAiHint => 'Indigo';
+
+  @override
+  String get paletteFuji => 'Fuji';
+
+  @override
+  String get paletteFujiHint => 'Wisteria';
+
+  @override
+  String get paletteUrushi => 'Urushi';
+
+  @override
+  String get paletteUrushiHint => 'Lacquer & gold';
 
   @override
   String get settingsSectionPeriods => 'Periods';
@@ -862,7 +895,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeFilterBank => 'Bank accounts';
 
   @override
-  String get quickMenuTheme => 'Theme';
+  String get quickMenuTheme => 'Mode';
 
   @override
   String get themeSystem => 'System';

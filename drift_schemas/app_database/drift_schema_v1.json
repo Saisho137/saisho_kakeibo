@@ -249,6 +249,20 @@
             }
           },
           {
+            "name": "palette",
+            "getter_name": "palette",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<AppPalette>(AppPalette.values)",
+              "dart_type_name": "AppPalette"
+            }
+          },
+          {
             "name": "balance_filter",
             "getter_name": "balanceFilter",
             "moor_type": "string",
@@ -1941,7 +1955,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"settings\" (\"id\" INTEGER NOT NULL CHECK(\"id\" = 1), \"main_currency_code\" TEXT NOT NULL REFERENCES currencies (code), \"period_type\" TEXT NOT NULL, \"cutoff_day\" INTEGER NOT NULL, \"min_days_between_periods\" INTEGER NOT NULL, \"notifications_enabled\" INTEGER NOT NULL CHECK (\"notifications_enabled\" IN (0, 1)), \"reminder_minutes\" INTEGER NOT NULL, \"theme_mode\" TEXT NOT NULL, \"balance_filter\" TEXT NOT NULL, \"backups_to_keep\" INTEGER NOT NULL, \"carry_over\" INTEGER NOT NULL CHECK (\"carry_over\" IN (0, 1)), PRIMARY KEY (\"id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"settings\" (\"id\" INTEGER NOT NULL CHECK(\"id\" = 1), \"main_currency_code\" TEXT NOT NULL REFERENCES currencies (code), \"period_type\" TEXT NOT NULL, \"cutoff_day\" INTEGER NOT NULL, \"min_days_between_periods\" INTEGER NOT NULL, \"notifications_enabled\" INTEGER NOT NULL CHECK (\"notifications_enabled\" IN (0, 1)), \"reminder_minutes\" INTEGER NOT NULL, \"theme_mode\" TEXT NOT NULL, \"palette\" TEXT NOT NULL, \"balance_filter\" TEXT NOT NULL, \"backups_to_keep\" INTEGER NOT NULL, \"carry_over\" INTEGER NOT NULL CHECK (\"carry_over\" IN (0, 1)), PRIMARY KEY (\"id\"));"
         }
       ]
     },

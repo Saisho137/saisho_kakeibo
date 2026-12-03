@@ -160,6 +160,14 @@ class Settings extends Table with TableInfo {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
+  late final GeneratedColumn<String> palette = GeneratedColumn<String>(
+    'palette',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
   late final GeneratedColumn<String> balanceFilter = GeneratedColumn<String>(
     'balance_filter',
     aliasedName,
@@ -194,6 +202,7 @@ class Settings extends Table with TableInfo {
     notificationsEnabled,
     reminderMinutes,
     themeMode,
+    palette,
     balanceFilter,
     backupsToKeep,
     carryOver,
