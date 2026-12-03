@@ -27,6 +27,8 @@ class SettingsTable extends Table {
 
   TextColumn get themeMode => textEnum<AppThemeMode>()();
 
+  TextColumn get palette => textEnum<AppPalette>()();
+
   TextColumn get balanceFilter => textEnum<BalanceFilter>()();
 
   IntColumn get backupsToKeep => integer()();

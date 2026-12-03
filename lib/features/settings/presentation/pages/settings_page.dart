@@ -18,6 +18,7 @@ import 'package:saisho_kakeibo/features/settings/domain/rules/settings_rules.dar
 import 'package:saisho_kakeibo/features/settings/presentation/cubit/currencies_cubit.dart';
 import 'package:saisho_kakeibo/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:saisho_kakeibo/features/settings/presentation/widgets/currency_tile.dart';
+import 'package:saisho_kakeibo/features/settings/presentation/widgets/palette_picker.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
 /// Settings screen. The global [SettingsCubit] comes from the app; the
@@ -91,6 +92,13 @@ class SettingsView extends StatelessWidget {
                   title: Text(l10n.settingsMainCurrency),
                   subtitle: Text(settings.mainCurrencyCode),
                   onTap: () => _pickMainCurrency(context, settings, currencies),
+                ),
+                SectionHeader(l10n.settingsSectionAppearance),
+                PalettePicker(
+                  selected: settings.palette,
+                  onSelected: (palette) => context.read<SettingsCubit>().update(
+                    (s) => s.copyWith(palette: palette),
+                  ),
                 ),
                 SectionHeader(l10n.settingsSectionPeriods),
                 ListTile(

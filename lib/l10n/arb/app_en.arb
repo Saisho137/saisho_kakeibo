@@ -1,8 +1,8 @@
 {
   "@@locale": "en",
-  "appTitle": "Saisho Kakeibo",
+  "appTitle": "Kakeibo",
   "@appTitle": {
-    "description": "Application name shown in the task switcher."
+    "description": "Application name, shown in the task switcher and the Home bar."
   },
   "genericError": "Something went wrong. Please try again.",
   "@genericError": {
@@ -15,6 +15,46 @@
   "settingsSectionGeneral": "General",
   "@settingsSectionGeneral": {
     "description": "Settings section header."
+  },
+  "settingsSectionAppearance": "Appearance",
+  "@settingsSectionAppearance": {
+    "description": "Settings section header: the color theme."
+  },
+  "settingsTheme": "Theme",
+  "@settingsTheme": {
+    "description": "Settings: the color theme picker."
+  },
+  "paletteSumi": "Sumi",
+  "@paletteSumi": {
+    "description": "Color theme name (a traditional Japanese color)."
+  },
+  "paletteSumiHint": "Ink",
+  "@paletteSumiHint": {
+    "description": "What the color theme name means."
+  },
+  "paletteAi": "Ai",
+  "@paletteAi": {
+    "description": "Color theme name (a traditional Japanese color)."
+  },
+  "paletteAiHint": "Indigo",
+  "@paletteAiHint": {
+    "description": "What the color theme name means."
+  },
+  "paletteFuji": "Fuji",
+  "@paletteFuji": {
+    "description": "Color theme name (a traditional Japanese color)."
+  },
+  "paletteFujiHint": "Wisteria",
+  "@paletteFujiHint": {
+    "description": "What the color theme name means."
+  },
+  "paletteUrushi": "Urushi",
+  "@paletteUrushi": {
+    "description": "Color theme name (a traditional Japanese color)."
+  },
+  "paletteUrushiHint": "Lacquer & gold",
+  "@paletteUrushiHint": {
+    "description": "What the color theme name means."
   },
   "settingsSectionPeriods": "Periods",
   "@settingsSectionPeriods": {
@@ -1148,9 +1188,9 @@
   "@homeFilterBank": {
     "description": "Under the app name in the Home bar: only the non-cash accounts are shown."
   },
-  "quickMenuTheme": "Theme",
+  "quickMenuTheme": "Mode",
   "@quickMenuTheme": {
-    "description": "Quick menu group: theme."
+    "description": "Quick menu group: light, dark or the device's mode."
   },
   "themeSystem": "System",
   "@themeSystem": {
@@ -1360,7 +1400,7 @@
       }
     }
   },
-  "reminderRecurringBody": "{amount} · Confirm it in Saisho Kakeibo.",
+  "reminderRecurringBody": "{amount} · Confirm it in Kakeibo.",
   "@reminderRecurringBody": {
     "description": "Body of a recurring reminder.",
     "placeholders": {
@@ -1666,7 +1706,7 @@
   "@debtCollect": {
     "description": "Starts the collection of a debt owed to me."
   },
-  "reminderDebtBody": "Pay it in Saisho Kakeibo.",
+  "reminderDebtBody": "Pay it in Kakeibo.",
   "@reminderDebtBody": {
     "description": "Body of a debt payment reminder without installment."
   },

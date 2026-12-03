@@ -1,18 +1,24 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saisho_kakeibo/core/icons/icon_catalog.dart';
+import 'package:saisho_kakeibo/core/settings/app_settings.dart';
 import 'package:saisho_kakeibo/core/theme/app_theme.dart';
 import 'package:saisho_kakeibo/core/theme/app_tokens.dart';
 
-/// The app's own colors stay readable in both themes (accessibility): the
-/// money colors are text (4.5:1, WCAG AA) and the icon glyphs sit on the
-/// palette colors (3:1 for graphics). The ink on the brand bars is text,
-/// outlined in dark.
+/// The app's own colors stay readable in every palette, light and dark
+/// (accessibility): the money colors and the ink on the bars and on the
+/// brand are text (4.5:1, WCAG AA); the icon glyphs, the brand lines and
+/// the rings are graphics (3:1).
 void main() {
-  for (final theme in [AppTheme.light, AppTheme.dark]) {
+  final themes = [
+    for (final palette in AppPalette.values)
+      for (final brightness in Brightness.values)
+        (palette, AppTheme.of(palette, brightness)),
+  ];
+  for (final (palette, theme) in themes) {
     final tokens = theme.extension<AppTokens>()!;
     final scheme = theme.colorScheme;
-    group('${theme.brightness.name} theme', () {
+    group('${palette.name} ${theme.brightness.name} theme', () {
       for (final (name, color) in [
         ('income', tokens.income),
         ('expense', tokens.expense),
@@ -68,13 +74,27 @@ void main() {
         }
       });
 
-      test('ink on the brand color reads against its outline', () {
-        final outline = Color.alphaBlend(tokens.onBrandOutline, tokens.brand);
+      test('ink on the bars and on the brand color', () {
         expect(
-          AppTokens.contrast(tokens.onBrand, outline),
-          greaterThanOrEqualTo(4.5),
+          AppTokens.contrast(tokens.onBar, tokens.bar),
+          greaterThanOrEqualTo(AppTokens.minTextContrast),
         );
-        expect(tokens.onBrandShadows, hasLength(8));
+        expect(
+          AppTokens.contrast(tokens.onBrand, tokens.brand),
+          greaterThanOrEqualTo(AppTokens.minTextContrast),
+        );
+        // The app's name is large text: 3:1.
+        expect(
+          AppTokens.contrast(tokens.mark, tokens.bar),
+          greaterThanOrEqualTo(AppTokens.minGlyphContrast),
+        );
+      });
+
+      test('the brand lines and the brand stand out from the screen', () {
+        expect(
+          AppTokens.contrast(tokens.brandLine, scheme.surface),
+          greaterThanOrEqualTo(AppTokens.minGlyphContrast),
+        );
       });
 
       test('Material primary reads as text on the surface', () {
@@ -87,13 +107,14 @@ void main() {
   }
 
   test('readable ends on any surface, mid-gray ones too', () {
-    // A theme animation crosses every gray between cream and night; on
-    // those no color reaches 3:1, which once froze the app (ANR).
+    // A theme animation crosses every gray between the light and dark
+    // backgrounds; on those no color reaches 3:1, which once froze the app
+    // (ANR).
     const purple = Color(0xFF8E24AA);
     for (var t = 0.0; t <= 1; t += 0.05) {
       final surface = Color.lerp(
-        AppTheme.light.colorScheme.surface,
-        AppTheme.dark.colorScheme.surface,
+        AppTheme.light().colorScheme.surface,
+        AppTheme.dark().colorScheme.surface,
         t,
       )!;
       final result = AppTokens.readable(purple, on: surface);
@@ -124,7 +145,8 @@ void main() {
   });
 
   test('icon glyphs on every palette color and the neutral one', () {
-    for (final tokens in [AppTokens.light, AppTokens.dark]) {
+    for (final (_, theme) in themes) {
+      final tokens = theme.extension<AppTokens>()!;
       for (final color in [...IconCatalog.palette, tokens.neutral]) {
         expect(
           AppTokens.contrast(tokens.glyphOn(color), color),
@@ -133,10 +155,8 @@ void main() {
         );
       }
     }
-    expect(AppTokens.light.glyphOn(const Color(0xFF3949AB)), Colors.white);
-    expect(
-      AppTokens.light.glyphOn(const Color(0xFFFFB300)),
-      AppTokens.light.iconGlyphDark,
-    );
+    final tokens = AppTheme.light().extension<AppTokens>()!;
+    expect(tokens.glyphOn(const Color(0xFF3949AB)), Colors.white);
+    expect(tokens.glyphOn(const Color(0xFFFFB300)), tokens.iconGlyphDark);
   });
 }

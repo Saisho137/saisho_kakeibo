@@ -144,9 +144,7 @@ class EntryFooter extends StatelessWidget {
                           horizontal: AppSpacing.xs,
                         ),
                         shape: RoundedRectangleBorder(borderRadius: radius),
-                        textStyle: context.textTheme.titleMedium?.copyWith(
-                          shadows: tokens.onBrandShadows,
-                        ),
+                        textStyle: context.textTheme.titleMedium,
                       ),
                       onPressed: onSave,
                       child: FittedBox(child: Text(saveLabel)),
@@ -193,7 +191,7 @@ class EntryCategoryButton extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(
-            color: hasError ? colors.error : tokens.brand,
+            color: hasError ? colors.error : tokens.brandLine,
             width: 1.5,
           ),
         ),

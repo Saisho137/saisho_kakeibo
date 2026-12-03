@@ -5,102 +5,52 @@ import 'package:material_ui/material_ui.dart';
 /// Design tokens that Material's [ColorScheme] does not cover.
 ///
 /// Widgets read them with `context.tokens` instead of hard-coding values,
-/// so light and dark themes stay consistent.
+/// so every palette, light and dark, stays consistent. The palettes live
+/// in `AppPalettes`.
 @immutable
 class AppTokens extends ThemeExtension<AppTokens> {
   const new({
+    required this.bar,
+    required this.onBar,
+    required this.mark,
     required this.brand,
     required this.onBrand,
-    required this.onBrandOutline,
+    required this.brandLine,
     required this.income,
     required this.incomeAccent,
     required this.expense,
     required this.expenseAccent,
     required this.transfer,
     required this.neutral,
-    required this.iconGlyph,
-    required this.iconGlyphDark,
-    required this.radius,
-    required this.radiusSmall,
-    required this.donutRingWidth,
-    required this.pillarBorderWidth,
-    required this.pillarBorderHitWidth,
+    this.iconGlyph = const Color(0xFFFFFFFF),
+    this.iconGlyphDark = const Color(0xDE000000),
+    this.radius = 16,
+    this.radiusSmall = 8,
+    this.donutRingWidth = 36,
+    this.pillarBorderWidth = 8,
+    this.pillarBorderHitWidth = 32,
   });
 
-  static const AppTokens light = AppTokens(
-    brand: Color(0xFFE5A93B),
-    onBrand: Color(0xFFFFFFFF),
-    onBrandOutline: Color(0xFF875A06),
-    income: Color(0xFF127033),
-    incomeAccent: Color(0xFF2E9E4E),
-    expense: Color(0xFFBF2626),
-    expenseAccent: Color(0xFFE5484D),
-    transfer: Color(0xFF6B6153),
-    neutral: Color(0xFFCFC6B6),
-    iconGlyph: Color(0xFFFFFFFF),
-    iconGlyphDark: Color(0xDE000000),
-    radius: 16,
-    radiusSmall: 8,
-    donutRingWidth: 36,
-    pillarBorderWidth: 8,
-    pillarBorderHitWidth: 32,
-  );
+  /// The app bars: a solid color, or the background itself in a quiet
+  /// palette.
+  final Color bar;
 
-  static const AppTokens dark = AppTokens(
-    brand: Color(0xFFD99D33),
-    onBrand: Color(0xFFFFFFFF),
-    onBrandOutline: Color(0xFF875A06),
-    income: Color(0xFF6FD08A),
-    incomeAccent: Color(0xFF6FD08A),
-    expense: Color(0xFFFF8A80),
-    expenseAccent: Color(0xFFFF8A80),
-    transfer: Color(0xFFC2B8A7),
-    neutral: Color(0xFF5C5447),
-    iconGlyph: Color(0xFFFFFFFF),
-    iconGlyphDark: Color(0xDE000000),
-    radius: 16,
-    radiusSmall: 8,
-    donutRingWidth: 36,
-    pillarBorderWidth: 8,
-    pillarBorderHitWidth: 32,
-  );
+  /// Text and icons on [bar].
+  final Color onBar;
 
-  /// The app's amber-mustard: the bars and the Balance (RF-17).
+  /// The app's name in the Home bar.
+  final Color mark;
+
+  /// The palette's accent: the Balance, the amount box and Save (RF-17).
   final Color brand;
 
-  /// Text and icons on [brand]: white, which alone does not contrast
-  /// enough with it, so they carry [onBrandShadows].
+  /// Text and icons on [brand], readable on their own (4.5:1).
   final Color onBrand;
 
-  /// The thin outline around [onBrand] that makes it readable: a deep
-  /// amber of the brand's own hue, opaque, so it reads as a shade of the
-  /// bar rather than a dark halo (a translucent black turned a murky
-  /// olive on the amber).
-  final Color onBrandOutline;
-
-  /// A hairline outline of [onBrandOutline], drawn as shadows on eight
-  /// sides: text and icons on [brand] use it. It is meant to be felt, not
-  /// seen: the ink stands out from the amber without a visible border.
-  List<Shadow> get onBrandShadows => [
-    for (final (dx, dy) in _outlineOffsets)
-      Shadow(
-        color: onBrandOutline,
-        offset: Offset(dx * _outlineWidth, dy * _outlineWidth),
-        blurRadius: _outlineWidth,
-      ),
-  ];
-
-  static const double _outlineWidth = 0.35;
-  static const List<(double, double)> _outlineOffsets = [
-    (-1, -1),
-    (0, -1),
-    (1, -1),
-    (-1, 0),
-    (1, 0),
-    (-1, 1),
-    (0, 1),
-    (1, 1),
-  ];
+  /// Brand lines on the background: the Balance grip and the outlines of
+  /// the keypad and the category tiles. The [brand] itself, or a deeper
+  /// shade where it would not stand out from the background.
+  final Color brandLine;
 
   /// Income totals and text.
   final Color income;
@@ -187,9 +137,12 @@ class AppTokens extends ThemeExtension<AppTokens> {
 
   @override
   AppTokens copyWith({
+    Color? bar,
+    Color? onBar,
+    Color? mark,
     Color? brand,
     Color? onBrand,
-    Color? onBrandOutline,
+    Color? brandLine,
     Color? income,
     Color? incomeAccent,
     Color? expense,
@@ -205,9 +158,12 @@ class AppTokens extends ThemeExtension<AppTokens> {
     double? pillarBorderHitWidth,
   }) {
     return AppTokens(
+      bar: bar ?? this.bar,
+      onBar: onBar ?? this.onBar,
+      mark: mark ?? this.mark,
       brand: brand ?? this.brand,
       onBrand: onBrand ?? this.onBrand,
-      onBrandOutline: onBrandOutline ?? this.onBrandOutline,
+      brandLine: brandLine ?? this.brandLine,
       income: income ?? this.income,
       incomeAccent: incomeAccent ?? this.incomeAccent,
       expense: expense ?? this.expense,
@@ -224,34 +180,32 @@ class AppTokens extends ThemeExtension<AppTokens> {
     );
   }
 
+  /// Blends two palettes: the theme animation of a palette or mode change.
   @override
   AppTokens lerp(covariant AppTokens? other, double t) {
     if (other == null) return this;
+    Color c(Color a, Color b) => Color.lerp(a, b, t)!;
+    double d(double a, double b) => lerpDouble(a, b, t)!;
     return AppTokens(
-      brand: Color.lerp(brand, other.brand, t)!,
-      onBrand: Color.lerp(onBrand, other.onBrand, t)!,
-      onBrandOutline: Color.lerp(onBrandOutline, other.onBrandOutline, t)!,
-      income: Color.lerp(income, other.income, t)!,
-      incomeAccent: Color.lerp(incomeAccent, other.incomeAccent, t)!,
-      expense: Color.lerp(expense, other.expense, t)!,
-      expenseAccent: Color.lerp(expenseAccent, other.expenseAccent, t)!,
-      transfer: Color.lerp(transfer, other.transfer, t)!,
-      neutral: Color.lerp(neutral, other.neutral, t)!,
-      iconGlyph: Color.lerp(iconGlyph, other.iconGlyph, t)!,
-      iconGlyphDark: Color.lerp(iconGlyphDark, other.iconGlyphDark, t)!,
-      radius: lerpDouble(radius, other.radius, t)!,
-      radiusSmall: lerpDouble(radiusSmall, other.radiusSmall, t)!,
-      donutRingWidth: lerpDouble(donutRingWidth, other.donutRingWidth, t)!,
-      pillarBorderWidth: lerpDouble(
-        pillarBorderWidth,
-        other.pillarBorderWidth,
-        t,
-      )!,
-      pillarBorderHitWidth: lerpDouble(
-        pillarBorderHitWidth,
-        other.pillarBorderHitWidth,
-        t,
-      )!,
+      bar: c(bar, other.bar),
+      onBar: c(onBar, other.onBar),
+      mark: c(mark, other.mark),
+      brand: c(brand, other.brand),
+      onBrand: c(onBrand, other.onBrand),
+      brandLine: c(brandLine, other.brandLine),
+      income: c(income, other.income),
+      incomeAccent: c(incomeAccent, other.incomeAccent),
+      expense: c(expense, other.expense),
+      expenseAccent: c(expenseAccent, other.expenseAccent),
+      transfer: c(transfer, other.transfer),
+      neutral: c(neutral, other.neutral),
+      iconGlyph: c(iconGlyph, other.iconGlyph),
+      iconGlyphDark: c(iconGlyphDark, other.iconGlyphDark),
+      radius: d(radius, other.radius),
+      radiusSmall: d(radiusSmall, other.radiusSmall),
+      donutRingWidth: d(donutRingWidth, other.donutRingWidth),
+      pillarBorderWidth: d(pillarBorderWidth, other.pillarBorderWidth),
+      pillarBorderHitWidth: d(pillarBorderHitWidth, other.pillarBorderHitWidth),
     );
   }
 }

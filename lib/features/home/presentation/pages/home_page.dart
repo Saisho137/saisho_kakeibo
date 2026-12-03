@@ -155,8 +155,6 @@ class _Title extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final tokens = context.tokens;
-    final ink = tokens.onBrand;
-    final shadows = tokens.onBrandShadows;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -167,22 +165,15 @@ class _Title extends StatelessWidget {
             fontFamily: AppTypography.wordmarkFamily,
             fontSize: 24,
             height: 1.2,
-            color: ink,
-            shadows: shadows,
+            color: tokens.mark,
           ),
         ),
         if (filter case final kept?)
-          Text(
-            switch (kept) {
-              BalanceFilter.both => l10n.homeFilterAll,
-              BalanceFilter.cash => l10n.homeFilterCash,
-              BalanceFilter.bank => l10n.homeFilterBank,
-            },
-            style: context.textTheme.bodySmall?.copyWith(
-              color: ink,
-              shadows: shadows,
-            ),
-          ),
+          Text(switch (kept) {
+            BalanceFilter.both => l10n.homeFilterAll,
+            BalanceFilter.cash => l10n.homeFilterCash,
+            BalanceFilter.bank => l10n.homeFilterBank,
+          }, style: context.textTheme.bodySmall?.copyWith(color: tokens.onBar)),
       ],
     );
   }

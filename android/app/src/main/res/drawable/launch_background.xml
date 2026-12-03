@@ -8,7 +8,7 @@
         android:height="96dp"
         android:gravity="center">
         <shape android:shape="oval">
-            <solid android:color="@color/brand_amber" />
+            <solid android:color="@color/icon_ink" />
         </shape>
     </item>
     <item

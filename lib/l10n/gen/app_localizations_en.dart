@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Saisho Kakeibo';
+  String get appTitle => 'Kakeibo';
 
   @override
   String get genericError => 'Something went wrong. Please try again.';
@@ -20,6 +20,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsSectionGeneral => 'General';
+
+  @override
+  String get settingsSectionAppearance => 'Appearance';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get paletteSumi => 'Sumi';
+
+  @override
+  String get paletteSumiHint => 'Ink';
+
+  @override
+  String get paletteAi => 'Ai';
+
+  @override
+  String get paletteAiHint => 'Indigo';
+
+  @override
+  String get paletteFuji => 'Fuji';
+
+  @override
+  String get paletteFujiHint => 'Wisteria';
+
+  @override
+  String get paletteUrushi => 'Urushi';
+
+  @override
+  String get paletteUrushiHint => 'Lacquer & gold';
 
   @override
   String get settingsSectionPeriods => 'Periods';
@@ -862,7 +892,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeFilterBank => 'Bank accounts';
 
   @override
-  String get quickMenuTheme => 'Theme';
+  String get quickMenuTheme => 'Mode';
 
   @override
   String get themeSystem => 'System';
@@ -1022,7 +1052,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reminderRecurringBody(String amount) {
-    return '$amount · Confirm it in Saisho Kakeibo.';
+    return '$amount · Confirm it in Kakeibo.';
   }
 
   @override
@@ -1235,7 +1265,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debtCollect => 'Collect';
 
   @override
-  String get reminderDebtBody => 'Pay it in Saisho Kakeibo.';
+  String get reminderDebtBody => 'Pay it in Kakeibo.';
 
   @override
   String reminderDebtInstallmentBody(String amount) {

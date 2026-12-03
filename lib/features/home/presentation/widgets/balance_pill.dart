@@ -6,10 +6,11 @@ import 'package:saisho_kakeibo/core/money/currency.dart';
 import 'package:saisho_kakeibo/core/money/money.dart';
 import 'package:saisho_kakeibo/core/money/money_formatter.dart';
 import 'package:saisho_kakeibo/core/theme/app_spacing.dart';
+import 'package:saisho_kakeibo/core/widgets/value_change.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
-/// The Balance as a solid brand pill with outlined white ink, the currency code
-/// small (RF-17): on the Home, where it opens the history, and atop the
+/// The Balance as a solid pill of the theme's brand color, the currency
+/// code small (RF-17): on the Home, where it opens the history, and atop the
 /// history, where it closes it.
 class BalancePill extends StatelessWidget {
   const new({
@@ -31,7 +32,6 @@ class BalancePill extends StatelessWidget {
     final tokens = context.tokens;
     final textTheme = context.textTheme;
     final ink = tokens.onBrand;
-    final shadows = tokens.onBrandShadows;
     final radius = BorderRadius.circular(tokens.radiusSmall);
     return Tooltip(
       message: tooltip,
@@ -46,38 +46,43 @@ class BalancePill extends StatelessWidget {
             constraints: const BoxConstraints(
               minHeight: kMinInteractiveDimension,
             ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              child: Center(
-                widthFactor: 1,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(text: '${l10n.homeBalance} '),
+            // A new Balance changes in place, and the pill follows its
+            // width.
+            child: AnimatedSize(
+              duration: ValueChange.duration,
+              curve: Curves.easeOutCubic,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.sm,
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: ValueChange(
+                      child: Text.rich(
+                        key: ValueKey(balance),
                         TextSpan(
-                          text: '${currency.code} ',
-                          style: textTheme.labelMedium?.copyWith(
-                            color: ink,
-                            shadows: shadows,
-                          ),
+                          children: [
+                            TextSpan(text: '${l10n.homeBalance} '),
+                            TextSpan(
+                              text: '${currency.code} ',
+                              style: textTheme.labelMedium?.copyWith(
+                                color: ink,
+                              ),
+                            ),
+                            TextSpan(
+                              text: MoneyFormatter.format(
+                                balance,
+                                currency.format,
+                              ),
+                              style: textTheme.titleLarge?.copyWith(color: ink),
+                            ),
+                          ],
                         ),
-                        TextSpan(
-                          text: MoneyFormatter.format(balance, currency.format),
-                          style: textTheme.titleLarge?.copyWith(
-                            color: ink,
-                            shadows: shadows,
-                          ),
-                        ),
-                      ],
-                    ),
-                    style: textTheme.titleMedium?.copyWith(
-                      color: ink,
-                      shadows: shadows,
+                        style: textTheme.titleMedium?.copyWith(color: ink),
+                      ),
                     ),
                   ),
                 ),
@@ -99,7 +104,7 @@ class BalanceGrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = context.tokens.brand;
+    final color = context.tokens.brandLine;
     return SizedBox(
       width: width,
       child: Column(

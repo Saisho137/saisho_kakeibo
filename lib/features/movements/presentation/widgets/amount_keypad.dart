@@ -106,7 +106,7 @@ class _Key extends StatelessWidget {
           : Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: BorderSide(color: tokens.brand.withValues(alpha: 0.6)),
+        side: BorderSide(color: tokens.brandLine.withValues(alpha: 0.6)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

@@ -7,6 +7,9 @@ import 'package:saisho_kakeibo/core/config/app_info.dart';
 import 'package:saisho_kakeibo/core/database/app_database.dart';
 import 'package:saisho_kakeibo/core/error/result.dart';
 import 'package:saisho_kakeibo/core/settings/app_settings.dart';
+import 'package:saisho_kakeibo/core/theme/app_palettes.dart';
+import 'package:saisho_kakeibo/core/theme/app_theme.dart';
+import 'package:saisho_kakeibo/core/theme/app_tokens.dart';
 import 'package:saisho_kakeibo/core/time/local_date.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/entities/account.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/repositories/account_repository.dart';
@@ -46,9 +49,12 @@ void main() {
       await tester.disposeDriftStreams();
     });
 
-    testWidgets('follows the stored theme mode', (tester) async {
+    testWidgets('follows the stored theme mode and palette', (tester) async {
       await getIt<SettingsRepository>().save(
-        const AppSettings(themeMode: AppThemeMode.dark),
+        const AppSettings(
+          themeMode: AppThemeMode.dark,
+          palette: AppPalette.fuji,
+        ),
       );
 
       await tester.pumpWidget(const App());
@@ -56,6 +62,12 @@ void main() {
 
       final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
       expect(app.themeMode, ThemeMode.dark);
+      expect(
+        app.darkTheme?.extension<AppTokens>(),
+        AppPalettes.fujiDark.tokens,
+      );
+      expect(app.theme?.extension<AppTokens>(), AppPalettes.fujiLight.tokens);
+      expect(app.themeAnimationStyle, AppTheme.animation);
 
       await tester.disposeDriftStreams();
     });
@@ -63,7 +75,7 @@ void main() {
     testWidgets('creates, edits and deletes a currency from Settings', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(1080, 4000);
+      tester.view.physicalSize = const Size(1080, 4800);
       addTearDown(tester.view.reset);
       await tester.pumpWidget(const App());
       await tester.pumpAndSettle();

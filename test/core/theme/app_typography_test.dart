@@ -25,7 +25,7 @@ void main() {
 
   group('AppTypography', () {
     test('themes use Roboto Flex', () {
-      for (final theme in [AppTheme.light, AppTheme.dark]) {
+      for (final theme in [AppTheme.light(), AppTheme.dark()]) {
         expect(theme.textTheme.bodyMedium?.fontFamily, 'RobotoFlex');
         expect(theme.primaryTextTheme.titleLarge?.fontFamily, 'RobotoFlex');
       }
@@ -34,7 +34,7 @@ void main() {
     // Guards the variable font: a fixed `wght` axis in the theme would make
     // `copyWith(fontWeight: ...)` render at the theme's weight.
     test('copyWith(fontWeight) changes the rendered weight', () {
-      final body = AppTheme.light.textTheme.bodyMedium!;
+      final body = AppTheme.light().textTheme.bodyMedium!;
 
       expect(body.fontVariations, isNull);
       expect(

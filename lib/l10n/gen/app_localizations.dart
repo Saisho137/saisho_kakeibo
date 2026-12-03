@@ -94,10 +94,10 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en')];
 
-  /// Application name shown in the task switcher.
+  /// Application name, shown in the task switcher and the Home bar.
   ///
   /// In en, this message translates to:
-  /// **'Saisho Kakeibo'**
+  /// **'Kakeibo'**
   String get appTitle;
 
   /// Fallback message for unexpected failures.
@@ -117,6 +117,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'General'**
   String get settingsSectionGeneral;
+
+  /// Settings section header: the color theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get settingsSectionAppearance;
+
+  /// Settings: the color theme picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// Color theme name (a traditional Japanese color).
+  ///
+  /// In en, this message translates to:
+  /// **'Sumi'**
+  String get paletteSumi;
+
+  /// What the color theme name means.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink'**
+  String get paletteSumiHint;
+
+  /// Color theme name (a traditional Japanese color).
+  ///
+  /// In en, this message translates to:
+  /// **'Ai'**
+  String get paletteAi;
+
+  /// What the color theme name means.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get paletteAiHint;
+
+  /// Color theme name (a traditional Japanese color).
+  ///
+  /// In en, this message translates to:
+  /// **'Fuji'**
+  String get paletteFuji;
+
+  /// What the color theme name means.
+  ///
+  /// In en, this message translates to:
+  /// **'Wisteria'**
+  String get paletteFujiHint;
+
+  /// Color theme name (a traditional Japanese color).
+  ///
+  /// In en, this message translates to:
+  /// **'Urushi'**
+  String get paletteUrushi;
+
+  /// What the color theme name means.
+  ///
+  /// In en, this message translates to:
+  /// **'Lacquer & gold'**
+  String get paletteUrushiHint;
 
   /// Settings section header.
   ///
@@ -1618,10 +1678,10 @@ abstract class AppLocalizations {
   /// **'Bank accounts'**
   String get homeFilterBank;
 
-  /// Quick menu group: theme.
+  /// Quick menu group: light, dark or the device's mode.
   ///
   /// In en, this message translates to:
-  /// **'Theme'**
+  /// **'Mode'**
   String get quickMenuTheme;
 
   /// Theme that follows the device.
@@ -1897,7 +1957,7 @@ abstract class AppLocalizations {
   /// Body of a recurring reminder.
   ///
   /// In en, this message translates to:
-  /// **'{amount} · Confirm it in Saisho Kakeibo.'**
+  /// **'{amount} · Confirm it in Kakeibo.'**
   String reminderRecurringBody(String amount);
 
   /// Notification on the payment day of a credit card.
@@ -2269,7 +2329,7 @@ abstract class AppLocalizations {
   /// Body of a debt payment reminder without installment.
   ///
   /// In en, this message translates to:
-  /// **'Pay it in Saisho Kakeibo.'**
+  /// **'Pay it in Kakeibo.'**
   String get reminderDebtBody;
 
   /// Body of a debt payment reminder.

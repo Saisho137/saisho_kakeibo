@@ -7,7 +7,7 @@ import 'package:saisho_kakeibo/l10n/l10n.dart';
 
 /// The amount of the quick entry on a solid brand box (RF-01): the account
 /// it moves on the left, with its currency code, a tap away from another
-/// one; the typed amount centered in outlined white ink, with the result
+/// one; the typed amount centered in the brand's ink, with the result
 /// of its operations under it; and backspace on the right.
 class AmountBox extends StatelessWidget {
   const new({
@@ -65,7 +65,6 @@ class AmountBox extends StatelessWidget {
     final tokens = context.tokens;
     final textTheme = context.textTheme;
     final ink = tokens.onBrand;
-    final shadows = tokens.onBrandShadows;
     final radius = BorderRadius.circular(tokens.radiusSmall);
     final side = hasError
         ? BorderSide(color: context.colors.error, width: 2)
@@ -136,7 +135,6 @@ class AmountBox extends StatelessWidget {
                               maxLines: 1,
                               style: textTheme.displaySmall?.copyWith(
                                 color: ink,
-                                shadows: shadows,
                                 backgroundColor: highlighted
                                     ? ink.withValues(alpha: 0.25)
                                     : null,
@@ -147,7 +145,6 @@ class AmountBox extends StatelessWidget {
                                 value,
                                 style: textTheme.titleMedium?.copyWith(
                                   color: ink,
-                                  shadows: shadows,
                                 ),
                               ),
                           ],
@@ -158,11 +155,7 @@ class AmountBox extends StatelessWidget {
                   IconButton(
                     tooltip: l10n.keypadBackspace,
                     onPressed: onBackspace,
-                    icon: Icon(
-                      Icons.backspace_outlined,
-                      color: ink,
-                      shadows: shadows,
-                    ),
+                    icon: Icon(Icons.backspace_outlined, color: ink),
                   ),
                 ],
               ),
@@ -200,13 +193,11 @@ class _AccountSide extends StatelessWidget {
                   : IconCatalog.resolve(account.iconKey).icon,
               size: 32,
               color: tokens.onBrand,
-              shadows: tokens.onBrandShadows,
             ),
             Text(
               account == null ? '?' : code,
               style: context.textTheme.labelMedium?.copyWith(
                 color: tokens.onBrand,
-                shadows: tokens.onBrandShadows,
               ),
             ),
           ],
@@ -228,15 +219,9 @@ class _AccountOption extends StatelessWidget {
     final tokens = context.tokens;
     final textTheme = context.textTheme;
     final ink = tokens.onBrand;
-    final shadows = tokens.onBrandShadows;
     return Row(
       children: [
-        Icon(
-          IconCatalog.resolve(account.iconKey).icon,
-          size: 28,
-          color: ink,
-          shadows: shadows,
-        ),
+        Icon(IconCatalog.resolve(account.iconKey).icon, size: 28, color: ink),
         const SizedBox(width: AppSpacing.md),
         Expanded(
           child: Column(
@@ -246,17 +231,11 @@ class _AccountOption extends StatelessWidget {
               Text(
                 account.isPocket ? '↳ ${account.name}' : account.name,
                 overflow: TextOverflow.ellipsis,
-                style: textTheme.titleMedium?.copyWith(
-                  color: ink,
-                  shadows: shadows,
-                ),
+                style: textTheme.titleMedium?.copyWith(color: ink),
               ),
               Text(
                 account.currencyCode,
-                style: textTheme.labelMedium?.copyWith(
-                  color: ink,
-                  shadows: shadows,
-                ),
+                style: textTheme.labelMedium?.copyWith(color: ink),
               ),
             ],
           ),

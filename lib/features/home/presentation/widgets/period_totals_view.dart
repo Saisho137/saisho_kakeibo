@@ -3,6 +3,7 @@ import 'package:saisho_kakeibo/core/extensions/build_context_x.dart';
 import 'package:saisho_kakeibo/core/money/currency.dart';
 import 'package:saisho_kakeibo/core/money/money.dart';
 import 'package:saisho_kakeibo/core/money/money_formatter.dart';
+import 'package:saisho_kakeibo/core/widgets/value_change.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/periods/domain/services/period_totals.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
@@ -45,12 +46,15 @@ class PeriodTotalsView extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Center(
                   widthFactor: 1,
-                  child: Text(
-                    MoneyFormatter.format(
-                      Money(amount, currency.code),
-                      currency.format,
+                  child: ValueChange(
+                    child: Text(
+                      MoneyFormatter.format(
+                        Money(amount, currency.code),
+                        currency.format,
+                      ),
+                      key: ValueKey(amount),
+                      style: style?.copyWith(color: color),
                     ),
-                    style: style?.copyWith(color: color),
                   ),
                 ),
               ),

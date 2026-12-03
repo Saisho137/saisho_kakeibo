@@ -77,11 +77,15 @@ void main() {
       // On the sides, as close as before and too close for a line.
       expect(g.iconDistance(pi / 2), 178);
       expect(g.leaderLine(pi / 2), isNull);
-      // At 12, up to the top edge, with a line from under the border.
-      expect(g.iconDistance(0), 278);
+      // At 12, up to the top edge with room for the percentage, with a
+      // line from under the border to the circle around the icon.
+      expect(g.iconDistance(0), 268);
       final (start, end) = g.leaderLine(0)!;
       expect(start, const Offset(200, 300 - 146));
-      expect(end, const Offset(200, 300 - (278 - 22 + 4)));
+      expect(end, const Offset(200, 300 - (268 - 16)));
+      expect(DonutGeometry.percentAbove(0), isTrue);
+      expect(DonutGeometry.percentAbove(pi / 2), isFalse);
+      expect(DonutGeometry.percentAbove(pi), isFalse);
       // Toward a corner, as far as the side lets it.
       expect(g.iconDistance(pi / 4), closeTo(178 * sqrt2, 0.001));
     });

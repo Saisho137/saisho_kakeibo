@@ -93,7 +93,7 @@ void main() {
   });
 
   Future<void> pumpView(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1080, 4000);
+    tester.view.physicalSize = const Size(1080, 4800);
     addTearDown(tester.view.reset);
     await tester.pumpApp(
       MultiBlocProvider(
@@ -125,6 +125,7 @@ void main() {
 
       for (final text in [
         'General',
+        'Appearance',
         'Periods',
         'Currencies',
         'Notifications',
@@ -190,6 +191,23 @@ void main() {
       await tester.pumpAndSettle();
 
       verifyNever(() => settingsCubit.update(any()));
+    });
+
+    testWidgets('picks a color theme, Sumi by default', (tester) async {
+      await pumpView(tester);
+
+      for (final text in ['Sumi', 'Ink', 'Ai', 'Indigo', 'Fuji', 'Urushi']) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      expect(
+        tester.getSemantics(find.byKey(const ValueKey('palette-sumi'))),
+        isSemantics(isSelected: true, isButton: true, label: 'Sumi, Ink'),
+      );
+
+      await tester.tap(find.text('Urushi'));
+      await tester.pumpAndSettle();
+
+      expect(lastUpdate().palette, AppPalette.urushi);
     });
 
     testWidgets('toggles reminders', (tester) async {

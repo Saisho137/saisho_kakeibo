@@ -30,7 +30,7 @@
 | 8 | Deudas | RF-09 |
 | 9 | Entidades | RF-08 |
 | 10 | Pulido del MVP | RF-17, accesibilidad, rendimiento |
-| 10d–10i | Identidad visual y retroalimentación de uso | RF-01, RF-06, RF-14, RF-17 |
+| 10d–10j | Identidad visual y retroalimentación de uso | RF-01, RF-06, RF-14, RF-17 |
 | 11 | Google Sign-In y respaldo en Drive | RF-12, RT-09 |
 | 12 | Release 1.0.0 | RT-01 |
 
@@ -149,7 +149,7 @@ El núcleo contable. Es la fase más grande: conviene dividirla en dos o tres PR
 - [x] Ícono de la app y pantalla de inicio (splash). (10c: ícono provisional en vectores, adaptativo y temático; splash del sistema en Android 12+.)
 - [x] Revisión de cobertura por capa y deuda técnica acumulada. (10c: 99,5 %; se quitó código y textos sin uso y comentarios de fases viejas.)
 
-## Fases 10d–10i — Identidad visual y retroalimentación de uso
+## Fases 10d–10j — Identidad visual y retroalimentación de uso
 
 Fase intermedia larga, antes de OAuth, a partir del uso real en el teléfono y con Monefy como referencia de estética (no de identidad): mismos contrastes, color sólido e iconografía de línea, pero con un **amarillo** propio en lugar de verde. Cada sub-fase es su rama y su PR; la lista crece con cada ronda de retroalimentación.
 
@@ -231,6 +231,17 @@ La grilla de categorías deja de ser un paso aparte: el cambio de pantalla era l
   - Interruptor *Carry over* en Settings → Balance → *Advanced*, prendido por defecto y escondido porque no es el uso pensado. Apagado, cada periodo arranca de cero: el Balance son solo sus movimientos, sin saldos de apertura. Columna `settings.carry_over` agregada al esquema 1 sin migración, porque aún no hay instalaciones con datos que conservar.
 - [x] Con el historial abierto, deslizarlo a los lados cambia de periodo como en el Home. `PeriodPageView` sin franja de fechas, sincronizado con el de la página por `index`.
 
+### 10j — Temas de color y microinteracciones
+
+Retroalimentación de usuarios: el ámbar con crema se veía antiguo. Propuesta de paletas comparadas sobre la distribución real antes de tocar código.
+
+- [x] Selector de tema en Settings → *Appearance*: **Sumi** (por defecto), **Ai**, **Fuji** y **Urushi**, cada uno claro y oscuro (`AppPalette`, `AppPalettes`). Columna `settings.palette` en el esquema 1 sin migración (sin instalaciones con datos que conservar). El grupo del menú rápido pasa de *Theme* a *Mode*.
+- [x] `AppTokens` por paleta, con barra, tinta de barra, nombre y líneas de marca propios (`bar`, `onBar`, `mark`, `brandLine`). Adiós al borde de la tinta (`onBrandShadows`): cada tinta pasa 4,5:1 sola. Los contenedores de Material (menús, diálogos, cajones) salen de los neutros de la paleta, no de la semilla. Splash con el fondo de Sumi.
+- [x] Nombre de la app: *Kakeibo* en la barra, el lanzador, las tareas recientes y los recordatorios. *Saisho* queda solo en el identificador del paquete.
+- [x] Ícono nuevo: un ensō dorado (círculo de un trazo de pincel) que dibuja una moneda con agujero cuadrado, sobre la tinta de Sumi, con su versión temática; el splash lo usa sobre un círculo de tinta.
+- [x] Líneas guía de la dona hasta el borde del círculo del ícono (`DonutGeometry.iconRadius`); el porcentaje va del lado contrario a la línea.
+- [x] Microinteracciones breves: el cambio de tema o modo se funde (280 ms, `AppTheme.animation`); los totales y el Balance cambian con un fundido corto (`ValueChange`, 200 ms) y la píldora sigue su ancho; los botones − ⇄ + se hunden al presionarlos.
+
 ## Fase 11 — Google Sign-In y respaldo en Drive
 
 Lo último del MVP (RF-12, RT-09).
@@ -264,4 +275,4 @@ Seguimiento detallado en la nota *Stack técnico* del vault, sección "Pendiente
 
 ## Fuera del MVP (no planificado aquí)
 
-FA-01 extractos de Bancolombia · FA-02 sincronizar con Google Sheets · FA-03 importar CSV de Monefy · FA-04 bloqueo con biometría · FA-05 internacionalización · FA-06 comprobantes adjuntos · FA-07 agregar o quitar pilares.
+FA-01 extractos de Bancolombia · FA-02 sincronizar con Google Sheets · FA-03 importar CSV de Monefy · FA-04 bloqueo con biometría · FA-05 internacionalización · FA-06 comprobantes adjuntos · FA-07 agregar o quitar pilares · FA-08 tutorial inicial.

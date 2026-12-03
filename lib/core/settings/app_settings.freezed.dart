@@ -18,7 +18,7 @@ mixin _$AppSettings {
  String get mainCurrencyCode; PeriodType get periodType;/// Start day of monthly periods and fallback of dynamic ones (RF-05).
  int get cutoffDay;/// Days since the last period start before Salary suggests a new one.
  int get minDaysBetweenPeriods; bool get notificationsEnabled;/// Time of every reminder, in minutes after midnight (RT-11).
- int get reminderMinutes; AppThemeMode get themeMode; BalanceFilter get balanceFilter;/// Whether each period starts with what the one before left, as
+ int get reminderMinutes; AppThemeMode get themeMode; AppPalette get palette; BalanceFilter get balanceFilter;/// Whether each period starts with what the one before left, as
 /// Monefy's *Carry over* (RF-17). Off, the Balance is only the period's
 /// own movements.
  bool get carryOver; int get backupsToKeep;
@@ -33,20 +33,20 @@ $AppSettingsCopyWith<AppSettings> get copyWith => _$AppSettingsCopyWithImpl<AppS
 @override
 bool operator ==(Object other) {
   final _this = this as AppSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.mainCurrencyCode, _this.mainCurrencyCode) || other.mainCurrencyCode == _this.mainCurrencyCode)&&(identical(other.periodType, _this.periodType) || other.periodType == _this.periodType)&&(identical(other.cutoffDay, _this.cutoffDay) || other.cutoffDay == _this.cutoffDay)&&(identical(other.minDaysBetweenPeriods, _this.minDaysBetweenPeriods) || other.minDaysBetweenPeriods == _this.minDaysBetweenPeriods)&&(identical(other.notificationsEnabled, _this.notificationsEnabled) || other.notificationsEnabled == _this.notificationsEnabled)&&(identical(other.reminderMinutes, _this.reminderMinutes) || other.reminderMinutes == _this.reminderMinutes)&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.balanceFilter, _this.balanceFilter) || other.balanceFilter == _this.balanceFilter)&&(identical(other.carryOver, _this.carryOver) || other.carryOver == _this.carryOver)&&(identical(other.backupsToKeep, _this.backupsToKeep) || other.backupsToKeep == _this.backupsToKeep));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AppSettings&&(identical(other.mainCurrencyCode, _this.mainCurrencyCode) || other.mainCurrencyCode == _this.mainCurrencyCode)&&(identical(other.periodType, _this.periodType) || other.periodType == _this.periodType)&&(identical(other.cutoffDay, _this.cutoffDay) || other.cutoffDay == _this.cutoffDay)&&(identical(other.minDaysBetweenPeriods, _this.minDaysBetweenPeriods) || other.minDaysBetweenPeriods == _this.minDaysBetweenPeriods)&&(identical(other.notificationsEnabled, _this.notificationsEnabled) || other.notificationsEnabled == _this.notificationsEnabled)&&(identical(other.reminderMinutes, _this.reminderMinutes) || other.reminderMinutes == _this.reminderMinutes)&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.palette, _this.palette) || other.palette == _this.palette)&&(identical(other.balanceFilter, _this.balanceFilter) || other.balanceFilter == _this.balanceFilter)&&(identical(other.carryOver, _this.carryOver) || other.carryOver == _this.carryOver)&&(identical(other.backupsToKeep, _this.backupsToKeep) || other.backupsToKeep == _this.backupsToKeep));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AppSettings;
-  return Object.hash(runtimeType,_this.mainCurrencyCode,_this.periodType,_this.cutoffDay,_this.minDaysBetweenPeriods,_this.notificationsEnabled,_this.reminderMinutes,_this.themeMode,_this.balanceFilter,_this.carryOver,_this.backupsToKeep);
+  return Object.hash(runtimeType,_this.mainCurrencyCode,_this.periodType,_this.cutoffDay,_this.minDaysBetweenPeriods,_this.notificationsEnabled,_this.reminderMinutes,_this.themeMode,_this.palette,_this.balanceFilter,_this.carryOver,_this.backupsToKeep);
 }
 
 @override
 String toString() {
   final _this = this as AppSettings;
-  return 'AppSettings(mainCurrencyCode: ${_this.mainCurrencyCode}, periodType: ${_this.periodType}, cutoffDay: ${_this.cutoffDay}, minDaysBetweenPeriods: ${_this.minDaysBetweenPeriods}, notificationsEnabled: ${_this.notificationsEnabled}, reminderMinutes: ${_this.reminderMinutes}, themeMode: ${_this.themeMode}, balanceFilter: ${_this.balanceFilter}, carryOver: ${_this.carryOver}, backupsToKeep: ${_this.backupsToKeep})';
+  return 'AppSettings(mainCurrencyCode: ${_this.mainCurrencyCode}, periodType: ${_this.periodType}, cutoffDay: ${_this.cutoffDay}, minDaysBetweenPeriods: ${_this.minDaysBetweenPeriods}, notificationsEnabled: ${_this.notificationsEnabled}, reminderMinutes: ${_this.reminderMinutes}, themeMode: ${_this.themeMode}, palette: ${_this.palette}, balanceFilter: ${_this.balanceFilter}, carryOver: ${_this.carryOver}, backupsToKeep: ${_this.backupsToKeep})';
 }
 
 
@@ -57,7 +57,7 @@ abstract mixin class $AppSettingsCopyWith<$Res>  {
   factory $AppSettingsCopyWith(AppSettings value, $Res Function(AppSettings) _then) = _$AppSettingsCopyWithImpl;
 @useResult
 $Res call({
- String mainCurrencyCode, PeriodType periodType, int cutoffDay, int minDaysBetweenPeriods, bool notificationsEnabled, int reminderMinutes, AppThemeMode themeMode, BalanceFilter balanceFilter, bool carryOver, int backupsToKeep
+ String mainCurrencyCode, PeriodType periodType, int cutoffDay, int minDaysBetweenPeriods, bool notificationsEnabled, int reminderMinutes, AppThemeMode themeMode, AppPalette palette, BalanceFilter balanceFilter, bool carryOver, int backupsToKeep
 });
 
 
@@ -74,7 +74,7 @@ class _$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? mainCurrencyCode = null,Object? periodType = null,Object? cutoffDay = null,Object? minDaysBetweenPeriods = null,Object? notificationsEnabled = null,Object? reminderMinutes = null,Object? themeMode = null,Object? balanceFilter = null,Object? carryOver = null,Object? backupsToKeep = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? mainCurrencyCode = null,Object? periodType = null,Object? cutoffDay = null,Object? minDaysBetweenPeriods = null,Object? notificationsEnabled = null,Object? reminderMinutes = null,Object? themeMode = null,Object? palette = null,Object? balanceFilter = null,Object? carryOver = null,Object? backupsToKeep = null,}) {
   return _then(AppSettings(
 mainCurrencyCode: null == mainCurrencyCode ? _self.mainCurrencyCode : mainCurrencyCode // ignore: cast_nullable_to_non_nullable
 as String,periodType: null == periodType ? _self.periodType : periodType // ignore: cast_nullable_to_non_nullable
@@ -83,7 +83,8 @@ as int,minDaysBetweenPeriods: null == minDaysBetweenPeriods ? _self.minDaysBetwe
 as int,notificationsEnabled: null == notificationsEnabled ? _self.notificationsEnabled : notificationsEnabled // ignore: cast_nullable_to_non_nullable
 as bool,reminderMinutes: null == reminderMinutes ? _self.reminderMinutes : reminderMinutes // ignore: cast_nullable_to_non_nullable
 as int,themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
-as AppThemeMode,balanceFilter: null == balanceFilter ? _self.balanceFilter : balanceFilter // ignore: cast_nullable_to_non_nullable
+as AppThemeMode,palette: null == palette ? _self.palette : palette // ignore: cast_nullable_to_non_nullable
+as AppPalette,balanceFilter: null == balanceFilter ? _self.balanceFilter : balanceFilter // ignore: cast_nullable_to_non_nullable
 as BalanceFilter,carryOver: null == carryOver ? _self.carryOver : carryOver // ignore: cast_nullable_to_non_nullable
 as bool,backupsToKeep: null == backupsToKeep ? _self.backupsToKeep : backupsToKeep // ignore: cast_nullable_to_non_nullable
 as int,
@@ -171,10 +172,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String mainCurrencyCode,  PeriodType periodType,  int cutoffDay,  int minDaysBetweenPeriods,  bool notificationsEnabled,  int reminderMinutes,  AppThemeMode themeMode,  BalanceFilter balanceFilter,  bool carryOver,  int backupsToKeep)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String mainCurrencyCode,  PeriodType periodType,  int cutoffDay,  int minDaysBetweenPeriods,  bool notificationsEnabled,  int reminderMinutes,  AppThemeMode themeMode,  AppPalette palette,  BalanceFilter balanceFilter,  bool carryOver,  int backupsToKeep)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.mainCurrencyCode,_that.periodType,_that.cutoffDay,_that.minDaysBetweenPeriods,_that.notificationsEnabled,_that.reminderMinutes,_that.themeMode,_that.balanceFilter,_that.carryOver,_that.backupsToKeep);case _:
+return $default(_that.mainCurrencyCode,_that.periodType,_that.cutoffDay,_that.minDaysBetweenPeriods,_that.notificationsEnabled,_that.reminderMinutes,_that.themeMode,_that.palette,_that.balanceFilter,_that.carryOver,_that.backupsToKeep);case _:
   return orElse();
 
 }
@@ -192,10 +193,10 @@ return $default(_that.mainCurrencyCode,_that.periodType,_that.cutoffDay,_that.mi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String mainCurrencyCode,  PeriodType periodType,  int cutoffDay,  int minDaysBetweenPeriods,  bool notificationsEnabled,  int reminderMinutes,  AppThemeMode themeMode,  BalanceFilter balanceFilter,  bool carryOver,  int backupsToKeep)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String mainCurrencyCode,  PeriodType periodType,  int cutoffDay,  int minDaysBetweenPeriods,  bool notificationsEnabled,  int reminderMinutes,  AppThemeMode themeMode,  AppPalette palette,  BalanceFilter balanceFilter,  bool carryOver,  int backupsToKeep)  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings():
-return $default(_that.mainCurrencyCode,_that.periodType,_that.cutoffDay,_that.minDaysBetweenPeriods,_that.notificationsEnabled,_that.reminderMinutes,_that.themeMode,_that.balanceFilter,_that.carryOver,_that.backupsToKeep);case _:
+return $default(_that.mainCurrencyCode,_that.periodType,_that.cutoffDay,_that.minDaysBetweenPeriods,_that.notificationsEnabled,_that.reminderMinutes,_that.themeMode,_that.palette,_that.balanceFilter,_that.carryOver,_that.backupsToKeep);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -212,10 +213,10 @@ return $default(_that.mainCurrencyCode,_that.periodType,_that.cutoffDay,_that.mi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String mainCurrencyCode,  PeriodType periodType,  int cutoffDay,  int minDaysBetweenPeriods,  bool notificationsEnabled,  int reminderMinutes,  AppThemeMode themeMode,  BalanceFilter balanceFilter,  bool carryOver,  int backupsToKeep)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String mainCurrencyCode,  PeriodType periodType,  int cutoffDay,  int minDaysBetweenPeriods,  bool notificationsEnabled,  int reminderMinutes,  AppThemeMode themeMode,  AppPalette palette,  BalanceFilter balanceFilter,  bool carryOver,  int backupsToKeep)?  $default,) {final _that = this;
 switch (_that) {
 case _AppSettings() when $default != null:
-return $default(_that.mainCurrencyCode,_that.periodType,_that.cutoffDay,_that.minDaysBetweenPeriods,_that.notificationsEnabled,_that.reminderMinutes,_that.themeMode,_that.balanceFilter,_that.carryOver,_that.backupsToKeep);case _:
+return $default(_that.mainCurrencyCode,_that.periodType,_that.cutoffDay,_that.minDaysBetweenPeriods,_that.notificationsEnabled,_that.reminderMinutes,_that.themeMode,_that.palette,_that.balanceFilter,_that.carryOver,_that.backupsToKeep);case _:
   return null;
 
 }
@@ -227,7 +228,7 @@ return $default(_that.mainCurrencyCode,_that.periodType,_that.cutoffDay,_that.mi
 
 
 class _AppSettings implements AppSettings {
-  const _AppSettings({this.mainCurrencyCode = 'COP', this.periodType = PeriodType.dynamic, this.cutoffDay = 27, this.minDaysBetweenPeriods = 21, this.notificationsEnabled = true, this.reminderMinutes = 8 * 60, this.themeMode = AppThemeMode.system, this.balanceFilter = BalanceFilter.both, this.carryOver = true, this.backupsToKeep = 3});
+  const _AppSettings({this.mainCurrencyCode = 'COP', this.periodType = PeriodType.dynamic, this.cutoffDay = 27, this.minDaysBetweenPeriods = 21, this.notificationsEnabled = true, this.reminderMinutes = 8 * 60, this.themeMode = AppThemeMode.system, this.palette = AppPalette.sumi, this.balanceFilter = BalanceFilter.both, this.carryOver = true, this.backupsToKeep = 3});
   
 
 @override@JsonKey() final  String mainCurrencyCode;
@@ -240,6 +241,7 @@ class _AppSettings implements AppSettings {
 /// Time of every reminder, in minutes after midnight (RT-11).
 @override@JsonKey() final  int reminderMinutes;
 @override@JsonKey() final  AppThemeMode themeMode;
+@override@JsonKey() final  AppPalette palette;
 @override@JsonKey() final  BalanceFilter balanceFilter;
 /// Whether each period starts with what the one before left, as
 /// Monefy's *Carry over* (RF-17). Off, the Balance is only the period's
@@ -257,18 +259,18 @@ _$AppSettingsCopyWith<_AppSettings> get copyWith => __$AppSettingsCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.mainCurrencyCode, mainCurrencyCode) || other.mainCurrencyCode == mainCurrencyCode)&&(identical(other.periodType, periodType) || other.periodType == periodType)&&(identical(other.cutoffDay, cutoffDay) || other.cutoffDay == cutoffDay)&&(identical(other.minDaysBetweenPeriods, minDaysBetweenPeriods) || other.minDaysBetweenPeriods == minDaysBetweenPeriods)&&(identical(other.notificationsEnabled, notificationsEnabled) || other.notificationsEnabled == notificationsEnabled)&&(identical(other.reminderMinutes, reminderMinutes) || other.reminderMinutes == reminderMinutes)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.balanceFilter, balanceFilter) || other.balanceFilter == balanceFilter)&&(identical(other.carryOver, carryOver) || other.carryOver == carryOver)&&(identical(other.backupsToKeep, backupsToKeep) || other.backupsToKeep == backupsToKeep));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AppSettings&&(identical(other.mainCurrencyCode, mainCurrencyCode) || other.mainCurrencyCode == mainCurrencyCode)&&(identical(other.periodType, periodType) || other.periodType == periodType)&&(identical(other.cutoffDay, cutoffDay) || other.cutoffDay == cutoffDay)&&(identical(other.minDaysBetweenPeriods, minDaysBetweenPeriods) || other.minDaysBetweenPeriods == minDaysBetweenPeriods)&&(identical(other.notificationsEnabled, notificationsEnabled) || other.notificationsEnabled == notificationsEnabled)&&(identical(other.reminderMinutes, reminderMinutes) || other.reminderMinutes == reminderMinutes)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.palette, palette) || other.palette == palette)&&(identical(other.balanceFilter, balanceFilter) || other.balanceFilter == balanceFilter)&&(identical(other.carryOver, carryOver) || other.carryOver == carryOver)&&(identical(other.backupsToKeep, backupsToKeep) || other.backupsToKeep == backupsToKeep));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,mainCurrencyCode,periodType,cutoffDay,minDaysBetweenPeriods,notificationsEnabled,reminderMinutes,themeMode,balanceFilter,carryOver,backupsToKeep);
+    return Object.hash(runtimeType,mainCurrencyCode,periodType,cutoffDay,minDaysBetweenPeriods,notificationsEnabled,reminderMinutes,themeMode,palette,balanceFilter,carryOver,backupsToKeep);
 }
 
 @override
 String toString() {
-    return 'AppSettings(mainCurrencyCode: $mainCurrencyCode, periodType: $periodType, cutoffDay: $cutoffDay, minDaysBetweenPeriods: $minDaysBetweenPeriods, notificationsEnabled: $notificationsEnabled, reminderMinutes: $reminderMinutes, themeMode: $themeMode, balanceFilter: $balanceFilter, carryOver: $carryOver, backupsToKeep: $backupsToKeep)';
+    return 'AppSettings(mainCurrencyCode: $mainCurrencyCode, periodType: $periodType, cutoffDay: $cutoffDay, minDaysBetweenPeriods: $minDaysBetweenPeriods, notificationsEnabled: $notificationsEnabled, reminderMinutes: $reminderMinutes, themeMode: $themeMode, palette: $palette, balanceFilter: $balanceFilter, carryOver: $carryOver, backupsToKeep: $backupsToKeep)';
 }
 
 
@@ -279,7 +281,7 @@ abstract mixin class _$AppSettingsCopyWith<$Res> implements $AppSettingsCopyWith
   factory _$AppSettingsCopyWith(_AppSettings value, $Res Function(_AppSettings) _then) = __$AppSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- String mainCurrencyCode, PeriodType periodType, int cutoffDay, int minDaysBetweenPeriods, bool notificationsEnabled, int reminderMinutes, AppThemeMode themeMode, BalanceFilter balanceFilter, bool carryOver, int backupsToKeep
+ String mainCurrencyCode, PeriodType periodType, int cutoffDay, int minDaysBetweenPeriods, bool notificationsEnabled, int reminderMinutes, AppThemeMode themeMode, AppPalette palette, BalanceFilter balanceFilter, bool carryOver, int backupsToKeep
 });
 
 
@@ -296,7 +298,7 @@ class __$AppSettingsCopyWithImpl<$Res>
 
 /// Create a copy of AppSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? mainCurrencyCode = null,Object? periodType = null,Object? cutoffDay = null,Object? minDaysBetweenPeriods = null,Object? notificationsEnabled = null,Object? reminderMinutes = null,Object? themeMode = null,Object? balanceFilter = null,Object? carryOver = null,Object? backupsToKeep = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? mainCurrencyCode = null,Object? periodType = null,Object? cutoffDay = null,Object? minDaysBetweenPeriods = null,Object? notificationsEnabled = null,Object? reminderMinutes = null,Object? themeMode = null,Object? palette = null,Object? balanceFilter = null,Object? carryOver = null,Object? backupsToKeep = null,}) {
   return _then(_AppSettings(
 mainCurrencyCode: null == mainCurrencyCode ? _self.mainCurrencyCode : mainCurrencyCode // ignore: cast_nullable_to_non_nullable
 as String,periodType: null == periodType ? _self.periodType : periodType // ignore: cast_nullable_to_non_nullable
@@ -305,7 +307,8 @@ as int,minDaysBetweenPeriods: null == minDaysBetweenPeriods ? _self.minDaysBetwe
 as int,notificationsEnabled: null == notificationsEnabled ? _self.notificationsEnabled : notificationsEnabled // ignore: cast_nullable_to_non_nullable
 as bool,reminderMinutes: null == reminderMinutes ? _self.reminderMinutes : reminderMinutes // ignore: cast_nullable_to_non_nullable
 as int,themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
-as AppThemeMode,balanceFilter: null == balanceFilter ? _self.balanceFilter : balanceFilter // ignore: cast_nullable_to_non_nullable
+as AppThemeMode,palette: null == palette ? _self.palette : palette // ignore: cast_nullable_to_non_nullable
+as AppPalette,balanceFilter: null == balanceFilter ? _self.balanceFilter : balanceFilter // ignore: cast_nullable_to_non_nullable
 as BalanceFilter,carryOver: null == carryOver ? _self.carryOver : carryOver // ignore: cast_nullable_to_non_nullable
 as bool,backupsToKeep: null == backupsToKeep ? _self.backupsToKeep : backupsToKeep // ignore: cast_nullable_to_non_nullable
 as int,

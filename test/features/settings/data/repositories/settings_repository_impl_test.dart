@@ -33,6 +33,7 @@ void main() {
         notificationsEnabled: false,
         reminderMinutes: 21 * 60 + 30,
         themeMode: AppThemeMode.dark,
+        palette: AppPalette.ai,
         balanceFilter: BalanceFilter.cash,
         backupsToKeep: 5,
         carryOver: false,

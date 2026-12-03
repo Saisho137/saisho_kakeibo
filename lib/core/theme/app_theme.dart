@@ -1,32 +1,58 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:saisho_kakeibo/core/theme/app_tokens.dart';
+import 'package:saisho_kakeibo/core/settings/app_settings.dart';
+import 'package:saisho_kakeibo/core/theme/app_palettes.dart';
 import 'package:saisho_kakeibo/core/theme/app_typography.dart';
 
-/// Light and dark themes. The device setting picks one by default.
+/// Light and dark themes of each [AppPalette]. The device setting picks
+/// light or dark by default, and Sumi is the default palette.
 ///
-/// The identity is an amber-mustard ([AppTokens.brand]) in solid bars
-/// with white ink outlined in dark ([AppTokens.onBrandShadows]), on a
-/// cream background that rests the eyes. Material's roles come from the
-/// same seed, so its controls (switches, text buttons) use a deeper amber
-/// that reads as text.
+/// Every screen has the palette's background, its bars carry its bar
+/// color and the accent (`AppTokens.brand`) marks the Balance and the
+/// entry. Material's other roles come from the palette's seed.
 abstract final class AppTheme {
-  static const Color _seed = Color(0xFFE5A93B);
+  static ThemeData light([AppPalette palette = AppPalette.sumi]) =>
+      of(palette, Brightness.light);
 
-  /// Cream, instead of Material's near white.
-  static const Color _cream = Color(0xFFFFF8EC);
+  static ThemeData dark([AppPalette palette = AppPalette.sumi]) =>
+      of(palette, Brightness.dark);
 
-  /// A warm near black, instead of Material's neutral dark.
-  static const Color _night = Color(0xFF1C1914);
+  /// How long a palette or mode change blends one theme into the other:
+  /// brief, so it feels smooth without slowing anything down.
+  static const AnimationStyle animation = AnimationStyle(
+    duration: Duration(milliseconds: 280),
+    curve: Curves.easeOutCubic,
+  );
 
-  static ThemeData get light => _build(Brightness.light, AppTokens.light);
-
-  static ThemeData get dark => _build(Brightness.dark, AppTokens.dark);
-
-  static ThemeData _build(Brightness brightness, AppTokens tokens) {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: _seed,
-      brightness: brightness,
-    ).copyWith(surface: brightness == Brightness.light ? _cream : _night);
+  static ThemeData of(AppPalette palette, Brightness brightness) {
+    final scheme = AppPalettes.of(palette, brightness);
+    final tokens = scheme.tokens;
+    // Menus, dialogs and drawers: shades of the palette's own background
+    // toward its text, so a seed like Urushi's gold does not tint them.
+    Color shade(double t) => Color.lerp(scheme.surface, scheme.onSurface, t)!;
+    final light = brightness == Brightness.light;
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: scheme.seed,
+          brightness: brightness,
+          dynamicSchemeVariant: scheme.variant,
+        ).copyWith(
+          surface: scheme.surface,
+          onSurface: scheme.onSurface,
+          onSurfaceVariant: scheme.onSurfaceVariant,
+          surfaceContainerLowest: light
+              ? Colors.white
+              : Color.lerp(scheme.surface, Colors.black, 0.3),
+          surfaceContainerLow: shade(0.03),
+          surfaceContainer: shade(0.05),
+          surfaceContainerHigh: shade(0.08),
+          surfaceContainerHighest: shade(0.11),
+          // The selected segment of a choice, in the brand's hue.
+          secondaryContainer: Color.alphaBlend(
+            tokens.brandLine.withValues(alpha: 0.16),
+            scheme.surface,
+          ),
+          onSecondaryContainer: scheme.onSurface,
+        );
     final base = ThemeData(
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colorScheme.surface,
@@ -34,8 +60,7 @@ abstract final class AppTheme {
       extensions: [tokens],
     );
     final textTheme = base.textTheme;
-    final shadows = tokens.onBrandShadows;
-    final ink = IconThemeData(color: tokens.onBrand, shadows: shadows);
+    final ink = IconThemeData(color: tokens.onBar);
     return base.copyWith(
       // A prefix icon no taller than its text: otherwise it makes the
       // field taller and the text, aligned to the top, sits above it.
@@ -43,28 +68,22 @@ abstract final class AppTheme {
         prefixIconConstraints: BoxConstraints(minWidth: 48, minHeight: 24),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: tokens.brand,
-        foregroundColor: tokens.onBrand,
+        backgroundColor: tokens.bar,
+        foregroundColor: tokens.onBar,
         surfaceTintColor: Colors.transparent,
         iconTheme: ink,
         actionsIconTheme: ink,
-        titleTextStyle: textTheme.titleLarge?.copyWith(
-          color: tokens.onBrand,
-          shadows: shadows,
-        ),
-        toolbarTextStyle: textTheme.bodyMedium?.copyWith(
-          color: tokens.onBrand,
-          shadows: shadows,
-        ),
+        titleTextStyle: textTheme.titleLarge?.copyWith(color: tokens.onBar),
+        toolbarTextStyle: textTheme.bodyMedium?.copyWith(color: tokens.onBar),
       ),
-      // The tabs under a bar, on the brand too.
+      // The tabs under a bar, on the bar's color too.
       tabBarTheme: TabBarThemeData(
-        labelColor: tokens.onBrand,
-        unselectedLabelColor: tokens.onBrand.withValues(alpha: 0.8),
-        indicatorColor: tokens.onBrand,
+        labelColor: tokens.onBar,
+        unselectedLabelColor: tokens.onBar.withValues(alpha: 0.8),
+        indicatorColor: tokens.onBar,
         dividerColor: Colors.transparent,
-        labelStyle: textTheme.titleSmall?.copyWith(shadows: shadows),
-        unselectedLabelStyle: textTheme.titleSmall?.copyWith(shadows: shadows),
+        labelStyle: textTheme.titleSmall,
+        unselectedLabelStyle: textTheme.titleSmall,
       ),
     );
   }

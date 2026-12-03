@@ -1,14 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The app's brand colors: the amber-mustard AppTokens.brand, with the ledger's
-     spine and coin. Placeholder icon until a designed one replaces it. -->
+<!-- The icon's colors: the gold of Urushi on the ink of Sumi. -->
 <resources>
-    <color name="brand_amber">#FFE5A93B</color>
-    <color name="brand_spine">#FFF3D9A4</color>
-    <color name="brand_coin">#FFFFE08A</color>
-    <!-- Dark ink of the ledger's lines and the coin, as on the app's bars. -->
-    <color name="brand_ink">#FF34260A</color>
-    <color name="brand_page">#FFFFF8EC</color>
-    <!-- Behind the splash icon: the app's own background, so the first
-         Flutter frame does not flash. -->
-    <color name="splash_background">#FFFFF8EC</color>
+    <color name="icon_ink">#FF1A1A18</color>
+    <color name="icon_gold">#FFE2B04E</color>
+    <!-- Behind the splash icon: the background of the default palette
+         (Sumi), so the first Flutter frame does not flash. -->
+    <color name="splash_background">#FFFAFAF8</color>
 </resources>

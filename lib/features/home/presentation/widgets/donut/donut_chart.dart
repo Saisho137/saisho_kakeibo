@@ -211,21 +211,50 @@ class _DonutChartState extends State<DonutChart>
   /// inverted. Sections under 3 % have none.
   List<Widget> _labels(BuildContext context, DonutGeometry geometry) {
     const side = 52.0;
-    Widget at(double angle, Widget child, Key key, {bool category = false}) {
-      final point = geometry.pointAt(
-        angle,
-        category ? geometry.iconDistance(angle) : geometry.labelRadius,
-      );
+    // Category labels fade out as the pillar labels fade in.
+    final opacity = (2 * _curve.value - 1).abs().clamp(0, 1).toDouble();
+    Widget at(double angle, Widget child, Key key) {
+      final point = geometry.pointAt(angle, geometry.labelRadius);
       return Positioned(
         key: key,
         left: point.dx - side,
         top: point.dy - side / 2,
         width: side * 2,
         height: side,
-        // Category labels fade out as the pillar labels fade in.
         child: Opacity(
-          opacity: (2 * _curve.value - 1).abs().clamp(0, 1).toDouble(),
+          opacity: opacity,
           child: Center(child: child),
+        ),
+      );
+    }
+
+    // A category's icon is centered where its leader line points, and
+    // its percentage sits on the side the line does not come from.
+    const iconRadius = DonutGeometry.iconRadius;
+    const percentHeight = DonutGeometry.percentHeight;
+    Widget icon(double angle, Widget glyph, Widget percent, Key key) {
+      final point = geometry.pointAt(angle, geometry.iconDistance(angle));
+      final above = DonutGeometry.percentAbove(angle);
+      final slot = SizedBox(
+        height: percentHeight,
+        child: FittedBox(child: percent),
+      );
+      const empty = SizedBox(height: percentHeight);
+      return Positioned(
+        key: key,
+        left: point.dx - side,
+        top: point.dy - iconRadius - percentHeight,
+        width: side * 2,
+        height: 2 * (iconRadius + percentHeight),
+        child: Opacity(
+          opacity: opacity,
+          child: Column(
+            children: [
+              if (above) slot else empty,
+              glyph,
+              if (above) empty else slot,
+            ],
+          ),
         ),
       );
     }
@@ -237,33 +266,27 @@ class _DonutChartState extends State<DonutChart>
       return [
         for (final (index, arc) in arcs.indexed)
           if (arc.item.share >= DonutGeometry.minLabeledShare)
-            at(
+            icon(
               arc.middle,
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CatalogIconAvatar(
-                    iconKey: arc.item.iconKey,
-                    color: Color(arc.item.color),
-                    radius: 16,
+              CatalogIconAvatar(
+                iconKey: arc.item.iconKey,
+                color: Color(arc.item.color),
+                radius: iconRadius,
+              ),
+              Text(
+                '${percents[index]}%',
+                style: textStyle?.copyWith(
+                  color: AppTokens.readable(
+                    Color(arc.item.color),
+                    on: context.colors.surface,
+                    min: AppTokens.minTextContrast,
                   ),
-                  Text(
-                    '${percents[index]}%',
-                    style: textStyle?.copyWith(
-                      color: AppTokens.readable(
-                        Color(arc.item.color),
-                        on: context.colors.surface,
-                        min: AppTokens.minTextContrast,
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
               ValueKey(
                 'donut-category-${arc.item.category.id}'
                 '${arc.item.debt == null ? '' : '-${arc.item.debt!.id}'}',
               ),
-              category: true,
             ),
       ];
     }
