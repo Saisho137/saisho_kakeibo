@@ -60,8 +60,9 @@ class HomeActions extends StatelessWidget {
 }
 
 /// A round button drawn as a ring, without text: its [tooltip] names it,
-/// for screen readers too (accessibility).
-class _RingButton extends StatelessWidget {
+/// for screen readers too (accessibility). It sinks a little while
+/// pressed.
+class _RingButton extends StatefulWidget {
   const new({
     required this.size,
     required this.color,
@@ -77,24 +78,45 @@ class _RingButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
+  State<_RingButton> createState() => _RingButtonState();
+}
+
+class _RingButtonState extends State<_RingButton> {
+  bool _pressed = false;
+
+  void _press(bool pressed) {
+    if (_pressed != pressed) setState(() => _pressed = pressed);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final size = widget.size;
+    final color = widget.color;
     return Tooltip(
-      message: tooltip,
+      message: widget.tooltip,
       child: Semantics(
         button: true,
-        label: tooltip,
+        label: widget.tooltip,
         excludeSemantics: true,
-        child: InkWell(
-          onTap: onPressed,
-          customBorder: const CircleBorder(),
-          child: Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: color, width: size * 0.06),
+        child: AnimatedScale(
+          scale: _pressed ? 0.92 : 1,
+          duration: const Duration(milliseconds: 120),
+          curve: Curves.easeOutCubic,
+          child: InkWell(
+            onTap: widget.onPressed,
+            onTapDown: (_) => _press(true),
+            onTapUp: (_) => _press(false),
+            onTapCancel: () => _press(false),
+            customBorder: const CircleBorder(),
+            child: Container(
+              width: size,
+              height: size,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: color, width: size * 0.06),
+              ),
+              child: Icon(widget.icon, color: color, size: size * 0.45),
             ),
-            child: Icon(icon, color: color, size: size * 0.45),
           ),
         ),
       ),

@@ -228,6 +228,29 @@ void main() {
       verify(() => router.push<Object?>('/transfers/new')).called(1);
     });
 
+    testWidgets('an entry button sinks while pressed', (tester) async {
+      await pumpView(tester);
+      double scale() => tester
+          .widget<AnimatedScale>(
+            find.ancestor(
+              of: find.byIcon(Icons.remove_rounded),
+              matching: find.byType(AnimatedScale),
+            ),
+          )
+          .scale;
+
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.byTooltip('Expense')),
+      );
+      // A tap is told apart from a drag after a short press.
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(scale(), lessThan(1));
+
+      await gesture.cancel();
+      await tester.pump();
+      expect(scale(), 1);
+    });
+
     testWidgets('the navigation opens every screen', (tester) async {
       await pumpView(tester);
 
