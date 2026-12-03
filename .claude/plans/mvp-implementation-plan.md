@@ -12,7 +12,7 @@
   - Textos en `app_en.arb`, sin strings fijos en la UI.
   - Colores y medidas desde el tema (`context.colors`, `context.tokens`, `AppSpacing`).
   - Si una decisión cambia, se actualiza la nota correspondiente del vault.
-- **Esquema de base de datos:** se mantiene en `schemaVersion = 1` y se puede rehacer libremente **hasta la primera instalación con datos reales** (fase 12). Desde ahí, cada cambio de esquema exige migración y prueba de migración.
+- **Esquema de base de datos:** se mantiene en `schemaVersion = 1` y quedó **congelado en la beta pública `0.2.0`** (fase 10k), la primera instalación con datos reales. Desde ahí, cada cambio de esquema exige migración y prueba de migración.
 - **Orden:** cada fase depende solo de las anteriores. Google Sign-In y el respaldo en Drive van al final (RF-12).
 
 ## Mapa de fases
@@ -31,6 +31,7 @@
 | 9 | Entidades | RF-08 |
 | 10 | Pulido del MVP | RF-17, accesibilidad, rendimiento |
 | 10d–10j | Identidad visual y retroalimentación de uso | RF-01, RF-06, RF-14, RF-17 |
+| 10k | Beta pública 0.2.0 (GitHub Releases) | RT-01 |
 | 11 | Google Sign-In y respaldo en Drive | RF-12, RT-09 |
 | 12 | Release 1.0.0 | RT-01 |
 
@@ -242,11 +243,30 @@ Retroalimentación de usuarios: el ámbar con crema se veía antiguo. Propuesta 
 - [x] Líneas guía de la dona hasta el borde del círculo del ícono (`DonutGeometry.iconRadius`); el porcentaje va del lado contrario a la línea.
 - [x] Microinteracciones breves: el cambio de tema o modo se funde (280 ms, `AppTheme.animation`); los totales y el Balance cambian con un fundido corto (`ValueChange`, 200 ms) y la píldora sigue su ancho; los botones − ⇄ + se hunden al presionarlos.
 
+## Fase 10k — Beta pública 0.2.0
+
+El estado actual (antes de Google) es usable. Se publica como beta gratuita y de código abierto, sin Play Store: el APK va en **GitHub Releases** del repo y el Portfolio enlaza a la descarga. Detalle y razones en la nota *Stack técnico* del vault, sección "Distribución".
+
+- [x] Keystore de release (sección "Firma de release" abajo): generado y guardado fuera del repo, con respaldo; `android/key.properties` apunta a él. Huellas SHA-1 y SHA-256 en la nota *Stack técnico* del vault (las usa la fase 11).
+- [x] `make build-apk`: dos APK firmados en `build/release/`, `kakeibo-<versión>-arm64-v8a.apk` (casi todos los teléfonos actuales, más liviano) y `kakeibo-<versión>-universal.apk` (respaldo). Falla si no existe `android/key.properties`, para no publicar con la clave de debug. Verificado con `apksigner verify --print-certs`.
+- [x] Congelar `schemaVersion = 1`: desde la beta hay datos de otras personas. Se quitó `make db-schema-reset`; una prueba compara la huella de `drift_schema_v1.json` y falla si cambia. Todo cambio de esquema sube `schemaVersion`, corre `make db-schema` y agrega su migración con prueba.
+- [x] Versión `0.2.0+2` en `pubspec.yaml`.
+- [ ] Tag `v0.2.0` sobre `main`, release marcada como *pre-release* con notas de la versión y los dos APK adjuntos.
+- [x] README: sección de instalación (enlace a la última release, permitir apps de origen desconocido, aviso de Play Protect).
+- [ ] Portfolio (`~/Docs/Repositorio/personal/Portfolio`): tarjeta del proyecto con enlace a `https://github.com/Saisho137/saisho_kakeibo/releases/latest`.
+
+### Firma de release
+
+- Se genera una sola vez con `keytool` (JDK): `keytool -genkeypair -v -keystore <ruta-privada>/<archivo>.jks -storetype PKCS12 -keyalg RSA -keysize 4096 -validity 10000 -alias <alias>`. La ubicación del archivo y su contraseña no se anotan en el repo.
+- `android/key.properties` (ignorado por git) apunta al archivo: `storeFile`, `storePassword`, `keyAlias`, `keyPassword`. Sin ese archivo, `build.gradle.kts` firma el release con la clave de debug, que **no sirve para publicar**.
+- Android solo instala una actualización firmada con la misma clave que la versión instalada. **Perder el keystore o su contraseña** obliga a desinstalar para actualizar, y desinstalar borra la base local. Si se filtra, otro podría firmar un APK que se instale encima del nuestro.
+- Cada release sube el `versionCode` (el `+N` del `pubspec.yaml`); Android rechaza instalar uno igual o menor.
+
 ## Fase 11 — Google Sign-In y respaldo en Drive
 
 Lo último del MVP (RF-12, RT-09).
 
-- [ ] Prerrequisitos fuera del código: keystore de release (fuera del repo, con respaldo), SHA-1 de debug y release, proyecto en Google Cloud con la Drive API, pantalla de consentimiento en modo *Testing*, clientes OAuth de Android.
+- [ ] Prerrequisitos fuera del código: SHA-1 de debug y release (el keystore de release ya existe desde la fase 10k), proyecto en Google Cloud con la Drive API, pantalla de consentimiento en modo *Testing*, clientes OAuth de Android.
 - [ ] Inicio de sesión con `google_sign_in` 7 (autenticación y autorización separadas) y alcance `drive.appdata`.
 - [ ] Respaldo: snapshot con `VACUUM INTO`, zip con `archive`, subida a la carpeta `appdata`, retención de los últimos N (3 por defecto).
 - [ ] Respaldo automático una vez al día si hubo cambios, al pasar a segundo plano (`AppLifecycleListener`). **Decidir aquí** si se usa `workmanager` como red de seguridad o se descarta por el aviso de Kotlin Gradle Plugin.
@@ -255,12 +275,12 @@ Lo último del MVP (RF-12, RT-09).
 
 ## Fase 12 — Release 1.0.0
 
-- [ ] Firma de release con `android/key.properties`.
+- [ ] Firma de release con `android/key.properties` (hecha en la fase 10k; reusar la misma clave).
 - [ ] Reemplazar el ícono provisional por uno diseñado (y su PNG de 512 × 512 si se publica).
-- [ ] Congelar `schemaVersion = 1`, exportar el esquema y activar las pruebas de migración.
+- [ ] Verificar que las migraciones desde el esquema de la beta 0.2.0 funcionan con datos reales.
 - [ ] `make build-release` (APK firmado) e instalación en el teléfono.
 - [ ] Prueba de punta a punta con datos reales del primer mes, incluido un respaldo y una restauración.
-- [ ] Versión `1.0.0+1`, tag `v1.0.0` y notas de la versión.
+- [ ] Versión `1.0.0` (con `versionCode` mayor que el de la última beta), tag `v1.0.0`, release en GitHub (ya no *pre-release*) y notas de la versión.
 
 ---
 

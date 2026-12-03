@@ -35,8 +35,9 @@ import 'package:saisho_kakeibo/features/settings/data/datasources/settings_table
 part 'app_database.g.dart';
 
 /// Local SQLite database. Each feature declares its tables and DAOs in its
-/// `data/datasources` folder and registers them here. Every schema change
-/// bumps [schemaVersion] and adds a migration step.
+/// `data/datasources` folder and registers them here. Schema 1 shipped in the
+/// 0.2.0 beta and is frozen: every schema change bumps [schemaVersion], runs
+/// `make db-schema` and adds a migration step with its test.
 @DriftDatabase(
   tables: [
     Currencies,

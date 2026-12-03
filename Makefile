@@ -1,9 +1,10 @@
 # Developer workflow. Run `make help` to list targets.
 ENV ?= dev
 MIN_COVERAGE ?= 80
+APP_VERSION := $(shell sed -n 's/^version: \([^+]*\).*/\1/p' pubspec.yaml)
 
 .DEFAULT_GOAL := help
-.PHONY: help setup get gen gen-watch db-schema db-schema-reset l10n run format format-check lint fix test coverage coverage-check build build-release check clean
+.PHONY: help setup get gen gen-watch db-schema l10n run format format-check lint fix test coverage coverage-check build build-release build-apk check clean
 
 help: ## List available targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2}'
@@ -24,10 +25,6 @@ gen-watch: ## Run code generation in watch mode
 db-schema: ## Export the drift schema and regenerate migration test helpers
 	dart run drift_dev make-migrations
 	dart run drift_dev schema generate drift_schemas/app_database/ test/drift/app_database/generated/
-
-db-schema-reset: ## Re-export schema v1 after changing it (only before the 1.0.0 release)
-	rm -f drift_schemas/app_database/drift_schema_v1.json
-	$(MAKE) db-schema
 
 l10n: ## Generate localizations from ARB files
 	flutter gen-l10n
@@ -61,6 +58,15 @@ build: ## Build a debug APK (ENV=dev|prod)
 
 build-release: ## Build a release App Bundle (ENV=prod by default)
 	flutter build appbundle --release --dart-define-from-file=env/$(or $(filter-out dev,$(ENV)),prod).json
+
+build-apk: ## Build the signed release APKs (arm64 + universal) into build/release (needs android/key.properties)
+	@test -f android/key.properties || { echo "android/key.properties missing: the APKs would be signed with the debug key"; exit 1; }
+	flutter build apk --release --split-per-abi --dart-define-from-file=env/$(or $(filter-out dev,$(ENV)),prod).json
+	flutter build apk --release --dart-define-from-file=env/$(or $(filter-out dev,$(ENV)),prod).json
+	rm -rf build/release && mkdir -p build/release
+	cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk build/release/kakeibo-$(APP_VERSION)-arm64-v8a.apk
+	cp build/app/outputs/flutter-apk/app-release.apk build/release/kakeibo-$(APP_VERSION)-universal.apk
+	@ls -lh build/release
 
 check: format-check lint coverage-check build ## Full quality gate (pre-push and CI)
 
