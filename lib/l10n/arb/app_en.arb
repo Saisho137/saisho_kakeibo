@@ -1,12 +1,8 @@
 {
   "@@locale": "en",
-  "appTitle": "Saisho Kakeibo",
+  "appTitle": "Kakeibo",
   "@appTitle": {
-    "description": "Application name shown in the task switcher."
-  },
-  "homeWordmark": "Kakeibo",
-  "@homeWordmark": {
-    "description": "Short app name in the Home bar."
+    "description": "Application name, shown in the task switcher and the Home bar."
   },
   "genericError": "Something went wrong. Please try again.",
   "@genericError": {
@@ -1404,7 +1400,7 @@
       }
     }
   },
-  "reminderRecurringBody": "{amount} · Confirm it in Saisho Kakeibo.",
+  "reminderRecurringBody": "{amount} · Confirm it in Kakeibo.",
   "@reminderRecurringBody": {
     "description": "Body of a recurring reminder.",
     "placeholders": {
@@ -1710,7 +1706,7 @@
   "@debtCollect": {
     "description": "Starts the collection of a debt owed to me."
   },
-  "reminderDebtBody": "Pay it in Saisho Kakeibo.",
+  "reminderDebtBody": "Pay it in Kakeibo.",
   "@reminderDebtBody": {
     "description": "Body of a debt payment reminder without installment."
   },

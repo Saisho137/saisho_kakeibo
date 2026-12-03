@@ -10,10 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Saisho Kakeibo';
-
-  @override
-  String get homeWordmark => 'Kakeibo';
+  String get appTitle => 'Kakeibo';
 
   @override
   String get genericError => 'Something went wrong. Please try again.';
@@ -1055,7 +1052,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reminderRecurringBody(String amount) {
-    return '$amount · Confirm it in Saisho Kakeibo.';
+    return '$amount · Confirm it in Kakeibo.';
   }
 
   @override
@@ -1268,7 +1265,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debtCollect => 'Collect';
 
   @override
-  String get reminderDebtBody => 'Pay it in Saisho Kakeibo.';
+  String get reminderDebtBody => 'Pay it in Kakeibo.';
 
   @override
   String reminderDebtInstallmentBody(String amount) {

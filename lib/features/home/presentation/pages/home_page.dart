@@ -143,7 +143,7 @@ class HomeView extends StatelessWidget {
   }
 }
 
-/// The app's short name in its script and, under it, what the quick menu's
+/// The app's name in its script and, under it, what the quick menu's
 /// filter keeps (RF-17).
 class _Title extends StatelessWidget {
   const new({required this.filter});
@@ -160,7 +160,7 @@ class _Title extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          l10n.homeWordmark,
+          l10n.appTitle,
           style: TextStyle(
             fontFamily: AppTypography.wordmarkFamily,
             fontSize: 24,

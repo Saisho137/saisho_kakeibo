@@ -94,17 +94,11 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[Locale('en')];
 
-  /// Application name shown in the task switcher.
-  ///
-  /// In en, this message translates to:
-  /// **'Saisho Kakeibo'**
-  String get appTitle;
-
-  /// Short app name in the Home bar.
+  /// Application name, shown in the task switcher and the Home bar.
   ///
   /// In en, this message translates to:
   /// **'Kakeibo'**
-  String get homeWordmark;
+  String get appTitle;
 
   /// Fallback message for unexpected failures.
   ///
@@ -1963,7 +1957,7 @@ abstract class AppLocalizations {
   /// Body of a recurring reminder.
   ///
   /// In en, this message translates to:
-  /// **'{amount} · Confirm it in Saisho Kakeibo.'**
+  /// **'{amount} · Confirm it in Kakeibo.'**
   String reminderRecurringBody(String amount);
 
   /// Notification on the payment day of a credit card.
@@ -2335,7 +2329,7 @@ abstract class AppLocalizations {
   /// Body of a debt payment reminder without installment.
   ///
   /// In en, this message translates to:
-  /// **'Pay it in Saisho Kakeibo.'**
+  /// **'Pay it in Kakeibo.'**
   String get reminderDebtBody;
 
   /// Body of a debt payment reminder.

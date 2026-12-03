@@ -237,7 +237,7 @@ Retroalimentación de usuarios: el ámbar con crema se veía antiguo. Propuesta 
 
 - [x] Selector de tema en Settings → *Appearance*: **Sumi** (por defecto), **Ai**, **Fuji** y **Urushi**, cada uno claro y oscuro (`AppPalette`, `AppPalettes`). Columna `settings.palette` en el esquema 1 sin migración (sin instalaciones con datos que conservar). El grupo del menú rápido pasa de *Theme* a *Mode*.
 - [x] `AppTokens` por paleta, con barra, tinta de barra, nombre y líneas de marca propios (`bar`, `onBar`, `mark`, `brandLine`). Adiós al borde de la tinta (`onBrandShadows`): cada tinta pasa 4,5:1 sola. Los contenedores de Material (menús, diálogos, cajones) salen de los neutros de la paleta, no de la semilla. Splash con el fondo de Sumi.
-- [x] Nombre de la barra: solo *Kakeibo*.
+- [x] Nombre de la app: *Kakeibo* en la barra, el lanzador, las tareas recientes y los recordatorios. *Saisho* queda solo en el identificador del paquete.
 - [x] Ícono nuevo: un ensō dorado (círculo de un trazo de pincel) que dibuja una moneda con agujero cuadrado, sobre la tinta de Sumi, con su versión temática; el splash lo usa sobre un círculo de tinta.
 - [x] Líneas guía de la dona hasta el borde del círculo del ícono (`DonutGeometry.iconRadius`); el porcentaje va del lado contrario a la línea.
 - [x] Microinteracciones breves: el cambio de tema o modo se funde (280 ms, `AppTheme.animation`); los totales y el Balance cambian con un fundido corto (`ValueChange`, 200 ms) y la píldora sigue su ancho; los botones − ⇄ + se hunden al presionarlos.

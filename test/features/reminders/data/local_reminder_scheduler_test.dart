@@ -104,7 +104,7 @@ void main() {
         DateTime(2026, 2, 20, 8).millisecondsSinceEpoch,
       );
       expect(calls[2], 'Netflix is due today');
-      expect(calls[3], 'COP 44.900 · Confirm it in Saisho Kakeibo.');
+      expect(calls[3], 'COP 44.900 · Confirm it in Kakeibo.');
       expect(calls[7], isNull);
       expect(calls[10], 'Visa payment day');
       expect(calls[11], 'Pay your credit card today.');
@@ -141,7 +141,7 @@ void main() {
         'Ana is due today',
         'Installment COP 1.500.000.',
         'Ana is due today',
-        'Pay it in Saisho Kakeibo.',
+        'Pay it in Kakeibo.',
         'Collect Ana today',
         'COP 300.000 still owed to you.',
         'Collect Ana today',
