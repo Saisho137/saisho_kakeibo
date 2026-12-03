@@ -119,27 +119,44 @@ final class DonutGeometry {
   double get labelRadius => outerRadius + iconSpace / 2;
 
   /// How far from the center a category's icon sits at [angle]: as far
-  /// out as [bounds] lets a label of [iconSpace] fit, and never closer
-  /// than [labelRadius].
+  /// out as [bounds] lets it fit (a label of [iconSpace] across, and its
+  /// icon with the percentage above or below it), and never closer than
+  /// [labelRadius].
   double iconDistance(double angle) {
-    final half = iconSpace / 2;
     final (dx, dy) = (sin(angle).abs(), cos(angle).abs());
-    final toSide = dx == 0 ? double.infinity : (_bounds.width / 2 - half) / dx;
-    final toEnd = dy == 0 ? double.infinity : (_bounds.height / 2 - half) / dy;
+    final toSide = dx == 0
+        ? double.infinity
+        : (_bounds.width / 2 - iconSpace / 2) / dx;
+    final toEnd = dy == 0
+        ? double.infinity
+        : (_bounds.height / 2 - iconRadius - percentHeight) / dy;
     return max(labelRadius, min(toSide, toEnd));
   }
 
+  /// Whether a category's percentage goes above its icon, so the leader
+  /// line, which comes from below, does not cross it: the icons in the top
+  /// part of the donut.
+  static bool percentAbove(double angle) => cos(angle) > 0.2;
+
   /// The leader line of a category at [angle]: from under the pillar
-  /// border to its icon. `null` when the icon sits too close to need one.
+  /// border to the edge of the circle around its icon, which it touches
+  /// without entering. `null` when the icon sits too close to need one.
   (Offset, Offset)? leaderLine(double angle) {
-    final end = iconDistance(angle) - iconSpace / 2 + leaderGap;
+    final end = iconDistance(angle) - iconRadius;
     final start = ringOuterRadius;
     if (end - outerRadius < 2 * leaderGap) return null;
     return (pointAt(angle, start), pointAt(angle, end));
   }
 
-  /// Space between a leader line and its icon.
+  /// The shortest leader line worth drawing is twice this.
   static const double leaderGap = 4;
+
+  /// Radius of the circle around a category's icon, centered on it: its
+  /// glyph sits inside with a little room to spare.
+  static const double iconRadius = 16;
+
+  /// Height of the percentage under or over a category's icon.
+  static const double percentHeight = 16;
 
   Offset pointAt(double angle, double radius) =>
       Offset(center.dx + radius * sin(angle), center.dy - radius * cos(angle));

@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:saisho_kakeibo/core/widgets/catalog_icon_avatar.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
 import 'package:saisho_kakeibo/features/home/domain/services/donut_data.dart';
 import 'package:saisho_kakeibo/features/home/presentation/widgets/donut/donut_chart.dart';
@@ -70,6 +71,23 @@ void main() {
       expect(find.text('70%'), findsOneWidget);
       expect(find.text('26%'), findsOneWidget);
       expect(find.byKey(const ValueKey('donut-category-3')), findsNothing);
+    });
+
+    testWidgets('a percentage sits away from its leader line', (tester) async {
+      await pump(tester, data);
+      Offset iconOf(int id) => tester.getCenter(
+        find.descendant(
+          of: find.byKey(ValueKey('donut-category-$id')),
+          matching: find.byType(CatalogIconAvatar),
+        ),
+      );
+
+      // Food, low on the right: the line comes from above, the
+      // percentage goes under the icon.
+      expect(tester.getCenter(find.text('70%')).dy, greaterThan(iconOf(1).dy));
+      // Movies, high on the left: the line comes from below, the
+      // percentage goes over it.
+      expect(tester.getCenter(find.text('26%')).dy, lessThan(iconOf(2).dy));
     });
 
     testWidgets('screen readers get a button per section', (tester) async {
