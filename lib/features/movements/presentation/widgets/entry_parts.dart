@@ -30,12 +30,7 @@ class EntryDateButton extends StatelessWidget {
             foregroundColor: context.colors.onSurface,
             textStyle: context.textTheme.titleMedium,
           ),
-          // The calendar's ink sits low in its box: lifted to the text's
-          // optical center (measured with Roboto Flex).
-          icon: Transform.translate(
-            offset: const Offset(0, -0.7),
-            child: const Icon(Icons.calendar_today_outlined, size: 20),
-          ),
+          icon: const Icon(Icons.calendar_today_outlined, size: 20),
           label: Text(text[0].toUpperCase() + text.substring(1)),
           onPressed: () async {
             final picked = await showDatePicker(

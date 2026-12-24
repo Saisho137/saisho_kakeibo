@@ -262,6 +262,12 @@ El estado actual (antes de Google) es usable. Se publica como beta gratuita y de
 - Android solo instala una actualización firmada con la misma clave que la versión instalada. **Perder el keystore o su contraseña** obliga a desinstalar para actualizar, y desinstalar borra la base local. Si se filtra, otro podría firmar un APK que se instale encima del nuestro.
 - Cada release sube el `versionCode` (el `+N` del `pubspec.yaml`); Android rechaza instalar uno igual o menor.
 
+## Fase 10l — Manrope y manual de usuario
+
+- [x] Manrope reemplaza a Roboto Flex en toda la app (165 KB frente a 1.787 KB). Montos, títulos y teclado en semibold; cifras de ancho fijo en todos los estilos, definidas en `AppTypography.textTheme`.
+- [x] Centrado medido de nuevo sobre la tinta: el calendario de la fecha ya no necesita desfase; los desplegables conservan el suyo.
+- [x] Manual de usuario en `docs/user-manual.md`, base del tutorial inicial (FA-08). No menciona las secciones *Advanced* de Settings.
+
 ## Fase 11 — Google Sign-In y respaldo en Drive
 
 Lo último del MVP (RF-12, RT-09).

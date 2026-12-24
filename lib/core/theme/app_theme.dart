@@ -57,6 +57,7 @@ abstract final class AppTheme {
       colorScheme: colorScheme,
       scaffoldBackgroundColor: colorScheme.surface,
       fontFamily: AppTypography.fontFamily,
+      textTheme: AppTypography.textTheme,
       extensions: [tokens],
     );
     final textTheme = base.textTheme;
