@@ -163,6 +163,8 @@ class _Title extends StatelessWidget {
           l10n.appTitle,
           style: TextStyle(
             fontFamily: AppTypography.wordmarkFamily,
+            // Its only weight: the bar's would thicken it artificially.
+            fontWeight: FontWeight.w400,
             fontSize: 24,
             height: 1.2,
             color: tokens.mark,
