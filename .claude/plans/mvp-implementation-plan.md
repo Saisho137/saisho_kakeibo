@@ -267,6 +267,7 @@ El estado actual (antes de Google) es usable. Se publica como beta gratuita y de
 - [x] Manrope reemplaza a Roboto Flex en toda la app (165 KB frente a 1.787 KB). Montos, títulos y teclado en semibold; cifras de ancho fijo en todos los estilos, definidas en `AppTypography.textTheme`.
 - [x] Centrado medido de nuevo sobre la tinta: el calendario de la fecha ya no necesita desfase; los desplegables conservan el suyo.
 - [x] Manual de usuario en `docs/user-manual.md`, base del tutorial inicial (FA-08). No menciona las secciones *Advanced* de Settings.
+- [x] Versión `0.3.0+3`, publicada en GitHub Releases con los dos APK firmados.
 
 ## Fase 11 — Google Sign-In y respaldo en Drive
 
