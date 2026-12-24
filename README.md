@@ -12,6 +12,8 @@ Personal finance app built with Flutter: an improved take on Monefy's fast expen
 - Payday-to-payday periods and recurring movements created automatically.
 - Debts (owed and receivable), entities with price history, and automatic Google Drive backup.
 
+New to the app? The [user manual](docs/user-manual.md) covers everything it does, step by step.
+
 ## Install (Android)
 
 Kakeibo is free and open source, and it is not on the Play Store. Download the APK from the [latest release](https://github.com/Saisho137/saisho_kakeibo/releases/latest) and open it on your phone: `kakeibo-<version>-arm64-v8a.apk` works on almost every phone from the last years; if it fails to install, use `kakeibo-<version>-universal.apk`.
