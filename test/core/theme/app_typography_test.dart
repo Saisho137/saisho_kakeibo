@@ -19,7 +19,7 @@ void main() {
     final bytes = File('assets/fonts/roboto_flex/RobotoFlex.ttf')
         .readAsBytesSync();
     final loader = FontLoader(AppTypography.fontFamily)
-      ..addFont(Future.value(ByteData.sublistView(bytes)));
+      ..addFont(Future.syncValue(ByteData.sublistView(bytes)));
     await loader.load();
   });
 
