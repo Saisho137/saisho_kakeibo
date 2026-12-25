@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:saisho_kakeibo/app/app.dart';
 import 'package:saisho_kakeibo/app/di/injector.dart';
 import 'package:saisho_kakeibo/app/router/app_routes.dart';
 import 'package:saisho_kakeibo/core/config/app_info.dart';
@@ -13,6 +14,8 @@ import 'package:saisho_kakeibo/core/widgets/number_grid_dialog.dart';
 import 'package:saisho_kakeibo/core/widgets/section_header.dart';
 import 'package:saisho_kakeibo/features/accounts/presentation/cubit/accounts_cubit.dart';
 import 'package:saisho_kakeibo/features/accounts/presentation/widgets/balance_accounts_section.dart';
+import 'package:saisho_kakeibo/features/backup/presentation/cubit/backup_cubit.dart';
+import 'package:saisho_kakeibo/features/backup/presentation/widgets/backup_section.dart';
 import 'package:saisho_kakeibo/features/periods/presentation/cubit/period_starts_cubit.dart';
 import 'package:saisho_kakeibo/features/settings/domain/rules/settings_rules.dart';
 import 'package:saisho_kakeibo/features/settings/presentation/cubit/currencies_cubit.dart';
@@ -33,6 +36,7 @@ class SettingsPage extends StatelessWidget {
       providers: [
         BlocProvider(create: (_) => getIt<CurrenciesCubit>()..load()),
         BlocProvider(create: (_) => getIt<PeriodStartsCubit>()..load()),
+        BlocProvider(create: (_) => getIt<BackupCubit>()),
         BlocProvider(
           create: (context) => getIt<AccountsCubit>()
             ..load(
@@ -159,6 +163,11 @@ class SettingsView extends StatelessWidget {
                     _timeOf(settings.reminderMinutes).format(context),
                   ),
                   onTap: () => _pickReminderTime(context, settings),
+                ),
+                SectionHeader(l10n.settingsSectionBackup),
+                BackupSection(
+                  onRestored: () =>
+                      App.restart(context, message: l10n.backupRestored),
                 ),
                 SectionHeader(l10n.settingsSectionHelp),
                 ListTile(

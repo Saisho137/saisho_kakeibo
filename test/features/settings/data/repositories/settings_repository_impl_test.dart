@@ -4,6 +4,7 @@ import 'package:saisho_kakeibo/core/database/app_database.dart';
 import 'package:saisho_kakeibo/core/error/failure.dart';
 import 'package:saisho_kakeibo/core/error/result.dart';
 import 'package:saisho_kakeibo/core/settings/app_settings.dart';
+import 'package:saisho_kakeibo/core/time/local_date.dart';
 import 'package:saisho_kakeibo/features/settings/data/datasources/settings_seed.dart';
 import 'package:saisho_kakeibo/features/settings/data/repositories/settings_repository_impl.dart';
 
@@ -26,7 +27,7 @@ void main() {
     });
 
     test('saves every field and keeps a single row', () async {
-      const changed = AppSettings(
+      final changed = AppSettings(
         tutorialSeen: false,
         mainCurrencyCode: 'USD',
         periodType: PeriodType.yearly,
@@ -37,7 +38,8 @@ void main() {
         themeMode: AppThemeMode.dark,
         palette: AppPalette.ai,
         balanceFilter: BalanceFilter.cash,
-        backupsToKeep: 5,
+        backupReminder: true,
+        lastBackup: LocalDate(2026, 12, 24),
         carryOver: false,
       );
 

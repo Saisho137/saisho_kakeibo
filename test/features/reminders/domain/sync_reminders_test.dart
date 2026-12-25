@@ -106,6 +106,14 @@ void main() {
       expect(captured.last, 450);
     });
 
+    test('includes the backup when it is on', () async {
+      when(() => settings.getSettings()).thenAnswer(
+        (_) async => Ok(AppSettings(backupReminder: true, lastBackup: today)),
+      );
+
+      expect((await sync()(today) as Ok<int>).value, 4);
+    });
+
     test('cancels everything with notifications off', () async {
       when(() => settings.getSettings()).thenAnswer(
         (_) async => const Ok(AppSettings(notificationsEnabled: false)),

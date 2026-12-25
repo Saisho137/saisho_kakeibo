@@ -14,6 +14,9 @@ enum ReminderKind {
   /// (RF-09).
   debtPayment,
   debtCollection,
+
+  /// The monthly invitation to export a backup (RF-12).
+  backup,
 }
 
 /// A local notification on [date] at the global reminder time (RT-11).
@@ -24,7 +27,8 @@ abstract class Reminder with _$Reminder {
     required int id,
     required ReminderKind kind,
 
-    /// Payee or category of a template; name of a card or a debt.
+    /// Payee or category of a template; name of a card or a debt. Empty
+    /// for a backup.
     required String name,
     required LocalDate date,
 

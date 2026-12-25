@@ -94,6 +94,10 @@ class LocalReminderScheduler implements ReminderScheduler {
               ? null
               : l10n.reminderCollectBody(reminder.amount!),
         ),
+        ReminderKind.backup => (
+          l10n.reminderBackupTitle,
+          l10n.reminderBackupBody,
+        ),
       };
       await _plugin.zonedSchedule(
         id: reminder.id,

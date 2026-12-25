@@ -1043,7 +1043,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderChannelDescription =>
-      'Due days of recurring movements and credit cards.';
+      'Due days of recurring movements, credit cards and debts, and the monthly backup.';
 
   @override
   String reminderRecurringTitle(String name) {
@@ -1566,4 +1566,104 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tutorialDoneBody =>
       'Record your first expense now, or explore on your own. This tutorial is always in Settings.';
+
+  @override
+  String get settingsSectionBackup => 'Backup';
+
+  @override
+  String get backupExport => 'Export backup';
+
+  @override
+  String get backupExportHint =>
+      'Everything in one file, saved where you choose. It is not encrypted: keep it somewhere private.';
+
+  @override
+  String backupLast(String date) {
+    return 'Last backup: $date';
+  }
+
+  @override
+  String get backupNever => 'No backup yet';
+
+  @override
+  String get backupReminder => 'Remind me every month';
+
+  @override
+  String get backupReminderHint => 'A notification to export a new backup';
+
+  @override
+  String get backupReminderOff =>
+      'Turn on Reminders in Notifications to use it';
+
+  @override
+  String get reminderBackupTitle => 'Time for a backup';
+
+  @override
+  String get reminderBackupBody => 'Export it from Settings in Kakeibo.';
+
+  @override
+  String get backupImport => 'Import backup';
+
+  @override
+  String get backupImportHint => 'Replaces everything in the app with a backup';
+
+  @override
+  String get backupExportCsv => 'Export movements to CSV';
+
+  @override
+  String get backupExportCsvHint =>
+      'To open them in Excel or Google Sheets. It can\'t be imported back.';
+
+  @override
+  String get backupSaved => 'File saved';
+
+  @override
+  String get backupRestored => 'Backup imported';
+
+  @override
+  String get backupNotABackup => 'This file is not a Kakeibo backup.';
+
+  @override
+  String get backupNewerVersion =>
+      'This backup comes from a newer version. Update Kakeibo and try again.';
+
+  @override
+  String get backupDamaged => 'This backup is damaged and can\'t be imported.';
+
+  @override
+  String get backupReplaceTitle => 'Replace everything?';
+
+  @override
+  String backupReplaceDate(String date) {
+    return 'Backup of $date';
+  }
+
+  @override
+  String backupReplaceMovements(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count movements',
+      one: '1 movement',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupReplaceAccounts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count accounts',
+      one: '1 account',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get backupReplaceMessage =>
+      'All the movements, accounts and settings you have now will be deleted and replaced with it. If you may need them, cancel and export a backup first.';
+
+  @override
+  String get backupReplaceAction => 'Replace';
 }

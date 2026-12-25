@@ -8,8 +8,6 @@ abstract final class SettingsRules {
   static const int maxCutoffDay = 31;
   static const int minDaysBetweenPeriods = 1;
   static const int maxDaysBetweenPeriods = 60;
-  static const int minBackupsToKeep = 3;
-  static const int maxBackupsToKeep = 5;
   static const int minutesPerDay = 24 * 60;
 
   static bool isValid(AppSettings settings) =>
@@ -19,7 +17,6 @@ abstract final class SettingsRules {
         minDaysBetweenPeriods,
         maxDaysBetweenPeriods,
       ) &&
-      _inRange(settings.backupsToKeep, minBackupsToKeep, maxBackupsToKeep) &&
       _inRange(settings.reminderMinutes, 0, minutesPerDay - 1);
 
   static bool _inRange(int value, int min, int max) =>

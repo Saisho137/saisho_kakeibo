@@ -11,6 +11,7 @@ import 'package:saisho_kakeibo/core/settings/app_settings.dart';
 import 'package:saisho_kakeibo/core/time/local_date.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/entities/account.dart';
 import 'package:saisho_kakeibo/features/accounts/presentation/cubit/accounts_cubit.dart';
+import 'package:saisho_kakeibo/features/backup/presentation/cubit/backup_cubit.dart';
 import 'package:saisho_kakeibo/features/periods/presentation/cubit/period_starts_cubit.dart';
 import 'package:saisho_kakeibo/features/settings/presentation/cubit/currencies_cubit.dart';
 import 'package:saisho_kakeibo/features/settings/presentation/cubit/settings_cubit.dart';
@@ -24,6 +25,7 @@ void main() {
   late MockCurrenciesCubit currenciesCubit;
   late MockAccountsCubit accountsCubit;
   late MockPeriodStartsCubit periodStartsCubit;
+  late MockBackupCubit backupCubit;
   late MockGoRouter router;
 
   const currencies = [
@@ -58,6 +60,8 @@ void main() {
     currenciesCubit = MockCurrenciesCubit();
     accountsCubit = MockAccountsCubit();
     periodStartsCubit = MockPeriodStartsCubit();
+    backupCubit = MockBackupCubit();
+    when(() => backupCubit.state).thenReturn(const BackupIdle());
     when(() => periodStartsCubit.state)
         .thenReturn(PeriodStartsState(manualStarts: [LocalDate(2026, 11, 3)]));
     when(() => periodStartsCubit.startNow()).thenAnswer((_) async {});
@@ -93,7 +97,7 @@ void main() {
   });
 
   Future<void> pumpView(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(1080, 4800);
+    tester.view.physicalSize = const Size(1080, 7000);
     addTearDown(tester.view.reset);
     await tester.pumpApp(
       MultiBlocProvider(
@@ -102,6 +106,7 @@ void main() {
           BlocProvider<CurrenciesCubit>.value(value: currenciesCubit),
           BlocProvider<AccountsCubit>.value(value: accountsCubit),
           BlocProvider<PeriodStartsCubit>.value(value: periodStartsCubit),
+          BlocProvider<BackupCubit>.value(value: backupCubit),
         ],
         child: const SettingsView(
           appInfo: AppInfo(version: '1.2.3', buildNumber: '4'),
@@ -129,6 +134,7 @@ void main() {
         'Periods',
         'Currencies',
         'Notifications',
+        'Backup',
         'Help',
         'About',
         'Main currency',
@@ -139,6 +145,15 @@ void main() {
       ]) {
         expect(find.text(text), findsWidgets, reason: text);
       }
+    });
+
+    testWidgets('turns the monthly backup reminder on', (tester) async {
+      await pumpView(tester);
+      expect(find.textContaining('No backup yet'), findsOneWidget);
+
+      await tester.tap(find.text('Remind me every month'));
+
+      expect(lastUpdate().backupReminder, isTrue);
     });
 
     testWidgets('repeats the tutorial on the Home', (tester) async {

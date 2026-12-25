@@ -40,46 +40,48 @@ void main() {
     );
   });
 
-  // One test per upgrade step: it migrates the previous version and keeps
-  // its data.
-  test('v1 to v2 keeps the settings and counts the tutorial as seen', () async {
-    final schema = await verifier.schemaAt(1);
-    schema.rawDatabase
-      ..execute(
-        'INSERT INTO currencies (code, symbol, decimals, '
-        'thousands_separator, decimal_separator, is_built_in) '
-        "VALUES ('USD', 'US', 2, ',', '.', 1)",
-      )
-      ..execute(
-        'INSERT INTO settings (id, main_currency_code, period_type, '
-        'cutoff_day, min_days_between_periods, notifications_enabled, '
-        'reminder_minutes, theme_mode, palette, balance_filter, '
-        'backups_to_keep, carry_over) '
-        "VALUES (1, 'USD', 'monthly', 5, 10, 0, 600, 'dark', 'fuji', "
-        "'cash', 4, 0)",
+  // One test per old version: it migrates to the current one and keeps its
+  // data.
+  for (final version in [1, 2]) {
+    test('v$version to v3 keeps the settings', () async {
+      final schema = await verifier.schemaAt(version);
+      schema.rawDatabase
+        ..execute(
+          'INSERT INTO currencies (code, symbol, decimals, '
+          'thousands_separator, decimal_separator, is_built_in) '
+          "VALUES ('USD', 'US', 2, ',', '.', 1)",
+        )
+        ..execute(
+          'INSERT INTO settings (id, main_currency_code, period_type, '
+          'cutoff_day, min_days_between_periods, notifications_enabled, '
+          'reminder_minutes, theme_mode, palette, balance_filter, '
+          'backups_to_keep, carry_over) '
+          "VALUES (1, 'USD', 'monthly', 5, 10, 0, 600, 'dark', 'fuji', "
+          "'cash', 4, 0)",
+        );
+      final db = AppDatabase(schema.newConnection());
+      addTearDown(db.close);
+
+      await verifier.migrateAndValidate(db, 3);
+
+      // The tutorial counts as seen, and the backup reminder starts off.
+      expect(
+        (await db.settingsDao.get()).toEntity(),
+        const AppSettings(
+          mainCurrencyCode: 'USD',
+          periodType: PeriodType.monthly,
+          cutoffDay: 5,
+          minDaysBetweenPeriods: 10,
+          notificationsEnabled: false,
+          reminderMinutes: 600,
+          themeMode: AppThemeMode.dark,
+          palette: AppPalette.fuji,
+          balanceFilter: BalanceFilter.cash,
+          carryOver: false,
+        ),
       );
-    final db = AppDatabase(schema.newConnection());
-    addTearDown(db.close);
-
-    await verifier.migrateAndValidate(db, 2);
-
-    expect(
-      (await db.settingsDao.get()).toEntity(),
-      const AppSettings(
-        mainCurrencyCode: 'USD',
-        periodType: PeriodType.monthly,
-        cutoffDay: 5,
-        minDaysBetweenPeriods: 10,
-        notificationsEnabled: false,
-        reminderMinutes: 600,
-        themeMode: AppThemeMode.dark,
-        palette: AppPalette.fuji,
-        balanceFilter: BalanceFilter.cash,
-        backupsToKeep: 4,
-        carryOver: false,
-      ),
-    );
-  });
+    });
+  }
 }
 
 /// FNV-1a (32 bits) of the exported schema v1 at the 0.2.0 beta.

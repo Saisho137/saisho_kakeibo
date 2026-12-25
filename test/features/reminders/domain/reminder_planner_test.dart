@@ -158,5 +158,56 @@ void main() {
       ]);
       expect(reminders.first.name, 'Mortgage');
     });
+
+    group('backup', () {
+      List<LocalDate> backups({
+        required LocalDate today,
+        LocalDate? last,
+        bool on = true,
+      }) {
+        final reminders = ReminderPlanner.plan(
+          templates: const [],
+          accounts: const [],
+          categories: const [],
+          payees: const [],
+          currencies: const [],
+          today: today,
+          backupReminder: on,
+          lastBackup: last,
+        );
+        expect(
+          reminders.map((r) => r.id),
+          [400000, 400001].take(reminders.length),
+        );
+        return [for (final r in reminders) r.date];
+      }
+
+      test('is off unless asked for', () {
+        expect(backups(today: LocalDate(2026, 1, 20), on: false), isEmpty);
+      });
+
+      test('without any backup, on the first of each month', () {
+        expect(backups(today: LocalDate(2026, 1, 20)), [
+          LocalDate(2026, 2, 1),
+          LocalDate(2026, 3, 1),
+        ]);
+      });
+
+      test('a month after the last one, not on its own day', () {
+        final last = LocalDate(2026, 1, 31);
+        expect(backups(today: last, last: last), [
+          LocalDate(2026, 2, 28),
+          LocalDate(2026, 3, 31),
+        ]);
+      });
+
+      test('goes on every month until there is a new one', () {
+        final last = LocalDate(2025, 10, 5);
+        expect(backups(today: LocalDate(2026, 1, 5), last: last), [
+          LocalDate(2026, 1, 5),
+          LocalDate(2026, 2, 5),
+        ]);
+      });
+    });
   });
 }

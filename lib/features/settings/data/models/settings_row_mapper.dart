@@ -13,7 +13,8 @@ extension SettingsRowMapper on SettingsRow {
     themeMode: themeMode,
     palette: palette,
     balanceFilter: balanceFilter,
-    backupsToKeep: backupsToKeep,
+    backupReminder: backupReminder,
+    lastBackup: lastBackup,
     carryOver: carryOver,
     tutorialSeen: tutorialSeen,
   );
@@ -30,7 +31,8 @@ extension SettingsCompanionMapper on AppSettings {
     themeMode: Value(themeMode),
     palette: Value(palette),
     balanceFilter: Value(balanceFilter),
-    backupsToKeep: Value(backupsToKeep),
+    backupReminder: Value(backupReminder),
+    lastBackup: Value(lastBackup),
     carryOver: Value(carryOver),
     tutorialSeen: Value(tutorialSeen),
   );

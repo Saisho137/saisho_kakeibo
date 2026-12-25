@@ -71,7 +71,7 @@ class AppDatabase extends _$AppDatabase {
   static const String databaseName = 'saisho_kakeibo';
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -84,6 +84,13 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: stepByStep(
       from1To2: (m, schema) =>
           m.addColumn(schema.settings, schema.settings.tutorialSeen),
+      // The number of backups to keep was for Google Drive, which was never
+      // built.
+      from2To3: (m, schema) async {
+        await m.dropColumn(schema.settings, 'backups_to_keep');
+        await m.addColumn(schema.settings, schema.settings.backupReminder);
+        await m.addColumn(schema.settings, schema.settings.lastBackup);
+      },
     ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
