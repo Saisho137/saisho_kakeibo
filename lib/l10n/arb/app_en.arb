@@ -109,6 +109,18 @@
   "@settingsVersion": {
     "description": "About: app version label."
   },
+  "settingsLicenses": "Licenses",
+  "@settingsLicenses": {
+    "description": "About: opens the licenses of the app, its fonts and its packages."
+  },
+  "settingsLicensesHint": "Kakeibo and the software it is built with",
+  "@settingsLicensesHint": {
+    "description": "About: under Licenses."
+  },
+  "settingsLegalese": "© 2026 Santiago Betancur Duque\nFree for personal use",
+  "@settingsLegalese": {
+    "description": "Licenses page: copyright line."
+  },
   "settingsVersionValue": "{version} ({build})",
   "@settingsVersionValue": {
     "description": "App version and build number.",
@@ -1027,7 +1039,7 @@
   },
   "settingsCarryOver": "Carry over",
   "@settingsCarryOver": {
-    "description": "Switch that starts each period with what the previous one left, as in Monefy."
+    "description": "Switch that starts each period with what the previous one left."
   },
   "settingsCarryOverHint": "Each period starts with what the previous one left. Off, the Balance shows only the period's movements.",
   "@settingsCarryOverHint": {
@@ -1244,7 +1256,7 @@
   },
   "historyCarryOver": "Carry over",
   "@historyCarryOver": {
-    "description": "Row of the history with what the period carried over from the one before, as in Monefy."
+    "description": "Row of the history with what the period carried over from the one before."
   },
   "historyEmpty": "No movements in this period.",
   "@historyEmpty": {

@@ -156,6 +156,15 @@ void main() {
       expect(lastUpdate().backupReminder, isTrue);
     });
 
+    testWidgets('shows the licenses', (tester) async {
+      await pumpView(tester);
+      await tester.tap(find.text('Licenses'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LicensePage), findsOneWidget);
+      expect(find.textContaining('Free for personal use'), findsOneWidget);
+    });
+
     testWidgets('repeats the tutorial on the Home', (tester) async {
       await pumpView(tester);
 
