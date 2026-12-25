@@ -120,7 +120,7 @@ class SettingsView extends StatelessWidget {
                 const _AdvancedPeriods(),
                 SectionHeader(l10n.settingsSectionBalance),
                 const BalanceAccountsSection(),
-                // Monefy's carry over is on by default: turning it off is
+                // Carry over is on by default: turning it off is
                 // tucked away, as it is not the app's way.
                 ExpansionTile(
                   title: Text(l10n.settingsAdvanced),
@@ -184,6 +184,16 @@ class SettingsView extends StatelessWidget {
                       appInfo.version,
                       appInfo.buildNumber,
                     ),
+                  ),
+                ),
+                ListTile(
+                  title: Text(l10n.settingsLicenses),
+                  subtitle: Text(l10n.settingsLicensesHint),
+                  onTap: () => showLicensePage(
+                    context: context,
+                    applicationName: l10n.appTitle,
+                    applicationVersion: appInfo.version,
+                    applicationLegalese: l10n.settingsLegalese,
                   ),
                 ),
               ],

@@ -250,6 +250,24 @@ abstract class AppLocalizations {
   /// **'Version'**
   String get settingsVersion;
 
+  /// About: opens the licenses of the app, its fonts and its packages.
+  ///
+  /// In en, this message translates to:
+  /// **'Licenses'**
+  String get settingsLicenses;
+
+  /// About: under Licenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Kakeibo and the software it is built with'**
+  String get settingsLicensesHint;
+
+  /// Licenses page: copyright line.
+  ///
+  /// In en, this message translates to:
+  /// **'© 2026 Santiago Betancur Duque\nFree for personal use'**
+  String get settingsLegalese;
+
   /// App version and build number.
   ///
   /// In en, this message translates to:
@@ -1468,7 +1486,7 @@ abstract class AppLocalizations {
   /// **'Delete this transfer?'**
   String get transferDeleteTitle;
 
-  /// Switch that starts each period with what the previous one left, as in Monefy.
+  /// Switch that starts each period with what the previous one left.
   ///
   /// In en, this message translates to:
   /// **'Carry over'**
@@ -1744,7 +1762,7 @@ abstract class AppLocalizations {
   /// **'Balance of the day: {amount}'**
   String historyDayBalance(String amount);
 
-  /// Row of the history with what the period carried over from the one before, as in Monefy.
+  /// Row of the history with what the period carried over from the one before.
   ///
   /// In en, this message translates to:
   /// **'Carry over'**
