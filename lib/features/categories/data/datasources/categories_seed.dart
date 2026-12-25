@@ -48,8 +48,7 @@ abstract final class CategoriesSeed {
       CategoryRole.otherIncome,
     ),
     // Expense
-    // Monefy's expenses, in its alphabetical order, with its icons and
-    // colors (10g).
+    // Everyday expenses, in alphabetical order (10g).
     _Seed(CategoryType.expense, 'Bills', 'sell', null, _survival),
     _Seed(CategoryType.expense, 'Car', 'directions_car', null, _survival),
     _Seed(CategoryType.expense, 'Clothes', 'checkroom', null, _leisure),

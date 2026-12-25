@@ -10,7 +10,7 @@ import 'package:saisho_kakeibo/l10n/l10n.dart';
 
 /// The categories of the quick entry, inside its form in the keypad's
 /// place (RF-01): a search of categories, payees and debts (RF-08, RF-09),
-/// then the categories as outlined tiles in their manual order, as Monefy,
+/// then the categories as outlined tiles in their manual order,
 /// and a last tile that adds one.
 class EntryCategoryGrid extends StatelessWidget {
   const new({

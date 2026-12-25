@@ -18,8 +18,8 @@ mixin _$AppSettings {
  String get mainCurrencyCode; PeriodType get periodType;/// Start day of monthly periods and fallback of dynamic ones (RF-05).
  int get cutoffDay;/// Days since the last period start before Salary suggests a new one.
  int get minDaysBetweenPeriods; bool get notificationsEnabled;/// Time of every reminder, in minutes after midnight (RT-11).
- int get reminderMinutes; AppThemeMode get themeMode; AppPalette get palette; BalanceFilter get balanceFilter;/// Whether each period starts with what the one before left, as
-/// Monefy's *Carry over* (RF-17). Off, the Balance is only the period's
+ int get reminderMinutes; AppThemeMode get themeMode; AppPalette get palette; BalanceFilter get balanceFilter;/// Whether each period starts with what the one before left, the
+/// *Carry over* (RF-17). Off, the Balance is only the period's
 /// own movements.
  bool get carryOver;/// Whether a notification asks to export a backup each month (RF-12).
  bool get backupReminder;/// The day of the last backup exported, or of the one imported.
@@ -250,8 +250,8 @@ class _AppSettings implements AppSettings {
 @override@JsonKey() final  AppThemeMode themeMode;
 @override@JsonKey() final  AppPalette palette;
 @override@JsonKey() final  BalanceFilter balanceFilter;
-/// Whether each period starts with what the one before left, as
-/// Monefy's *Carry over* (RF-17). Off, the Balance is only the period's
+/// Whether each period starts with what the one before left, the
+/// *Carry over* (RF-17). Off, the Balance is only the period's
 /// own movements.
 @override@JsonKey() final  bool carryOver;
 /// Whether a notification asks to export a backup each month (RF-12).
