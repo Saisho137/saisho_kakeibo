@@ -251,9 +251,9 @@ El estado actual (antes de Google) es usable. Se publica como beta gratuita y de
 - [x] `make build-apk`: dos APK firmados en `build/release/`, `kakeibo-<versión>-arm64-v8a.apk` (casi todos los teléfonos actuales, más liviano) y `kakeibo-<versión>-universal.apk` (respaldo). Falla si no existe `android/key.properties`, para no publicar con la clave de debug. Verificado con `apksigner verify --print-certs`.
 - [x] Congelar `schemaVersion = 1`: desde la beta hay datos de otras personas. Se quitó `make db-schema-reset`; una prueba compara la huella de `drift_schema_v1.json` y falla si cambia. Todo cambio de esquema sube `schemaVersion`, corre `make db-schema` y agrega su migración con prueba.
 - [x] Versión `0.2.0+2` en `pubspec.yaml`.
-- [ ] Tag `v0.2.0` sobre `main`, release marcada como *pre-release* con notas de la versión y los dos APK adjuntos.
+- [x] Tag `v0.2.0` sobre `main`, release marcada como *pre-release* con notas de la versión y los dos APK adjuntos.
 - [x] README: sección de instalación (enlace a la última release, permitir apps de origen desconocido, aviso de Play Protect).
-- [ ] Portfolio (`~/Docs/Repositorio/personal/Portfolio`): tarjeta del proyecto con enlace a `https://github.com/Saisho137/saisho_kakeibo/releases/latest`.
+- [x] Portfolio (`~/Docs/Repositorio/personal/Portfolio`): tarjeta del proyecto con enlace a `https://github.com/Saisho137/saisho_kakeibo/releases/latest`.
 
 ### Firma de release
 
@@ -285,7 +285,7 @@ El estado actual (antes de Google) es usable. Se publica como beta gratuita y de
 - [x] *Export movements to CSV*, solo de salida. Con coma decimal separa columnas con punto y coma.
 - [x] Fecha del último respaldo y recordatorio mensual opcional (apagado por defecto) en Settings → Backup. Esquema 3: agrega `settings.last_backup` y `settings.backup_reminder`, y quita `settings.backups_to_keep`, que era solo para Drive.
 - [x] Descartados del MVP el inicio de sesión con Google y el respaldo en Drive (2026-12-25): fuera `google_sign_in`, `googleapis`, `extension_google_sign_in_as_googleapis_auth` y `workmanager`. Drive queda como un destino más del selector de archivos.
-- [ ] Confirmar en un teléfono que Drive aparece en el selector.
+- [x] Drive como destino del respaldo, confirmado en un teléfono (2026-12-25).
 
 ## Fase 12 — Release 1.0.0
 
@@ -295,12 +295,12 @@ El estado actual (antes de Google) es usable. Se publica como beta gratuita y de
 - [x] README con capturas y cómo compilarla sin claves (probado en un clon limpio); `PRIVACY.md`, `SECURITY.md`, `CONTRIBUTING.md` y plantillas de issues.
 - [x] El release bloquea el permiso de internet en su manifiesto, para que ninguna dependencia lo agregue.
 - [x] Release automático (`.github/workflows/release.yml`): cada push a `main` con una versión sin tag deja un borrador con los APK firmados y verificados, y las notas de `CHANGELOG.md`. Publicar el borrador crea el tag.
-- [ ] Clave de firma en los secretos del entorno `release` de GitHub.
+- [x] Clave de firma en los secretos del entorno `release` de GitHub.
 - [x] Fuera los restos del arquetipo: `tool/rename_app.dart` y `API_BASE_URL`.
 - [x] Migraciones desde los esquemas 1 y 2, con pruebas; actualización 0.4.0 → 1.0.0 en el emulador sin perder datos.
-- [ ] Instalar en el teléfono el APK del borrador.
-- [ ] Prueba de punta a punta con datos reales del primer mes, incluido un respaldo y una restauración.
-- [ ] Versión `1.0.0` (con `versionCode` mayor que el de la última beta), publicada desde el borrador (crea el tag `v1.0.0`).
+- [x] Instalar en el teléfono el APK del borrador: conservó los datos.
+- [ ] Prueba con datos reales del primer mes. Respaldo hecho en el teléfono; la restauración solo se ha probado en el emulador.
+- [x] Versión `1.0.0+5`, publicada desde el borrador el 2026-12-25 (tag `v1.0.0`).
 
 ---
 
