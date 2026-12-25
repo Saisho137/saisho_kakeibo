@@ -1,5 +1,5 @@
 name: saisho_kakeibo
-description: "Personal finance app: an improved Monefy with Kakeibo pillars."
+description: "Personal finance app: fast expense tracking with the four Kakeibo pillars."
 publish_to: "none"
 version: 1.0.0+5
 
@@ -42,6 +42,11 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  # Shown in Settings > About > Licenses.
+  assets:
+    - LICENSE.md
+    - assets/fonts/manrope/OFL.txt
+    - assets/fonts/courgette/OFL.txt
   fonts:
     - family: Manrope
       fonts:

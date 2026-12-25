@@ -97,6 +97,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsVersion => 'Version';
 
   @override
+  String get settingsLicenses => 'Licenses';
+
+  @override
+  String get settingsLicensesHint =>
+      'Kakeibo and the software it is built with';
+
+  @override
+  String get settingsLegalese =>
+      '© 2026 Santiago Betancur Duque\nFree for personal use';
+
+  @override
   String settingsVersionValue(String version, String build) {
     return '$version ($build)';
   }

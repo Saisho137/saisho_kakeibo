@@ -9,7 +9,5 @@ abstract final class Env {
     defaultValue: 'dev',
   );
 
-  static const String apiBaseUrl = String.fromEnvironment('API_BASE_URL');
-
   static bool get isProduction => appEnv == 'prod';
 }
