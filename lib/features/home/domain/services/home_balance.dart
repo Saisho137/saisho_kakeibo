@@ -28,7 +28,7 @@ extension HomeFilter on BalanceFilter {
 }
 
 /// The Balance of a period with what it carried over from before it
-/// (RF-17), as Monefy's *Carry over*.
+/// (RF-17).
 typedef PeriodBalance = ({Money carryOver, Money balance});
 
 /// The Home Balance of [period] (RF-17): what the accounts in the Balance

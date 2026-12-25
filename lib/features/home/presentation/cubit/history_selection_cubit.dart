@@ -6,7 +6,7 @@ import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart'
 import 'package:saisho_kakeibo/features/movements/domain/usecases/delete_movement.dart';
 
 /// The movement held down in the history, which the Home's bar offers to
-/// delete (as in Monefy), and the last failure deleting it.
+/// delete, and the last failure deleting it.
 @immutable
 final class HistorySelectionState {
   const new({this.selected, this.failure});
