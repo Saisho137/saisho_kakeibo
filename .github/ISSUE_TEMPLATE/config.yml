@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: User manual
+    url: https://github.com/Saisho137/saisho_kakeibo/blob/main/docs/user-manual.md
+    about: How to use every feature, step by step.
+  - name: Report a vulnerability
+    url: https://github.com/Saisho137/saisho_kakeibo/security/advisories/new
+    about: Privately, only the maintainer can read it.
