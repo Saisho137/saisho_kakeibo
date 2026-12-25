@@ -476,8 +476,29 @@ The first time there is something to remind, Android asks for permission to send
 ## 19. Your data
 
 - Your data stays on your phone. Kakeibo works without an internet connection and without an account.
-- Google Drive backup isn't available yet: it arrives with version 1.0.0. Until then, **uninstalling the app or clearing its data can delete everything**. Android's own backup may bring it back when you reinstall, if it is on in your phone, but don't rely on it.
+- **Uninstalling the app or clearing its data can delete everything.** Export a backup from time to time. Android's own backup, if it is on in your phone, may bring your data back when you reinstall or change phones with the same Google account, but Android decides when it runs: don't rely on it alone.
 - To update, install the new version over the current one, without uninstalling. Your data stays.
+
+### Export a backup
+
+1. Open **⋮** → **Settings** → **Export backup**.
+2. Choose where to save the file and tap **Save**. Keep it outside the phone too, in case you lose it.
+
+The file holds everything: movements, accounts, categories, debts, recurring movements and settings. It is not encrypted, so anyone who opens it can read your finances: keep it somewhere private.
+
+Under **Export backup** you can see the day of the last one. Turn on **Remind me every month** to get a notification a month after it, at your reminder time, until you export a new one. It needs **Reminders** on, in **Notifications**.
+
+### Import a backup
+
+1. Open **⋮** → **Settings** → **Import backup** and choose the file.
+2. Check its date and how many movements it has.
+3. Tap **Replace**.
+
+**Importing replaces everything you have now**; it doesn't combine both. If you may need your current data, export a backup of it first. If the file is damaged or isn't a Kakeibo backup, nothing changes. A backup from an older version works; one from a newer version asks you to update the app first.
+
+### Open your movements in a spreadsheet
+
+**Export movements to CSV** saves a table for Excel or Google Sheets. Expenses are negative and income is positive. It is only for looking at your data: it can't be imported back.
 
 ## 20. How do I…?
 
@@ -494,4 +515,5 @@ The first time there is something to remind, Android asks for permission to send
 | Stop seeing an account I closed | Open it → pencil → **Archive** |
 | Join two duplicate shops | **Entities** → open one → **⋮** → **Merge into…** |
 | Know how much I spent on food | Tap the red number in the center of the chart |
+| Move to a new phone | **Settings** → **Export backup**, take the file to the new phone and **Import backup** there |
 | See only my cash | **☰** → **Balance** → **Cash** |

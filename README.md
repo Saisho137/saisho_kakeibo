@@ -10,7 +10,8 @@ Personal finance app built with Flutter: an improved take on Monefy's fast expen
 - Transfers as a first-class movement type, so paying a credit card or saving into a pocket never inflates income or expenses.
 - Accounts of every kind: cash, bank, credit cards (with limit and payment day), investments and pockets.
 - Payday-to-payday periods and recurring movements created automatically.
-- Debts (owed and receivable), entities with price history, and automatic Google Drive backup.
+- Debts (owed and receivable), entities with price history, and reminders.
+- Your data stays on your phone: export a backup to a file, import it on another phone, or take the movements to a spreadsheet as CSV.
 
 New to the app? The [user manual](docs/user-manual.md) covers everything it does, step by step.
 
@@ -22,8 +23,6 @@ Kakeibo is free and open source, and it is not on the Play Store. Download the A
 - Play Protect may warn that the app is from an unknown developer. That is expected for apps outside the Play Store.
 - To update, install the newer APK over the current one; your data stays on the phone. Keep the same variant (`arm64-v8a` or `universal`) you installed first: Android rejects switching from `arm64-v8a` to `universal`.
 
-Versions `0.x` are betas. `1.0.0` arrives with Google Sign-In and Drive backup.
-
 ## Tech stack
 
 Bootstrapped from [Archetype_Flutter](https://github.com/Saisho137/Archetype_Flutter): Flutter 3.50 · `material_ui` · Clean Architecture · `flutter_bloc` + `freezed` · `get_it` · `go_router` · `drift` · `very_good_analysis`.
@@ -34,7 +33,7 @@ App-specific packages:
 |---|---|
 | Charts | Custom `CustomPainter` donut + `fl_chart` |
 | Reminders | `flutter_local_notifications` + `timezone` |
-| Backup | `google_sign_in`, `googleapis` (Drive `appdata`), `archive`, `workmanager` |
+| Backup | `archive` + `flutter_file_dialog` (Android's file picker) |
 
 ## Getting started
 

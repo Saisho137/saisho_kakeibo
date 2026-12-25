@@ -13,7 +13,7 @@
   - Colores y medidas desde el tema (`context.colors`, `context.tokens`, `AppSpacing`).
   - Si una decisión cambia, se actualiza la nota correspondiente del vault.
 - **Esquema de base de datos:** se mantiene en `schemaVersion = 1` y quedó **congelado en la beta pública `0.2.0`** (fase 10k), la primera instalación con datos reales. Desde ahí, cada cambio de esquema exige migración y prueba de migración.
-- **Orden:** cada fase depende solo de las anteriores. Google Sign-In y el respaldo en Drive van al final (RF-12).
+- **Orden:** cada fase depende solo de las anteriores. El respaldo va al final (RF-12).
 
 ## Mapa de fases
 
@@ -32,7 +32,7 @@
 | 10 | Pulido del MVP | RF-17, accesibilidad, rendimiento |
 | 10d–10j | Identidad visual y retroalimentación de uso | RF-01, RF-06, RF-14, RF-17 |
 | 10k | Beta pública 0.2.0 (GitHub Releases) | RT-01 |
-| 11 | Google Sign-In y respaldo en Drive | RF-12, RT-09 |
+| 11 | Respaldo en archivo | RF-12, RT-09 |
 | 12 | Release 1.0.0 | RT-01 |
 
 ---
@@ -277,22 +277,21 @@ El estado actual (antes de Google) es usable. Se publica como beta gratuita y de
 - [x] Settings → Help → *Repeat the tutorial*.
 - [x] Versión `0.4.0+4`, publicada en GitHub Releases con los dos APK firmados.
 
-## Fase 11 — Google Sign-In y respaldo en Drive
+## Fase 11 — Respaldo en archivo
 
-Lo último del MVP (RF-12, RT-09).
-
-- [ ] Prerrequisitos fuera del código: SHA-1 de debug y release (el keystore de release ya existe desde la fase 10k), proyecto en Google Cloud con la Drive API, pantalla de consentimiento en modo *Testing*, clientes OAuth de Android.
-- [ ] Inicio de sesión con `google_sign_in` 7 (autenticación y autorización separadas) y alcance `drive.appdata`.
-- [ ] Respaldo: snapshot con `VACUUM INTO`, zip con `archive`, subida a la carpeta `appdata`, retención de los últimos N (3 por defecto).
-- [ ] Respaldo automático una vez al día si hubo cambios, al pasar a segundo plano (`AppLifecycleListener`). **Decidir aquí** si se usa `workmanager` como red de seguridad o se descarta por el aviso de Kotlin Gradle Plugin.
-- [ ] Restauración: listar respaldos, descargar, reemplazar la base y migrar si es vieja; reprogramar notificaciones.
-- [ ] Settings → Backup: cuenta, último respaldo, *Keep last N*, *Backup now*, *Restore*.
+- [x] Settings → Backup → *Export backup*: snapshot con `VACUUM INTO` y zip con manifiesto (versión, esquema, fecha), guardado con el selector de Android (`flutter_file_dialog`, sin permisos).
+- [x] *Import backup*: valida formato, esquema, integridad, referencias y que cada fila se pueda leer; migra respaldos viejos y rechaza los de una versión más nueva. Muestra fecha y contenido antes de reemplazar.
+- [x] El reemplazo ocurre en una sola transacción: si falla, quedan los datos actuales. Después, la app se reinicia por dentro (`App.restart`) para no mezclar datos viejos y nuevos.
+- [x] *Export movements to CSV*, solo de salida. Con coma decimal separa columnas con punto y coma.
+- [x] Fecha del último respaldo y recordatorio mensual opcional (apagado por defecto) en Settings → Backup. Esquema 3: agrega `settings.last_backup` y `settings.backup_reminder`, y quita `settings.backups_to_keep`, que era solo para Drive.
+- [x] Descartados del MVP el inicio de sesión con Google y el respaldo en Drive (2026-12-25): fuera `google_sign_in`, `googleapis`, `extension_google_sign_in_as_googleapis_auth` y `workmanager`. Drive queda como un destino más del selector de archivos.
+- [ ] Confirmar en un teléfono que Drive aparece en el selector.
 
 ## Fase 12 — Release 1.0.0
 
-- [ ] Firma de release con `android/key.properties` (hecha en la fase 10k; reusar la misma clave).
+- [x] Firma de release con `android/key.properties` (hecha en la fase 10k; misma clave).
 - [ ] Reemplazar el ícono provisional por uno diseñado (y su PNG de 512 × 512 si se publica).
-- [ ] Verificar que las migraciones desde el esquema de la beta 0.2.0 funcionan con datos reales.
+- [x] Migraciones desde los esquemas 1 y 2, con pruebas; actualización 0.4.0 → 1.0.0 en el emulador sin perder datos.
 - [ ] `make build-release` (APK firmado) e instalación en el teléfono.
 - [ ] Prueba de punta a punta con datos reales del primer mes, incluido un respaldo y una restauración.
 - [ ] Versión `1.0.0` (con `versionCode` mayor que el de la última beta), tag `v1.0.0`, release en GitHub (ya no *pre-release*) y notas de la versión.
@@ -304,10 +303,9 @@ Lo último del MVP (RF-12, RT-09).
 Seguimiento detallado en la nota *Stack técnico* del vault, sección "Pendientes y revisiones técnicas".
 
 - [x] Proteger `main` en GitHub exigiendo la CI.
-- [ ] Revisar `workmanager` (fase 11).
 - [x] Validar `fl_chart` con `material_ui` (fase 9).
 - [ ] Sincronizar mejoras útiles con el arquetipo (remoto `archetype`).
 
 ## Fuera del MVP (no planificado aquí)
 
-FA-01 extractos de Bancolombia · FA-02 sincronizar con Google Sheets · FA-03 importar CSV de Monefy · FA-04 bloqueo con biometría · FA-05 internacionalización · FA-06 comprobantes adjuntos · FA-07 agregar o quitar pilares.
+FA-01 extractos de Bancolombia · FA-02 sincronizar con Google Sheets · FA-03 importar CSV de Monefy · FA-04 bloqueo con biometría · FA-05 internacionalización · FA-06 comprobantes adjuntos · FA-07 agregar o quitar pilares · FA-09 respaldo automático en Google Drive.
