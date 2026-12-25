@@ -275,6 +275,7 @@ El estado actual (antes de Google) es usable. Se publica como beta gratuita y de
 - [x] Implementación propia en `features/tutorial`, sin librería: `showcaseview` y `tutorial_coach_mark` usan `flutter/material.dart`, cuyo `Theme` no es el de `material_ui`, y no atienden la opción de quitar animaciones.
 - [x] Esquema 2: `settings.tutorial_seen`. Quien actualiza queda con el tutorial visto; una base nueva empieza sin verlo. Migración con prueba, verificada en un emulador sobre la 0.3.0 publicada.
 - [x] Settings → Help → *Repeat the tutorial*.
+- [x] Versión `0.4.0+4`, publicada en GitHub Releases con los dos APK firmados.
 
 ## Fase 11 — Google Sign-In y respaldo en Drive
 
