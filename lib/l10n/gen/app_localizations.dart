@@ -2649,6 +2649,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose a category to save'**
   String get movementPickToSave;
+
+  /// Settings section header.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get settingsSectionHelp;
+
+  /// Settings: starts the tutorial again.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat the tutorial'**
+  String get settingsTutorial;
+
+  /// Settings: under the tutorial entry.
+  ///
+  /// In en, this message translates to:
+  /// **'A one-minute tour of Kakeibo'**
+  String get settingsTutorialHint;
+
+  /// Tutorial: leaves the whole tour.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip tutorial'**
+  String get tutorialSkip;
+
+  /// Snack bar after skipping the tutorial.
+  ///
+  /// In en, this message translates to:
+  /// **'You can take the tutorial later from Settings.'**
+  String get tutorialSkipped;
+
+  /// Tutorial: begins the tour.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get tutorialStart;
+
+  /// Tutorial: goes to the next step.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get tutorialNext;
+
+  /// Tutorial: returns to the previous step.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get tutorialBack;
+
+  /// Tutorial: ends the tour from its last step.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get tutorialFinish;
+
+  /// Tutorial: ends the tour and opens a new expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Record an expense'**
+  String get tutorialRecord;
+
+  /// Tutorial: position in the tour.
+  ///
+  /// In en, this message translates to:
+  /// **'{step} of {total}'**
+  String tutorialProgress(int step, int total);
+
+  /// Tutorial step: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Kakeibo'**
+  String get tutorialWelcomeTitle;
+
+  /// Tutorial step: text. Keep it to two short sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'See where your money goes and why you spend it. This tour takes about a minute, and you can leave it at any time.'**
+  String get tutorialWelcomeBody;
+
+  /// Tutorial step: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Record your movements'**
+  String get tutorialMovementsTitle;
+
+  /// Tutorial step: text. Keep it to two short sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'The red − is an expense and the green + an income. ⇄ moves money between your own accounts, such as paying your credit card, so it is neither of them.'**
+  String get tutorialMovementsBody;
+
+  /// Tutorial step: title.
+  ///
+  /// In en, this message translates to:
+  /// **'See where it goes'**
+  String get tutorialChartTitle;
+
+  /// Tutorial step: text. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Each section will be a category of your expenses. The thin outer border is its pillar: Survival, Leisure, Culture or Extras.'**
+  String get tutorialChartBody;
+
+  /// Tutorial step: title.
+  ///
+  /// In en, this message translates to:
+  /// **'From salary to salary'**
+  String get tutorialPeriodTitle;
+
+  /// Tutorial step: text. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'When you record a salary, a new period can start. Tap a date or swipe the chart to see another one; ☰ changes the type of period.'**
+  String get tutorialPeriodBody;
+
+  /// Tutorial step: title.
+  ///
+  /// In en, this message translates to:
+  /// **'The money you have to spend'**
+  String get tutorialBalanceTitle;
+
+  /// Tutorial step: text. Keep it to two short sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your Balance. Tap it to open the history.'**
+  String get tutorialBalanceBody;
+
+  /// Tutorial step: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your history'**
+  String get tutorialHistoryTitle;
+
+  /// Tutorial step: text. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a movement to edit it, or press and hold it to delete it. The icon next to the Balance groups them by category.'**
+  String get tutorialHistoryBody;
+
+  /// Tutorial step: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything else is here'**
+  String get tutorialMenuTitle;
+
+  /// Tutorial step: text. Keep it to two short sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap ⋮, at the top right, to open the menu.'**
+  String get tutorialMenuBody;
+
+  /// Tutorial step: title.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with your accounts'**
+  String get tutorialAccountsTitle;
+
+  /// Tutorial step: text. Keep it short.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Cash and Bank and tap Adjust balance to type what you have today. You can also add credit cards, investments and pockets for your savings.'**
+  String get tutorialAccountsBody;
+
+  /// Tutorial step: title.
+  ///
+  /// In en, this message translates to:
+  /// **'What you owe and are owed'**
+  String get tutorialDebtsTitle;
+
+  /// Tutorial step: text. Keep it to two short sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your loans here and see what is left to pay or collect. A debt never changes your Balance; its payments do.'**
+  String get tutorialDebtsBody;
+
+  /// Tutorial step: title.
+  ///
+  /// In en, this message translates to:
+  /// **'What repeats'**
+  String get tutorialRecurringTitle;
+
+  /// Tutorial step: text. Keep it to two short sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'Rent, subscriptions, savings: Kakeibo creates them for you as pending, and you only confirm them.'**
+  String get tutorialRecurringBody;
+
+  /// Tutorial step: title.
+  ///
+  /// In en, this message translates to:
+  /// **'You are ready'**
+  String get tutorialDoneTitle;
+
+  /// Tutorial step: text. Keep it to two short sentences.
+  ///
+  /// In en, this message translates to:
+  /// **'Record your first expense now, or explore on your own. This tutorial is always in Settings.'**
+  String get tutorialDoneBody;
 }
 
 class _AppLocalizationsDelegate

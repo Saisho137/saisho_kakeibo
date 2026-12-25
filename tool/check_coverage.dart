@@ -7,7 +7,12 @@
 import 'dart:io';
 
 const _defaultMinimum = 80.0;
-const _ignoredSuffixes = ['.g.dart', '.freezed.dart', '_table.dart'];
+const _ignoredSuffixes = [
+  '.g.dart',
+  '.freezed.dart',
+  '.steps.dart',
+  '_table.dart',
+];
 const _ignoredPrefixes = ['lib/l10n/gen/'];
 
 void main(List<String> args) {

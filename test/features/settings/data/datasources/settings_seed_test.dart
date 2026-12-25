@@ -28,7 +28,8 @@ void main() {
     test('creates the default settings with COP as main currency', () async {
       final settings = (await db.settingsDao.get()).toEntity();
 
-      expect(settings, const AppSettings());
+      // The defaults, with the tutorial still to be seen.
+      expect(settings, const AppSettings(tutorialSeen: false));
       expect(settings.mainCurrencyCode, 'COP');
     });
   });

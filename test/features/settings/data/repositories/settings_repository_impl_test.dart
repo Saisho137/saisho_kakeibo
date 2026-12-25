@@ -4,6 +4,7 @@ import 'package:saisho_kakeibo/core/database/app_database.dart';
 import 'package:saisho_kakeibo/core/error/failure.dart';
 import 'package:saisho_kakeibo/core/error/result.dart';
 import 'package:saisho_kakeibo/core/settings/app_settings.dart';
+import 'package:saisho_kakeibo/features/settings/data/datasources/settings_seed.dart';
 import 'package:saisho_kakeibo/features/settings/data/repositories/settings_repository_impl.dart';
 
 void main() {
@@ -21,11 +22,12 @@ void main() {
     test('reads the seeded settings', () async {
       final result = await repository.getSettings();
 
-      expect((result as Ok<AppSettings>).value, const AppSettings());
+      expect((result as Ok<AppSettings>).value, SettingsSeed.settings);
     });
 
     test('saves every field and keeps a single row', () async {
       const changed = AppSettings(
+        tutorialSeen: false,
         mainCurrencyCode: 'USD',
         periodType: PeriodType.yearly,
         cutoffDay: 31,

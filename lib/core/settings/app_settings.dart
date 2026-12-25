@@ -41,5 +41,10 @@ abstract class AppSettings with _$AppSettings {
     /// own movements.
     @Default(true) bool carryOver,
     @Default(3) int backupsToKeep,
+
+    /// Whether the tutorial was finished or skipped. While false, the Home
+    /// shows it. A new database starts with false (its seed); anything
+    /// else, such as the settings still loading, counts as seen.
+    @Default(true) bool tutorialSeen,
   }) = _AppSettings;
 }

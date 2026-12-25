@@ -86,7 +86,7 @@ class Currencies extends Table with TableInfo {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(code)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (code)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -225,7 +225,7 @@ class Settings extends Table with TableInfo {
   }
 
   @override
-  List<String> get customConstraints => const ['PRIMARY KEY(id)'];
+  List<String> get customConstraints => const ['PRIMARY KEY (id)'];
   @override
   bool get dontWriteConstraints => true;
 }
@@ -842,7 +842,7 @@ class RecurringTemplates extends Table with TableInfo {
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES accounts(id)ON DELETE CASCADE',
+    $customConstraints: 'NOT NULL REFERENCES accounts(id) ON DELETE CASCADE',
   );
   late final GeneratedColumn<int> toAccountId = GeneratedColumn<int>(
     'to_account_id',
@@ -850,7 +850,7 @@ class RecurringTemplates extends Table with TableInfo {
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    $customConstraints: 'NULL REFERENCES accounts(id)ON DELETE CASCADE',
+    $customConstraints: 'NULL REFERENCES accounts(id) ON DELETE CASCADE',
   );
   late final GeneratedColumn<int> amount = GeneratedColumn<int>(
     'amount',
@@ -924,7 +924,7 @@ class RecurringTemplates extends Table with TableInfo {
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    $customConstraints: 'NULL REFERENCES debts(id)ON DELETE CASCADE',
+    $customConstraints: 'NULL REFERENCES debts(id) ON DELETE CASCADE',
   );
   @override
   List<GeneratedColumn> get $columns => [
@@ -1066,7 +1066,7 @@ class Movements extends Table with TableInfo {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
     $customConstraints:
-        'NULL REFERENCES recurring_templates(id)ON DELETE SET NULL',
+        'NULL REFERENCES recurring_templates(id) ON DELETE SET NULL',
   );
   late final GeneratedColumn<int> isPending = GeneratedColumn<int>(
     'is_pending',
@@ -1190,7 +1190,7 @@ class RecurringOccurrences extends Table with TableInfo {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
     $customConstraints:
-        'NOT NULL REFERENCES recurring_templates(id)ON DELETE CASCADE',
+        'NOT NULL REFERENCES recurring_templates(id) ON DELETE CASCADE',
   );
   late final GeneratedColumn<String> periodStart = GeneratedColumn<String>(
     'period_start',
@@ -1206,7 +1206,7 @@ class RecurringOccurrences extends Table with TableInfo {
     true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    $customConstraints: 'NULL REFERENCES movements(id)ON DELETE SET NULL',
+    $customConstraints: 'NULL REFERENCES movements(id) ON DELETE SET NULL',
   );
   @override
   List<GeneratedColumn> get $columns => [
@@ -1238,7 +1238,7 @@ class RecurringOccurrences extends Table with TableInfo {
 
   @override
   List<String> get customConstraints => const [
-    'UNIQUE(template_id, period_start)',
+    'UNIQUE (template_id, period_start)',
   ];
   @override
   bool get dontWriteConstraints => true;

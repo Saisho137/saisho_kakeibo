@@ -129,6 +129,7 @@ void main() {
         'Periods',
         'Currencies',
         'Notifications',
+        'Help',
         'About',
         'Main currency',
         '27',
@@ -138,6 +139,16 @@ void main() {
       ]) {
         expect(find.text(text), findsWidgets, reason: text);
       }
+    });
+
+    testWidgets('repeats the tutorial on the Home', (tester) async {
+      await pumpView(tester);
+
+      await tester.tap(find.text('Repeat the tutorial'));
+      await tester.pumpAndSettle();
+
+      expect(lastUpdate().tutorialSeen, isFalse);
+      verify(() => router.go('/')).called(1);
     });
 
     testWidgets('lists currencies with a formatted sample', (tester) async {

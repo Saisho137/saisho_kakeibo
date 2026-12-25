@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
+import 'package:saisho_kakeibo/core/database/app_database.steps.dart';
 import 'package:saisho_kakeibo/core/database/converters/local_date_converter.dart';
 import 'package:saisho_kakeibo/core/settings/app_settings.dart';
 import 'package:saisho_kakeibo/core/time/local_date.dart';
@@ -70,7 +71,7 @@ class AppDatabase extends _$AppDatabase {
   static const String databaseName = 'saisho_kakeibo';
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -80,6 +81,10 @@ class AppDatabase extends _$AppDatabase {
       await AccountsSeed.insert(this);
       await CategoriesSeed.insert(this);
     },
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) =>
+          m.addColumn(schema.settings, schema.settings.tutorialSeen),
+    ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
       await CategoriesSeed.ensureCore(this);

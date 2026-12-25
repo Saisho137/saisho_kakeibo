@@ -44,6 +44,8 @@ Kakeibo starts with two accounts, **Cash** and **Bank**, both in Colombian pesos
 5. If you owe money or someone owes you, register it in **⋮** → **Debts**: see [Debts](#12-debts).
 6. If your main currency isn't COP, change it in **⋮** → **Settings** → **Main currency**.
 
+The first time you open the app, a one-minute tutorial shows you around the Home. You can leave it at any step with **Skip tutorial** and take it again in **⋮** → **Settings** → **Repeat the tutorial**. It never records or changes any of your data.
+
 Now record your first expense: tap **−** on the Home, pick a category, type the amount and tap **Save**.
 
 ## 3. The Home

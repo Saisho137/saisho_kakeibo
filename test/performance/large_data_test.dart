@@ -185,6 +185,7 @@ void main() {
         reminderScheduler: FakeReminderScheduler(),
       );
       addTearDown(getIt.reset);
+      await tester.runAsync(skipTutorial);
       const budget = Duration(seconds: 2);
 
       Future<void> step(String what, Future<void> Function() body) async {

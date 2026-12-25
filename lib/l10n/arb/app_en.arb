@@ -1992,5 +1992,145 @@
   "movementPickToSave": "Choose a category to save",
   "@movementPickToSave": {
     "description": "Above the entry's category grid after Save was tapped without one: picking it saves."
+  },
+  "settingsSectionHelp": "Help",
+  "@settingsSectionHelp": {
+    "description": "Settings section header."
+  },
+  "settingsTutorial": "Repeat the tutorial",
+  "@settingsTutorial": {
+    "description": "Settings: starts the tutorial again."
+  },
+  "settingsTutorialHint": "A one-minute tour of Kakeibo",
+  "@settingsTutorialHint": {
+    "description": "Settings: under the tutorial entry."
+  },
+  "tutorialSkip": "Skip tutorial",
+  "@tutorialSkip": {
+    "description": "Tutorial: leaves the whole tour."
+  },
+  "tutorialSkipped": "You can take the tutorial later from Settings.",
+  "@tutorialSkipped": {
+    "description": "Snack bar after skipping the tutorial."
+  },
+  "tutorialStart": "Start",
+  "@tutorialStart": {
+    "description": "Tutorial: begins the tour."
+  },
+  "tutorialNext": "Next",
+  "@tutorialNext": {
+    "description": "Tutorial: goes to the next step."
+  },
+  "tutorialBack": "Back",
+  "@tutorialBack": {
+    "description": "Tutorial: returns to the previous step."
+  },
+  "tutorialFinish": "Finish",
+  "@tutorialFinish": {
+    "description": "Tutorial: ends the tour from its last step."
+  },
+  "tutorialRecord": "Record an expense",
+  "@tutorialRecord": {
+    "description": "Tutorial: ends the tour and opens a new expense."
+  },
+  "tutorialProgress": "{step} of {total}",
+  "@tutorialProgress": {
+    "description": "Tutorial: position in the tour.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tutorialWelcomeTitle": "Welcome to Kakeibo",
+  "@tutorialWelcomeTitle": {
+    "description": "Tutorial step: title."
+  },
+  "tutorialWelcomeBody": "See where your money goes and why you spend it. This tour takes about a minute, and you can leave it at any time.",
+  "@tutorialWelcomeBody": {
+    "description": "Tutorial step: text. Keep it to two short sentences."
+  },
+  "tutorialMovementsTitle": "Record your movements",
+  "@tutorialMovementsTitle": {
+    "description": "Tutorial step: title."
+  },
+  "tutorialMovementsBody": "The red − is an expense and the green + an income. ⇄ moves money between your own accounts, such as paying your credit card, so it is neither of them.",
+  "@tutorialMovementsBody": {
+    "description": "Tutorial step: text. Keep it to two short sentences."
+  },
+  "tutorialChartTitle": "See where it goes",
+  "@tutorialChartTitle": {
+    "description": "Tutorial step: title."
+  },
+  "tutorialChartBody": "Each section will be a category of your expenses. The thin outer border is its pillar: Survival, Leisure, Culture or Extras.",
+  "@tutorialChartBody": {
+    "description": "Tutorial step: text. Keep it short."
+  },
+  "tutorialPeriodTitle": "From salary to salary",
+  "@tutorialPeriodTitle": {
+    "description": "Tutorial step: title."
+  },
+  "tutorialPeriodBody": "When you record a salary, a new period can start. Tap a date or swipe the chart to see another one; ☰ changes the type of period.",
+  "@tutorialPeriodBody": {
+    "description": "Tutorial step: text. Keep it short."
+  },
+  "tutorialBalanceTitle": "The money you have to spend",
+  "@tutorialBalanceTitle": {
+    "description": "Tutorial step: title."
+  },
+  "tutorialBalanceBody": "This is your Balance. Tap it to open the history.",
+  "@tutorialBalanceBody": {
+    "description": "Tutorial step: text. Keep it to two short sentences."
+  },
+  "tutorialHistoryTitle": "Your history",
+  "@tutorialHistoryTitle": {
+    "description": "Tutorial step: title."
+  },
+  "tutorialHistoryBody": "Tap a movement to edit it, or press and hold it to delete it. The icon next to the Balance groups them by category.",
+  "@tutorialHistoryBody": {
+    "description": "Tutorial step: text. Keep it short."
+  },
+  "tutorialMenuTitle": "Everything else is here",
+  "@tutorialMenuTitle": {
+    "description": "Tutorial step: title."
+  },
+  "tutorialMenuBody": "Tap ⋮, at the top right, to open the menu.",
+  "@tutorialMenuBody": {
+    "description": "Tutorial step: text. Keep it to two short sentences."
+  },
+  "tutorialAccountsTitle": "Start with your accounts",
+  "@tutorialAccountsTitle": {
+    "description": "Tutorial step: title."
+  },
+  "tutorialAccountsBody": "Open Cash and Bank and tap Adjust balance to type what you have today. You can also add credit cards, investments and pockets for your savings.",
+  "@tutorialAccountsBody": {
+    "description": "Tutorial step: text. Keep it short."
+  },
+  "tutorialDebtsTitle": "What you owe and are owed",
+  "@tutorialDebtsTitle": {
+    "description": "Tutorial step: title."
+  },
+  "tutorialDebtsBody": "Keep your loans here and see what is left to pay or collect. A debt never changes your Balance; its payments do.",
+  "@tutorialDebtsBody": {
+    "description": "Tutorial step: text. Keep it to two short sentences."
+  },
+  "tutorialRecurringTitle": "What repeats",
+  "@tutorialRecurringTitle": {
+    "description": "Tutorial step: title."
+  },
+  "tutorialRecurringBody": "Rent, subscriptions, savings: Kakeibo creates them for you as pending, and you only confirm them.",
+  "@tutorialRecurringBody": {
+    "description": "Tutorial step: text. Keep it to two short sentences."
+  },
+  "tutorialDoneTitle": "You are ready",
+  "@tutorialDoneTitle": {
+    "description": "Tutorial step: title."
+  },
+  "tutorialDoneBody": "Record your first expense now, or explore on your own. This tutorial is always in Settings.",
+  "@tutorialDoneBody": {
+    "description": "Tutorial step: text. Keep it to two short sentences."
   }
 }

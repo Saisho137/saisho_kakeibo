@@ -15,6 +15,7 @@ extension SettingsRowMapper on SettingsRow {
     balanceFilter: balanceFilter,
     backupsToKeep: backupsToKeep,
     carryOver: carryOver,
+    tutorialSeen: tutorialSeen,
   );
 }
 
@@ -31,5 +32,6 @@ extension SettingsCompanionMapper on AppSettings {
     balanceFilter: Value(balanceFilter),
     backupsToKeep: Value(backupsToKeep),
     carryOver: Value(carryOver),
+    tutorialSeen: Value(tutorialSeen),
   );
 }

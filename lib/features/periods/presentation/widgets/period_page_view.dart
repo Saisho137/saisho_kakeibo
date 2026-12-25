@@ -19,6 +19,8 @@ class PeriodPageView extends StatefulWidget {
     this.index,
     this.onPageChanged,
     this.strip = true,
+    this.stripKey,
+    this.pagesKey,
     super.key,
   });
 
@@ -30,6 +32,10 @@ class PeriodPageView extends StatefulWidget {
 
   /// Whether the strip of dates goes above the pages.
   final bool strip;
+
+  /// Find the strip and the pages on screen, such as for the tutorial.
+  final Key? stripKey;
+  final Key? pagesKey;
   final Widget Function(BuildContext context, Period period) itemBuilder;
   final ValueChanged<Period>? onPageChanged;
 
@@ -85,6 +91,7 @@ class _PeriodPageViewState extends State<PeriodPageView> {
   Widget build(BuildContext context) {
     final periods = widget.periods;
     final pages = PageView.builder(
+      key: widget.pagesKey,
       controller: _controller,
       reverse: true,
       itemCount: periods.length,
@@ -95,7 +102,12 @@ class _PeriodPageViewState extends State<PeriodPageView> {
     if (!widget.strip) return pages;
     return Column(
       children: [
-        PeriodStrip(periods: periods, selected: _index, onSelected: _go),
+        PeriodStrip(
+          key: widget.stripKey,
+          periods: periods,
+          selected: _index,
+          onSelected: _go,
+        ),
         Expanded(child: pages),
       ],
     );

@@ -1454,4 +1454,116 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movementPickToSave => 'Choose a category to save';
+
+  @override
+  String get settingsSectionHelp => 'Help';
+
+  @override
+  String get settingsTutorial => 'Repeat the tutorial';
+
+  @override
+  String get settingsTutorialHint => 'A one-minute tour of Kakeibo';
+
+  @override
+  String get tutorialSkip => 'Skip tutorial';
+
+  @override
+  String get tutorialSkipped =>
+      'You can take the tutorial later from Settings.';
+
+  @override
+  String get tutorialStart => 'Start';
+
+  @override
+  String get tutorialNext => 'Next';
+
+  @override
+  String get tutorialBack => 'Back';
+
+  @override
+  String get tutorialFinish => 'Finish';
+
+  @override
+  String get tutorialRecord => 'Record an expense';
+
+  @override
+  String tutorialProgress(int step, int total) {
+    return '$step of $total';
+  }
+
+  @override
+  String get tutorialWelcomeTitle => 'Welcome to Kakeibo';
+
+  @override
+  String get tutorialWelcomeBody =>
+      'See where your money goes and why you spend it. This tour takes about a minute, and you can leave it at any time.';
+
+  @override
+  String get tutorialMovementsTitle => 'Record your movements';
+
+  @override
+  String get tutorialMovementsBody =>
+      'The red − is an expense and the green + an income. ⇄ moves money between your own accounts, such as paying your credit card, so it is neither of them.';
+
+  @override
+  String get tutorialChartTitle => 'See where it goes';
+
+  @override
+  String get tutorialChartBody =>
+      'Each section will be a category of your expenses. The thin outer border is its pillar: Survival, Leisure, Culture or Extras.';
+
+  @override
+  String get tutorialPeriodTitle => 'From salary to salary';
+
+  @override
+  String get tutorialPeriodBody =>
+      'When you record a salary, a new period can start. Tap a date or swipe the chart to see another one; ☰ changes the type of period.';
+
+  @override
+  String get tutorialBalanceTitle => 'The money you have to spend';
+
+  @override
+  String get tutorialBalanceBody =>
+      'This is your Balance. Tap it to open the history.';
+
+  @override
+  String get tutorialHistoryTitle => 'Your history';
+
+  @override
+  String get tutorialHistoryBody =>
+      'Tap a movement to edit it, or press and hold it to delete it. The icon next to the Balance groups them by category.';
+
+  @override
+  String get tutorialMenuTitle => 'Everything else is here';
+
+  @override
+  String get tutorialMenuBody => 'Tap ⋮, at the top right, to open the menu.';
+
+  @override
+  String get tutorialAccountsTitle => 'Start with your accounts';
+
+  @override
+  String get tutorialAccountsBody =>
+      'Open Cash and Bank and tap Adjust balance to type what you have today. You can also add credit cards, investments and pockets for your savings.';
+
+  @override
+  String get tutorialDebtsTitle => 'What you owe and are owed';
+
+  @override
+  String get tutorialDebtsBody =>
+      'Keep your loans here and see what is left to pay or collect. A debt never changes your Balance; its payments do.';
+
+  @override
+  String get tutorialRecurringTitle => 'What repeats';
+
+  @override
+  String get tutorialRecurringBody =>
+      'Rent, subscriptions, savings: Kakeibo creates them for you as pending, and you only confirm them.';
+
+  @override
+  String get tutorialDoneTitle => 'You are ready';
+
+  @override
+  String get tutorialDoneBody =>
+      'Record your first expense now, or explore on your own. This tutorial is always in Settings.';
 }

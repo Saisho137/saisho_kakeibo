@@ -32,6 +32,7 @@ class HistoryPanel extends StatefulWidget {
     required this.index,
     required this.onPeriodChanged,
     required this.pageBuilder,
+    this.balanceKey,
     super.key,
   });
 
@@ -46,11 +47,15 @@ class HistoryPanel extends StatefulWidget {
   /// The page under the history, which may open it (the totals do).
   final Widget Function(BuildContext context, OpenHistory open) pageBuilder;
 
+  /// Finds the Balance on screen, such as for the tutorial.
+  final Key? balanceKey;
+
   @override
-  State<HistoryPanel> createState() => _HistoryPanelState();
+  State<HistoryPanel> createState() => HistoryPanelState();
 }
 
-class _HistoryPanelState extends State<HistoryPanel>
+/// Opens and closes the history from outside, through a [GlobalKey].
+class HistoryPanelState extends State<HistoryPanel>
     with SingleTickerProviderStateMixin {
   late final AnimationController _progress = AnimationController(
     vsync: this,
@@ -82,12 +87,12 @@ class _HistoryPanelState extends State<HistoryPanel>
     _byCategory = categoryType != null;
   });
 
-  void _open({MovementType? categoryType}) {
+  void open({MovementType? categoryType}) {
     _start(categoryType: categoryType);
     _progress.forward();
   }
 
-  void _close() => _progress.reverse();
+  void close() => _progress.reverse();
 
   /// How far the Balance travels, from the foot of the panel to its top,
   /// as last laid out.
@@ -128,7 +133,7 @@ class _HistoryPanelState extends State<HistoryPanel>
         if (selection.state.selected != null) {
           selection.clear();
         } else {
-          _close();
+          close();
         }
       },
       child: ClipRect(
@@ -142,7 +147,7 @@ class _HistoryPanelState extends State<HistoryPanel>
               id: _Slot.page,
               child: Offstage(
                 offstage: _progress.isCompleted,
-                child: widget.pageBuilder(context, _open),
+                child: widget.pageBuilder(context, open),
               ),
             ),
             if (!closed)
@@ -185,12 +190,13 @@ class _HistoryPanelState extends State<HistoryPanel>
                     child: BalanceRow(
                       leading: const BalanceGrip(),
                       pill: BalancePill(
+                        key: widget.balanceKey,
                         balance: widget.balance,
                         currency: widget.currency,
                         tooltip: closed
                             ? l10n.homeHistoryTooltip
                             : l10n.historyCloseTooltip,
-                        onTap: closed ? _open : _close,
+                        onTap: closed ? open : close,
                       ),
                       // By day or by category, only with the history open.
                       trailing: closed
