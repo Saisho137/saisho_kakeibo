@@ -1,0 +1,37 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Issues are public. **Don't include your real financial data**: use made-up amounts, also in screenshots."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce it
+      placeholder: |
+        1. Open…
+        2. Tap…
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Kakeibo version
+      description: At the end of Settings, under About
+      placeholder: 1.0.0 (2005)
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: Pixel 10, Android 17
+    validations:
+      required: true
