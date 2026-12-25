@@ -120,7 +120,7 @@ void main() {
       });
     });
 
-    test("Monefy's expenses keep its colors", () async {
+    test('the default expenses keep their colors', () async {
       final colors = {
         for (final c in await stored())
           if (c.type == CategoryType.expense) c.name: c.color,

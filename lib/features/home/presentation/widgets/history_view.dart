@@ -26,9 +26,9 @@ import 'package:saisho_kakeibo/l10n/l10n.dart';
 
 /// The [period]'s movements by day, newest first, or, [byCategory], its
 /// categories of one type by amount (RF-14). Pending movements are dimmed.
-/// What the period carried over from before it opens it, as in Monefy
-/// (RF-17): on its first day, and atop the income (or the expenses, when
-/// negative) by category.
+/// What the period carried over from before it opens it (RF-17): on its
+/// first day, and atop the income (or the expenses, when negative) by
+/// category.
 class HistoryView extends StatefulWidget {
   const new({
     required this.period,
@@ -236,7 +236,7 @@ class _HistoryViewState extends State<HistoryView> {
             : movement.accountId,
       ),
       selected: selecting?.id == movement.id,
-      // Held down, it is selected for the bar's trash (as in Monefy);
+      // Held down, it is selected for the bar's trash;
       // while one is, a tap selects instead of opening.
       onLongPress: () => selection.toggle(movement),
       onTap: selecting != null
@@ -373,9 +373,9 @@ class _DayHeader extends StatelessWidget {
   }
 }
 
-/// What the period carried over from before it, as Monefy's *Carry over*
-/// (RF-17): a row of the history that is no movement, so it opens
-/// nothing. [compact], it is a row of the view by day, signed.
+/// What the period carried over from before it (RF-17): a row of the
+/// history that is no movement, so it opens nothing. [compact], it is a
+/// row of the view by day, signed.
 class _CarryOverTile extends StatelessWidget {
   const new({
     required this.amount,

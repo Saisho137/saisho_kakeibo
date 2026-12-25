@@ -107,7 +107,7 @@ El núcleo contable. Es la fase más grande: conviene dividirla en dos o tres PR
 ## Fase 6 — Home e historial
 
 - [x] **Dona** con `CustomPainter`: anillo de categorías con íconos por fuera; borde de pilar por fuera con su color; grupo gris *No pillar* (Loan given y Uncategorized); pilares sin egresos ocultos; umbral del 3 % sin ícono ni porcentaje; anillo gris vacío. Los pagos de deudas como sección de su pilar pasan a la fase 8.
-- [x] **Interacción de la dona**: zona táctil ampliada del borde; tocar pilar invierte la dona con animación; tocar categoría abre el formulario de un egreso de esa categoría (como Monefy; el historial filtrado queda en el panel). Detección por ángulo y radio, con pruebas unitarias de la geometría.
+- [x] **Interacción de la dona**: zona táctil ampliada del borde; tocar pilar invierte la dona con animación; tocar categoría abre el formulario de un egreso de esa categoría (el historial filtrado queda en el panel). Detección por ángulo y radio, con pruebas unitarias de la geometría.
 - [x] Centro de la dona: Income (verde), Expenses (rojo) y Transfers (gris); tocarlos abre el historial por categoría de ese tipo.
 - [x] Alcance: dona y totales usan todas las cuentas de la moneda activa; el Balance usa la vista principal con el filtro Cash / Bank / Both.
 - [x] Encabezado con el periodo actual; cambio de periodo deslizando (`PageView`).
@@ -157,16 +157,16 @@ Fase intermedia larga, antes de OAuth, a partir del uso real en el teléfono y c
 ### 10d — Errores y paleta
 
 - [x] El filtro *Cash / Bank / Both* del menú rápido filtra todo el Home, no solo el Balance: dona, totales del centro e historial (antes el diseño decía "afecta solo al Balance"). Una transferencia cuenta si alguno de sus dos lados pasa el filtro.
-- [x] Paleta nueva en `AppTokens` y `ColorScheme`: primario amarillo entre ámbar y mostaza (cálido, que no canse la vista) con tinta oscura encima (el blanco sobre amarillo no pasa WCAG), fondo crema en el tema claro para descansar la vista, ingreso verde y gasto rojo más vivos (tipo Monefy), y un tema oscuro coherente (superficies cálidas y amarillo como acento). Las pruebas de contraste de 10a se mantienen en verde. (Marca `#E5A93B` con tinta `#34260A`, crema `#FFF8EC`; los roles de Material salen de la misma semilla, así que botones de texto y switches usan un ámbar profundo que sí se lee. Ingreso y gasto quedan en `#127033` y `#BF2626`, lo más vivo que pasa 4,5:1 sobre la crema; los aros y puntos de 10e pueden ser más vivos porque son gráficos, 3:1.)
+- [x] Paleta nueva en `AppTokens` y `ColorScheme`: primario amarillo entre ámbar y mostaza (cálido, que no canse la vista) con tinta oscura encima (el blanco sobre amarillo no pasa WCAG), fondo crema en el tema claro para descansar la vista, ingreso verde y gasto rojo más vivos, y un tema oscuro coherente (superficies cálidas y amarillo como acento). Las pruebas de contraste de 10a se mantienen en verde. (Marca `#E5A93B` con tinta `#34260A`, crema `#FFF8EC`; los roles de Material salen de la misma semilla, así que botones de texto y switches usan un ámbar profundo que sí se lee. Ingreso y gasto quedan en `#127033` y `#BF2626`, lo más vivo que pasa 4,5:1 sobre la crema; los aros y puntos de 10e pueden ser más vivos porque son gráficos, 3:1.)
 - [x] Barra superior de color sólido amarillo, con el nombre de la app en una fuente manuscrita incluida en la app (sin depender de internet) a la derecha del botón ☰ y, debajo y más pequeño, el filtro del Balance activo (*All accounts*, *Cash*, *Bank*), para que se vea qué filtro se está usando. (Fuente Courgette, OFL, en `assets/fonts/courgette`.)
 - [x] Ícono provisional y splash con la nueva paleta.
 
 ### 10e — Home
 
 - [x] Totales del centro de la dona con un ancho máximo y **un solo tamaño de letra para los tres**, calculado por el más largo: totales con los mismos dígitos se ven del mismo tamaño. (Los tres en `titleLarge`, escalados juntos dentro de un rectángulo más alto que ancho en el hueco de la dona, que conserva los 48 dp de cada total en un celular de 411 dp.)
-- [x] Botones de acción más grandes y sin texto, de aro (tipo Monefy): tres en lugar de dos, **−** gasto (rojo), **⇄** transferencia (más pequeño, en el medio) y **+** ingreso (verde). Con tooltips y etiquetas semánticas, porque pierden el texto. (Aros de 96 y 56 dp con `incomeAccent` y `expenseAccent`, colores más vivos que pasan 3:1 como gráficos; respetan la barra de gestos.)
+- [x] Botones de acción más grandes y sin texto, de aro: tres en lugar de dos, **−** gasto (rojo), **⇄** transferencia (más pequeño, en el medio) y **+** ingreso (verde). Con tooltips y etiquetas semánticas, porque pierden el texto. (Aros de 96 y 56 dp con `incomeAccent` y `expenseAccent`, colores más vivos que pasan 3:1 como gráficos; respetan la barra de gestos.)
 - [x] Barra del Balance como separador visual: píldora de color sólido (amarillo) con el texto en tinta de contraste, y las líneas de agarre a los lados que indican que sube el historial.
-- [x] Íconos de línea, del color de la categoría y sin círculo de relleno (estilo minimalista de Monefy), en la dona, la cuadrícula de categorías y las listas, con los íconos que ya tenemos (Material *outlined*). (Un color claro se oscurece lo justo para 3:1 sobre la crema, `AppTokens.readable`; los íconos de la dona crecieron y su porcentaje va en el color de la categoría.) Si no alcanza la identidad buscada, más adelante se evalúa una colección de íconos externa.
+- [x] Íconos de línea, del color de la categoría y sin círculo de relleno (estilo minimalista), en la dona, la cuadrícula de categorías y las listas, con los íconos que ya tenemos (Material *outlined*). (Un color claro se oscurece lo justo para 3:1 sobre la crema, `AppTokens.readable`; los íconos de la dona crecieron y su porcentaje va en el color de la categoría.) Si no alcanza la identidad buscada, más adelante se evalúa una colección de íconos externa.
 - [x] Panel de ajustes de la derecha (`NavigationMenu`) con el ancho de sus opciones, no el ancho fijo del `Drawer`.
 
 ### 10f — Historial
@@ -176,27 +176,27 @@ Fase intermedia larga, antes de OAuth, a partir del uso real en el teléfono y c
 - [x] Filas: punto de color del tipo (verde ingreso, rojo gasto, neutro transferencia), categoría arriba y entidad o nota debajo, y el monto a la derecha.
 - [x] El selector *By day / By category* pasa a ser un ícono a la derecha de la barra del Balance, visible solo con el historial abierto.
 - [x] **Error (ANR en el Poco X7):** la app dejaba de responder al animar el cambio de tema. `AppTokens.readable` (10e) buscaba el contraste en un ciclo sin tope y, sobre una superficie gris media de la animación, ningún color lo alcanza: en release los canales se recortan a [0, 1] y el ciclo no terminaba. Ahora da como mucho 10 pasos hacia el extremo de más contraste; prueba de regresión sobre toda la transición crema → noche.
-- [x] Los botones − ⇄ + quedan visibles con el historial abierto, como en Monefy: el historial deja de ser un panel modal y vive dentro del Home (`HistoryPanel`). El Balance sube hasta arriba siguiendo el dedo, con el historial debajo; tocarlo, arrastrarlo hacia abajo o *Atrás* lo cierran.
+- [x] Los botones − ⇄ + quedan visibles con el historial abierto: el historial deja de ser un panel modal y vive dentro del Home (`HistoryPanel`). El Balance sube hasta arriba siguiendo el dedo, con el historial debajo; tocarlo, arrastrarlo hacia abajo o *Atrás* lo cierran.
 - [x] Cuatro íconos del catálogo seguían rellenos aunque eran *outlined* (corazón, maletín, ayuda y estrella): pasan a sus versiones de línea.
 
 ### 10g — Categorías, tinta de la marca, dona y periodos
 
-- [x] Paleta de colores propia, tomada de los íconos de Monefy, en lugar de los primarios de Material 600: 21 tonos suaves y algo apagados (`IconCatalog.palette`), con los colores sugeridos de cada ícono remapeados por tono y los pilares por defecto en cielo, rosa, lavanda y oro.
-- [x] Íconos que faltaban de Monefy: `sell` (Bills), `call` (Communications), `shopping_basket` (Food), `device_thermostat` (Health), `soap` (Toiletry) y `directions_run`. Los que ya había (carro, gancho, cubiertos, birrete, coctel, regalo, casa, dispositivos, huella, balón, taxi, tren y edificios) toman el color de Monefy.
-- [x] Categorías por defecto (personalizadas, no core): los 17 egresos de Monefy en su orden alfabético, con sus íconos, colores y pilar. Solo aplican a instalaciones nuevas.
+- [x] Paleta de colores propia, de tonos suaves, en lugar de los primarios de Material 600: 21 tonos suaves y algo apagados (`IconCatalog.palette`), con los colores sugeridos de cada ícono remapeados por tono y los pilares por defecto en cielo, rosa, lavanda y oro.
+- [x] Íconos que faltaban: `sell` (Bills), `call` (Communications), `shopping_basket` (Food), `device_thermostat` (Health), `soap` (Toiletry) y `directions_run`. Los que ya había (carro, gancho, cubiertos, birrete, coctel, regalo, casa, dispositivos, huella, balón, taxi, tren y edificios) toman un color de la paleta nueva.
+- [x] Categorías por defecto (personalizadas, no core): 17 egresos cotidianos en orden alfabético, con ícono, color y pilar. Solo aplican a instalaciones nuevas.
 - [x] Tinta blanca sobre el ámbar (barras, pestañas, Balance e insignia del historial) con un borde oscuro delgado (`AppTokens.onBrandShadows`, sombras en ocho direcciones), porque la tinta oscura no convencía. El blanco solo no llega a 4,5:1 sobre el ámbar (2,1:1): la prueba de contraste mide el blanco contra su borde, y la de accesibilidad revisa el contraste del resto del texto, porque la guía de Flutter muestrea dos colores y no ve el borde.
-- [x] Líneas guía de la dona, como en Monefy: los íconos de categoría salen hacia los bordes del área disponible (`DonutGeometry.iconDistance`) y una línea delgada de su color los une con su sección, pasando por debajo del borde de pilares. En los costados, donde el ícono queda pegado al borde, no hay línea.
+- [x] Líneas guía de la dona: los íconos de categoría salen hacia los bordes del área disponible (`DonutGeometry.iconDistance`) y una línea delgada de su color los une con su sección, pasando por debajo del borde de pilares. En los costados, donde el ícono queda pegado al borde, no hay línea.
 - [x] Ruleta de periodos (`PeriodStrip`): las fechas de los periodos en una franja horizontal sobre la dona, la actual al centro y las vecinas asomándose a los lados. Se desliza sola, sin cambiar de periodo, y tocar una fecha lleva a ese periodo (uno vecino se desliza, uno lejano llega de una). También en el detalle de cuenta.
 
-### 10h — Registro de movimientos e historial, al estilo Monefy
+### 10h — Registro de movimientos e historial
 
 - [x] Borde de la tinta blanca casi imperceptible: se siente el contraste con el ámbar sin que se note el borde (`AppTokens.onBrandShadows` de 0,6 a 0,35 dp y `onBrandOutline` al 60 %; el blanco sigue sobre 6:1 contra su borde).
 - [x] Caja del monto (`AmountBox`): cuadrícula de ancho completo en el color de la marca, con el monto centrado en tinta blanca, el resultado de las operaciones debajo, el ícono de la cuenta y su moneda a la izquierda y el borrar a la derecha. Tocar la cuenta despliega un menú de cuentas en el color de la marca, con scroll si son muchas (sale el campo *Account* del formulario).
 - [x] La fecha va arriba del monto, pequeña y centrada, en formato largo con el día de la semana (*Tuesday, December 1*); hoy por defecto.
 - [x] Campos anchos con ícono: entidad (tienda), nota (pluma), deuda, pendiente y pilar; *Starts period* con bandera.
 - [x] Barra superior: flecha de regresar en lugar de la X y el tipo de movimiento como título (*New expense*, *New income*, *Expense*, *Income*, *New transfer*). El ícono de repetir arriba a la derecha guarda el movimiento y abre el formulario de recurrentes ya existente, precargado con él (*Save and make recurring*); al cerrarlo se vuelve al Home. Reemplaza a *Make recurring*, que solo existía al editar.
-- [x] La categoría pasa de la barra superior a un recuadro ancho bajo el teclado, con su ícono y nombre, que la cambia (el formulario depende de ella, así que no se copia el flujo de Monefy de elegirla al final); *Save* queda a su derecha, bajo la columna de operaciones.
-- [x] Teclado: la tecla `=` resuelve las operaciones y el borrar se muda a la caja del monto (como Monefy). Teclas con borde del color de la marca y operadores teñidos con él.
+- [x] La categoría pasa de la barra superior a un recuadro ancho bajo el teclado, con su ícono y nombre, que la cambia (el formulario depende de ella, así que no se deja para el final); *Save* queda a su derecha, bajo la columna de operaciones.
+- [x] Teclado: la tecla `=` resuelve las operaciones y el borrar se muda a la caja del monto. Teclas con borde del color de la marca y operadores teñidos con él.
 - [x] Transferencias con la misma distribución: la caja lleva la cuenta de origen; si las monedas difieren, una segunda caja con lo recibido; *To* como campo con ícono y su categoría en el recuadro de abajo.
 - [x] Montos de las listas con el código de la moneda pequeño delante (`MoneyText`, *COP 5.500*): filas y días del historial, vista por categoría, detalle de cuenta, deudas y entidades.
 - [x] Borrar desde el historial: dejar presionada una fila la selecciona (resaltada) y la barra del Home cambia a ← y papelera, con confirmación (`HistorySelectionCubit`). Con una fila seleccionada, tocar otra cambia la selección; *Atrás* o la flecha la sueltan antes de cerrar el historial.
@@ -206,7 +206,7 @@ Fase intermedia larga, antes de OAuth, a partir del uso real en el teléfono y c
 La grilla de categorías deja de ser un paso aparte: el cambio de pantalla era lo que se sentía lento, no los toques.
 
 - [x] Los botones − y + abren directo el formulario; desaparecen la ruta `/entry` y `CategoryGridPage`. La dona y *Pay* siguen abriéndolo con su categoría o deuda.
-- [x] Sin categoría, el formulario abre con la fecha, la caja del monto y, en el lugar del teclado, la grilla (`EntryCategoryGrid`): buscador de categorías, entidades y deudas, y cuadros con borde ámbar, ícono de línea y nombre en su color, como Monefy. La categoría actual va resaltada.
+- [x] Sin categoría, el formulario abre con la fecha, la caja del monto y, en el lugar del teclado, la grilla (`EntryCategoryGrid`): buscador de categorías, entidades y deudas, y cuadros con borde ámbar, ícono de línea y nombre en su color. La categoría actual va resaltada.
 - [x] Tocar una categoría baja el telón: el teclado y los campos de la categoría suben en su lugar (`AnimatedSwitcher` con deslizamiento), ya prellenados. La categoría trae la cuenta de su último movimiento (salvo que el usuario haya elegido una, o que cambie la moneda de un monto ya escrito) y su entidad (si no hay una escrita). Una entidad de la búsqueda trae categoría, cuenta y último monto; una deuda, su categoría de pago y su cuota.
 - [x] El recuadro de categoría bajo el teclado vuelve a subir la grilla en el lugar del teclado (adiós a la ventana con la lista). *Atrás* o tocar la caja del monto devuelven el teclado.
 - [x] Monto primero: tocar la caja del monto con la grilla abierta muestra el teclado; *Save* sin categoría sube la grilla con *Choose a category to save* y la categoría elegida guarda en ese toque, salvo que todavía pida algo (préstamos y pagos de deudas), en cuyo caso muestra sus campos.
@@ -218,10 +218,10 @@ La grilla de categorías deja de ser un paso aparte: el cambio de pantalla era l
   - Borde de la tinta blanca en un ámbar oscuro opaco del matiz de la marca, `#875A06` (blanco 6,0:1). El negro translúcido se mezclaba con el ámbar en un oliva turbio.
   - Centrado vertical medido sobre la tinta, con Roboto Flex, en todas las vistas:
     - Un ícono de prefijo ya no hace más alto el campo, porque el texto, alineado arriba, quedaba 8,5 dp por encima del ícono. Se arregla en el tema (`prefixIconConstraints`) y cubre el buscador del registro y el de entidades.
-    - Los campos del registro usan *hint* en vez de etiqueta flotante, como Monefy: el ícono queda alineado con el valor y no entre la etiqueta y el valor.
+    - Los campos del registro usan *hint* en vez de etiqueta flotante: el ícono queda alineado con el valor y no entre la etiqueta y el valor.
     - Los desplegables y el calendario de la fecha llevan su ícono corrido lo medido.
     - El residuo de ~0,8 dp entre íconos de 24 dp y texto de 16 px es de las métricas de la fuente y es el mismo de Material. No se corrige: bajar todo el texto descentraría los textos que van solos, como las teclas.
-- [x] Balance por periodo con *Carry over*, como Monefy (RF-17):
+- [x] Balance por periodo con *Carry over* (RF-17):
   - El Balance es el del periodo en pantalla: lo que tienen al final del periodo las cuentas incluidas en el Balance, con la moneda y el filtro activos. Antes era el saldo de hoy, igual en todos los periodos.
   - El *Carry over* es lo que tenían al empezar el periodo, junto con el saldo de apertura de las cuentas abiertas hasta su final. Así, *Carry over* más los movimientos del periodo da el Balance.
   - Se calcula en memoria (`homeBalance`), sin movimientos guardados ni cambio de esquema; editar un periodo viejo corrige todos los siguientes. El Home deja de leer `watchBalances`.
@@ -290,11 +290,17 @@ El estado actual (antes de Google) es usable. Se publica como beta gratuita y de
 ## Fase 12 — Release 1.0.0
 
 - [x] Firma de release con `android/key.properties` (hecha en la fase 10k; misma clave).
-- [ ] Reemplazar el ícono provisional por uno diseñado (y su PNG de 512 × 512 si se publica).
+- [x] Ícono definitivo: el ensō dorado de la fase 10j. Falta su PNG de 512 × 512 solo si se publica en una tienda.
+- [x] Licencia PolyForm Strict 1.0.0: uso personal, sin distribución ni cobrando ni gratis, con permisos adicionales para llevar las finanzas propias, compilar para uno mismo y proponer cambios. `CONTRIBUTING.md` incluye la cesión de los aportes; pantalla de licencias en Settings → About, con las de las fuentes y los paquetes.
+- [x] README con capturas y cómo compilarla sin claves (probado en un clon limpio); `PRIVACY.md`, `SECURITY.md`, `CONTRIBUTING.md` y plantillas de issues.
+- [x] El release bloquea el permiso de internet en su manifiesto, para que ninguna dependencia lo agregue.
+- [x] Release automático (`.github/workflows/release.yml`): cada push a `main` con una versión sin tag deja un borrador con los APK firmados y verificados, y las notas de `CHANGELOG.md`. Publicar el borrador crea el tag.
+- [ ] Clave de firma en los secretos del entorno `release` de GitHub.
+- [x] Fuera los restos del arquetipo: `tool/rename_app.dart` y `API_BASE_URL`.
 - [x] Migraciones desde los esquemas 1 y 2, con pruebas; actualización 0.4.0 → 1.0.0 en el emulador sin perder datos.
-- [ ] `make build-release` (APK firmado) e instalación en el teléfono.
+- [ ] Instalar en el teléfono el APK del borrador.
 - [ ] Prueba de punta a punta con datos reales del primer mes, incluido un respaldo y una restauración.
-- [ ] Versión `1.0.0` (con `versionCode` mayor que el de la última beta), tag `v1.0.0`, release en GitHub (ya no *pre-release*) y notas de la versión.
+- [ ] Versión `1.0.0` (con `versionCode` mayor que el de la última beta), publicada desde el borrador (crea el tag `v1.0.0`).
 
 ---
 

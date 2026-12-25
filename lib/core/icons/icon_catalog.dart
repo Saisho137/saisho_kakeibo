@@ -625,7 +625,7 @@ abstract final class IconCatalog {
   ];
 
   /// Colors offered when the user changes an icon's suggested color:
-  /// Monefy's soft, slightly dusty tones instead of Material's primaries
+  /// soft, slightly dusty tones instead of Material's primaries
   /// (10g), hue by hue. Line icons and text in them are made readable on
   /// the surface with `AppTokens.readable`.
   static const List<Color> palette = [

@@ -179,9 +179,7 @@ void main() {
       expect(find.text('No movements in this period.'), findsOneWidget);
     });
 
-    testWidgets('the carry over opens the period, as in Monefy', (
-      tester,
-    ) async {
+    testWidgets('the carry over opens the period', (tester) async {
       // What the Balance's cash held before the period, with nothing in
       // it yet.
       when(() => cubit.state).thenReturn(

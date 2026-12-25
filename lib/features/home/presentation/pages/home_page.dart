@@ -76,7 +76,7 @@ class _HomeScaffold extends StatelessWidget {
             drawer: const QuickMenu(),
             endDrawer: NavigationMenu(itemKeys: keys.menuItems),
             // A movement held down in the history turns the bar into its
-            // actions, as in Monefy.
+            // actions.
             appBar: selected == null
                 ? AppBar(
                     leading: Builder(
