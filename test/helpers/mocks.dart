@@ -4,6 +4,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:saisho_kakeibo/features/accounts/presentation/cubit/account_detail_cubit.dart';
 import 'package:saisho_kakeibo/features/accounts/presentation/cubit/account_form_cubit.dart';
 import 'package:saisho_kakeibo/features/accounts/presentation/cubit/accounts_cubit.dart';
+import 'package:saisho_kakeibo/features/backup/presentation/cubit/backup_cubit.dart';
 import 'package:saisho_kakeibo/features/categories/presentation/cubit/categories_cubit.dart';
 import 'package:saisho_kakeibo/features/categories/presentation/cubit/category_form_cubit.dart';
 import 'package:saisho_kakeibo/features/debts/presentation/cubit/debt_detail_cubit.dart';
@@ -60,6 +61,8 @@ class MockTransferFormCubit extends MockCubit<TransferFormState>
 
 class MockPeriodStartsCubit extends MockCubit<PeriodStartsState>
     implements PeriodStartsCubit;
+
+class MockBackupCubit extends MockCubit<BackupState> implements BackupCubit;
 
 class MockHomeCubit extends MockCubit<HomeState> implements HomeCubit;
 

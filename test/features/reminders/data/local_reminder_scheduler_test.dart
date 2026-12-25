@@ -110,6 +110,28 @@ void main() {
       expect(calls[11], 'Pay your credit card today.');
     });
 
+    test('words the backup reminder', () async {
+      await scheduler.replaceAll([
+        Reminder(
+          id: 1,
+          kind: ReminderKind.backup,
+          name: '',
+          date: LocalDate(2026, 2, 20),
+        ),
+      ], minutes: 8 * 60);
+
+      verify(
+        () => plugin.zonedSchedule(
+          id: 1,
+          scheduledDate: any(named: 'scheduledDate'),
+          notificationDetails: any(named: 'notificationDetails'),
+          androidScheduleMode: any(named: 'androidScheduleMode'),
+          title: 'Time for a backup',
+          body: 'Export it from Settings in Kakeibo.',
+        ),
+      ).called(1);
+    });
+
     test('words the debt reminders', () async {
       await scheduler.replaceAll([
         for (final (id, kind, amount) in [

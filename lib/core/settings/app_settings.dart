@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:saisho_kakeibo/core/time/local_date.dart';
 
 part 'app_settings.freezed.dart';
 
@@ -40,7 +41,12 @@ abstract class AppSettings with _$AppSettings {
     /// Monefy's *Carry over* (RF-17). Off, the Balance is only the period's
     /// own movements.
     @Default(true) bool carryOver,
-    @Default(3) int backupsToKeep,
+
+    /// Whether a notification asks to export a backup each month (RF-12).
+    @Default(false) bool backupReminder,
+
+    /// The day of the last backup exported, or of the one imported.
+    LocalDate? lastBackup,
 
     /// Whether the tutorial was finished or skipped. While false, the Home
     /// shows it. A new database starts with false (its seed); anything

@@ -76,7 +76,7 @@ void main() {
     testWidgets('creates, edits and deletes a currency from Settings', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(1080, 4800);
+      tester.view.physicalSize = const Size(1080, 7000);
       addTearDown(tester.view.reset);
       await tester.pumpWidget(const App());
       await tester.pumpAndSettle();

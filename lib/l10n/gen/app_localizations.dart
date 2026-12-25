@@ -1945,7 +1945,7 @@ abstract class AppLocalizations {
   /// Android notification channel description.
   ///
   /// In en, this message translates to:
-  /// **'Due days of recurring movements and credit cards.'**
+  /// **'Due days of recurring movements, credit cards and debts, and the monthly backup.'**
   String get reminderChannelDescription;
 
   /// Notification on the due day of a recurring movement.
@@ -2847,6 +2847,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Record your first expense now, or explore on your own. This tutorial is always in Settings.'**
   String get tutorialDoneBody;
+
+  /// Settings section header.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get settingsSectionBackup;
+
+  /// Settings → Backup: saves everything to a file.
+  ///
+  /// In en, this message translates to:
+  /// **'Export backup'**
+  String get backupExport;
+
+  /// Settings → Backup: under Export backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in one file, saved where you choose. It is not encrypted: keep it somewhere private.'**
+  String get backupExportHint;
+
+  /// Settings → Backup: day of the last backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup: {date}'**
+  String backupLast(String date);
+
+  /// Settings → Backup: nothing was exported yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup yet'**
+  String get backupNever;
+
+  /// Settings → Backup: switch of the monthly notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me every month'**
+  String get backupReminder;
+
+  /// Settings → Backup: under Remind me every month.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification to export a new backup'**
+  String get backupReminderHint;
+
+  /// Settings → Backup: the switch is off because every notification is.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Reminders in Notifications to use it'**
+  String get backupReminderOff;
+
+  /// Monthly backup notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Time for a backup'**
+  String get reminderBackupTitle;
+
+  /// Body of the monthly backup notification.
+  ///
+  /// In en, this message translates to:
+  /// **'Export it from Settings in Kakeibo.'**
+  String get reminderBackupBody;
+
+  /// Settings → Backup: replaces the data with a backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Import backup'**
+  String get backupImport;
+
+  /// Settings → Backup: under Import backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Replaces everything in the app with a backup'**
+  String get backupImportHint;
+
+  /// Settings → Backup: saves a table for spreadsheets.
+  ///
+  /// In en, this message translates to:
+  /// **'Export movements to CSV'**
+  String get backupExportCsv;
+
+  /// Settings → Backup: under Export movements to CSV.
+  ///
+  /// In en, this message translates to:
+  /// **'To open them in Excel or Google Sheets. It can\'t be imported back.'**
+  String get backupExportCsvHint;
+
+  /// Snack bar after exporting.
+  ///
+  /// In en, this message translates to:
+  /// **'File saved'**
+  String get backupSaved;
+
+  /// Snack bar after importing a backup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup imported'**
+  String get backupRestored;
+
+  /// Import error.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is not a Kakeibo backup.'**
+  String get backupNotABackup;
+
+  /// Import error.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup comes from a newer version. Update Kakeibo and try again.'**
+  String get backupNewerVersion;
+
+  /// Import error.
+  ///
+  /// In en, this message translates to:
+  /// **'This backup is damaged and can\'t be imported.'**
+  String get backupDamaged;
+
+  /// Import confirmation title.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace everything?'**
+  String get backupReplaceTitle;
+
+  /// Import confirmation: when the backup was made.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup of {date}'**
+  String backupReplaceDate(String date);
+
+  /// Import confirmation: what the backup holds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 movement} other{{count} movements}}'**
+  String backupReplaceMovements(int count);
+
+  /// Import confirmation: what the backup holds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 account} other{{count} accounts}}'**
+  String backupReplaceAccounts(int count);
+
+  /// Import confirmation warning.
+  ///
+  /// In en, this message translates to:
+  /// **'All the movements, accounts and settings you have now will be deleted and replaced with it. If you may need them, cancel and export a backup first.'**
+  String get backupReplaceMessage;
+
+  /// Import confirmation button.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get backupReplaceAction;
 }
 
 class _AppLocalizationsDelegate

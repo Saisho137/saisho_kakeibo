@@ -134,7 +134,7 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).last,
     );
-    await tester.tap(find.text('Repeat the tutorial'));
+    await tap(tester, 'Repeat the tutorial');
     await tester.pumpAndSettle();
     expect(find.text('Welcome to Kakeibo'), findsOneWidget);
     expect(find.byTooltip('History'), findsOneWidget);

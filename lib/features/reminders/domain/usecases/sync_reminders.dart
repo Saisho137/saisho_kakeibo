@@ -69,6 +69,8 @@ class SyncReminders implements UseCase<Future<Result<int>>, LocalDate> {
             currencies: currencies,
             today: today,
             debts: debts,
+            backupReminder: settings.backupReminder,
+            lastBackup: settings.lastBackup,
           );
           await _scheduler.replaceAll(
             reminders,

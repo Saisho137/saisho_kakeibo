@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:saisho_kakeibo/core/database/converters/local_date_converter.dart';
 import 'package:saisho_kakeibo/core/settings/app_settings.dart';
 import 'package:saisho_kakeibo/features/settings/data/datasources/currencies_table.dart';
 
@@ -31,13 +32,18 @@ class SettingsTable extends Table {
 
   TextColumn get balanceFilter => textEnum<BalanceFilter>()();
 
-  IntColumn get backupsToKeep => integer()();
-
   BoolColumn get carryOver => boolean()();
 
   /// Since schema 2. Its default is for those who already used the app:
   /// updating does not interrupt them with the tutorial.
   BoolColumn get tutorialSeen => boolean().withDefault(const Constant(true))();
+
+  /// Since schema 3, like [lastBackup].
+  BoolColumn get backupReminder =>
+      boolean().withDefault(const Constant(false))();
+
+  TextColumn get lastBackup =>
+      text().map(const LocalDateConverter()).nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

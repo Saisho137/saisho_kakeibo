@@ -1387,7 +1387,7 @@
   "@reminderChannelName": {
     "description": "Android notification channel of the reminders."
   },
-  "reminderChannelDescription": "Due days of recurring movements and credit cards.",
+  "reminderChannelDescription": "Due days of recurring movements, credit cards and debts, and the monthly backup.",
   "@reminderChannelDescription": {
     "description": "Android notification channel description."
   },
@@ -2132,5 +2132,125 @@
   "tutorialDoneBody": "Record your first expense now, or explore on your own. This tutorial is always in Settings.",
   "@tutorialDoneBody": {
     "description": "Tutorial step: text. Keep it to two short sentences."
+  },
+  "settingsSectionBackup": "Backup",
+  "@settingsSectionBackup": {
+    "description": "Settings section header."
+  },
+  "backupExport": "Export backup",
+  "@backupExport": {
+    "description": "Settings → Backup: saves everything to a file."
+  },
+  "backupExportHint": "Everything in one file, saved where you choose. It is not encrypted: keep it somewhere private.",
+  "@backupExportHint": {
+    "description": "Settings → Backup: under Export backup."
+  },
+  "backupLast": "Last backup: {date}",
+  "@backupLast": {
+    "description": "Settings → Backup: day of the last backup.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupNever": "No backup yet",
+  "@backupNever": {
+    "description": "Settings → Backup: nothing was exported yet."
+  },
+  "backupReminder": "Remind me every month",
+  "@backupReminder": {
+    "description": "Settings → Backup: switch of the monthly notification."
+  },
+  "backupReminderHint": "A notification to export a new backup",
+  "@backupReminderHint": {
+    "description": "Settings → Backup: under Remind me every month."
+  },
+  "backupReminderOff": "Turn on Reminders in Notifications to use it",
+  "@backupReminderOff": {
+    "description": "Settings → Backup: the switch is off because every notification is."
+  },
+  "reminderBackupTitle": "Time for a backup",
+  "@reminderBackupTitle": {
+    "description": "Monthly backup notification."
+  },
+  "reminderBackupBody": "Export it from Settings in Kakeibo.",
+  "@reminderBackupBody": {
+    "description": "Body of the monthly backup notification."
+  },
+  "backupImport": "Import backup",
+  "@backupImport": {
+    "description": "Settings → Backup: replaces the data with a backup."
+  },
+  "backupImportHint": "Replaces everything in the app with a backup",
+  "@backupImportHint": {
+    "description": "Settings → Backup: under Import backup."
+  },
+  "backupExportCsv": "Export movements to CSV",
+  "@backupExportCsv": {
+    "description": "Settings → Backup: saves a table for spreadsheets."
+  },
+  "backupExportCsvHint": "To open them in Excel or Google Sheets. It can't be imported back.",
+  "@backupExportCsvHint": {
+    "description": "Settings → Backup: under Export movements to CSV."
+  },
+  "backupSaved": "File saved",
+  "@backupSaved": {
+    "description": "Snack bar after exporting."
+  },
+  "backupRestored": "Backup imported",
+  "@backupRestored": {
+    "description": "Snack bar after importing a backup."
+  },
+  "backupNotABackup": "This file is not a Kakeibo backup.",
+  "@backupNotABackup": {
+    "description": "Import error."
+  },
+  "backupNewerVersion": "This backup comes from a newer version. Update Kakeibo and try again.",
+  "@backupNewerVersion": {
+    "description": "Import error."
+  },
+  "backupDamaged": "This backup is damaged and can't be imported.",
+  "@backupDamaged": {
+    "description": "Import error."
+  },
+  "backupReplaceTitle": "Replace everything?",
+  "@backupReplaceTitle": {
+    "description": "Import confirmation title."
+  },
+  "backupReplaceDate": "Backup of {date}",
+  "@backupReplaceDate": {
+    "description": "Import confirmation: when the backup was made.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "backupReplaceMovements": "{count, plural, =1{1 movement} other{{count} movements}}",
+  "@backupReplaceMovements": {
+    "description": "Import confirmation: what the backup holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupReplaceAccounts": "{count, plural, =1{1 account} other{{count} accounts}}",
+  "@backupReplaceAccounts": {
+    "description": "Import confirmation: what the backup holds.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backupReplaceMessage": "All the movements, accounts and settings you have now will be deleted and replaced with it. If you may need them, cancel and export a backup first.",
+  "@backupReplaceMessage": {
+    "description": "Import confirmation warning."
+  },
+  "backupReplaceAction": "Replace",
+  "@backupReplaceAction": {
+    "description": "Import confirmation button."
   }
 }

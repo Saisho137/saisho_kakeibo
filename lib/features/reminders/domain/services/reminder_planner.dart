@@ -17,13 +17,16 @@ import 'package:saisho_kakeibo/features/reminders/domain/entities/reminder.dart'
 /// Decides the reminders to schedule (RF-03, RF-06, RF-09, RT-11): the due
 /// day of each active template with its reminder on, the payment day of
 /// each active credit card, the due day of each open debt I owe and the due
-/// date of each open debt owed to me. Each one is scheduled for its next
-/// days (two by default) from today on, so it still fires if the app is
-/// not opened for a while; a day the month lacks falls on its last day.
+/// date of each open debt owed to me. With its reminder on, a backup is due
+/// every month on the day of the last one, or on day 1 without any (RF-12).
+/// Each one is scheduled for its next days (two by default) from today on,
+/// so it still fires if the app is not opened for a while; a day the month
+/// lacks falls on its last day.
 abstract final class ReminderPlanner {
   static const int recurringIds = 100000;
   static const int cardIds = 200000;
   static const int debtIds = 300000;
+  static const int backupIds = 400000;
 
   static List<Reminder> plan({
     required List<RecurringTemplate> templates,
@@ -33,6 +36,8 @@ abstract final class ReminderPlanner {
     required List<Currency> currencies,
     required LocalDate today,
     List<({Debt debt, DebtStatus status})> debts = const [],
+    bool backupReminder = false,
+    LocalDate? lastBackup,
     int months = 2,
   }) {
     String? money(int? amount, String code) {
@@ -45,12 +50,20 @@ abstract final class ReminderPlanner {
       return '${currency.code} $text';
     }
 
-    List<LocalDate> nextDays(int day) => [
-      for (var k = 0; k <= months; k++)
-        if (_dayIn(today.year, today.month + k, day) case final date
-            when !date.isBefore(today))
-          date,
-    ].take(months).toList();
+    List<LocalDate> nextDays(int day, {LocalDate? from}) {
+      final start = from ?? today;
+      return [
+        for (var k = 0; k <= months; k++)
+          if (_dayIn(start.year, start.month + k, day) case final date
+              when !date.isBefore(start))
+            date,
+      ].take(months).toList();
+    }
+
+    // The day of a backup does not ask for another one.
+    final backupFrom = lastBackup == null || lastBackup.isBefore(today)
+        ? today
+        : lastBackup.addDays(1);
 
     bool active(Account? a) => a != null && !a.isArchived;
 
@@ -100,6 +113,17 @@ abstract final class ReminderPlanner {
               amount: money(status.pending, debt.currencyCode),
             ),
         ],
+      if (backupReminder)
+        for (final (index, date) in nextDays(
+          lastBackup?.day ?? 1,
+          from: backupFrom,
+        ).indexed)
+          Reminder(
+            id: backupIds + index,
+            kind: ReminderKind.backup,
+            name: '',
+            date: date,
+          ),
     ];
   }
 

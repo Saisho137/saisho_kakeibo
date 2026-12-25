@@ -12,7 +12,6 @@ void main() {
             cutoffDay: 1,
             minDaysBetweenPeriods: 60,
             reminderMinutes: 0,
-            backupsToKeep: 5,
           ),
         ),
         isTrue,
@@ -37,8 +36,6 @@ void main() {
         AppSettings(minDaysBetweenPeriods: 61),
         AppSettings(reminderMinutes: -1),
         AppSettings(reminderMinutes: 24 * 60),
-        AppSettings(backupsToKeep: 2),
-        AppSettings(backupsToKeep: 6),
       ];
 
       for (final settings in invalid) {
