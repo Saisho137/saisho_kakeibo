@@ -10,7 +10,10 @@ import 'package:saisho_kakeibo/l10n/l10n.dart';
 /// ⋮ panel: the app's screens, as wide as their names instead of a full
 /// drawer's width.
 class NavigationMenu extends StatelessWidget {
-  const new({super.key});
+  const new({this.itemKeys = const {}, super.key});
+
+  /// Find an item on screen by its route, such as for the tutorial.
+  final Map<String, Key> itemKeys;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +37,7 @@ class NavigationMenu extends StatelessWidget {
           children: [
             for (final (icon, title, route) in items)
               ListTile(
+                key: itemKeys[route],
                 leading: Icon(icon),
                 title: Text(title, maxLines: 1),
                 onTap: () {

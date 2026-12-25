@@ -160,6 +160,13 @@ class SettingsView extends StatelessWidget {
                   ),
                   onTap: () => _pickReminderTime(context, settings),
                 ),
+                SectionHeader(l10n.settingsSectionHelp),
+                ListTile(
+                  leading: const Icon(Icons.school_outlined),
+                  title: Text(l10n.settingsTutorial),
+                  subtitle: Text(l10n.settingsTutorialHint),
+                  onTap: () => _repeatTutorial(context),
+                ),
                 SectionHeader(l10n.settingsSectionAbout),
                 ListTile(
                   title: Text(l10n.settingsVersion),
@@ -176,6 +183,15 @@ class SettingsView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// The Home shows the tutorial while it is unseen.
+  static Future<void> _repeatTutorial(BuildContext context) async {
+    final router = GoRouter.of(context);
+    await context.read<SettingsCubit>().update(
+      (s) => s.copyWith(tutorialSeen: false),
+    );
+    router.go(AppRoutes.home);
   }
 
   static TimeOfDay _timeOf(int minutes) =>

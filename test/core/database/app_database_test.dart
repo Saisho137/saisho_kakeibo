@@ -16,8 +16,8 @@ void main() {
       expect(result.read<int>('foreign_keys'), 1);
     });
 
-    test('starts at schema version 1', () {
-      expect(db.schemaVersion, 1);
+    test('is at schema version 2', () {
+      expect(db.schemaVersion, 2);
     });
   });
 }

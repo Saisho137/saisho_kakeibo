@@ -35,6 +35,10 @@ class SettingsTable extends Table {
 
   BoolColumn get carryOver => boolean()();
 
+  /// Since schema 2. Its default is for those who already used the app:
+  /// updating does not interrupt them with the tutorial.
+  BoolColumn get tutorialSeen => boolean().withDefault(const Constant(true))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

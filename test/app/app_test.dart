@@ -35,6 +35,7 @@ void main() {
       appInfo: const AppInfo(version: '0.1.0', buildNumber: '1'),
       reminderScheduler: reminders,
     );
+    await skipTutorial();
   });
 
   tearDown(getIt.reset);

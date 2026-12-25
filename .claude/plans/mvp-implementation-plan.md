@@ -269,6 +269,13 @@ El estado actual (antes de Google) es usable. Se publica como beta gratuita y de
 - [x] Manual de usuario en `docs/user-manual.md`, base del tutorial inicial (FA-08). No menciona las secciones *Advanced* de Settings.
 - [x] Versión `0.3.0+3`, publicada en GitHub Releases con los dos APK firmados.
 
+## Fase 10m — Tutorial inicial (FA-08)
+
+- [x] Recorrido sobre el Home real: bienvenida, 9 pasos con foco y un cierre que invita a registrar el primer gasto. *Next* pasa cualquier paso, *Skip tutorial* sale de todo y el atrás del sistema vuelve al paso anterior. No crea datos.
+- [x] Implementación propia en `features/tutorial`, sin librería: `showcaseview` y `tutorial_coach_mark` usan `flutter/material.dart`, cuyo `Theme` no es el de `material_ui`, y no atienden la opción de quitar animaciones.
+- [x] Esquema 2: `settings.tutorial_seen`. Quien actualiza queda con el tutorial visto; una base nueva empieza sin verlo. Migración con prueba, verificada en un emulador sobre la 0.3.0 publicada.
+- [x] Settings → Help → *Repeat the tutorial*.
+
 ## Fase 11 — Google Sign-In y respaldo en Drive
 
 Lo último del MVP (RF-12, RT-09).
@@ -302,4 +309,4 @@ Seguimiento detallado en la nota *Stack técnico* del vault, sección "Pendiente
 
 ## Fuera del MVP (no planificado aquí)
 
-FA-01 extractos de Bancolombia · FA-02 sincronizar con Google Sheets · FA-03 importar CSV de Monefy · FA-04 bloqueo con biometría · FA-05 internacionalización · FA-06 comprobantes adjuntos · FA-07 agregar o quitar pilares · FA-08 tutorial inicial.
+FA-01 extractos de Bancolombia · FA-02 sincronizar con Google Sheets · FA-03 importar CSV de Monefy · FA-04 bloqueo con biometría · FA-05 internacionalización · FA-06 comprobantes adjuntos · FA-07 agregar o quitar pilares.

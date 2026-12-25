@@ -19,6 +19,7 @@ import 'package:saisho_kakeibo/features/home/presentation/widgets/quick_menu.dar
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/periods/domain/entities/period.dart';
 import 'package:saisho_kakeibo/features/periods/presentation/widgets/period_page_view.dart';
+import 'package:saisho_kakeibo/features/tutorial/presentation/widgets/home_tutorial.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
 /// The Home: one period per page with its donut and totals, then the
@@ -43,6 +44,16 @@ class HomeView extends StatelessWidget {
   const new({super.key});
 
   @override
+  Widget build(BuildContext context) =>
+      HomeTutorial(builder: (context, keys) => _HomeScaffold(keys: keys));
+}
+
+class _HomeScaffold extends StatelessWidget {
+  const new({required this.keys});
+
+  final HomeTutorialKeys keys;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final selected = context.select<HistorySelectionCubit, Movement?>(
@@ -61,8 +72,9 @@ class HomeView extends StatelessWidget {
           final balance = period == null ? null : state.balanceOf(period);
           final index = period == null ? 0 : state.periods.indexOf(period);
           return Scaffold(
+            key: keys.scaffold,
             drawer: const QuickMenu(),
-            endDrawer: const NavigationMenu(),
+            endDrawer: NavigationMenu(itemKeys: keys.menuItems),
             // A movement held down in the history turns the bar into its
             // actions, as in Monefy.
             appBar: selected == null
@@ -79,6 +91,7 @@ class HomeView extends StatelessWidget {
                     actions: [
                       Builder(
                         builder: (context) => IconButton(
+                          key: keys.menu,
                           tooltip: l10n.homeNavigationTooltip,
                           icon: const Icon(Icons.more_vert_rounded),
                           onPressed: () => Scaffold.of(context).openEndDrawer(),
@@ -103,6 +116,8 @@ class HomeView extends StatelessWidget {
                   children: [
                     Expanded(
                       child: HistoryPanel(
+                        key: keys.history,
+                        balanceKey: keys.balance,
                         balance: balance.balance,
                         currency: currency,
                         periods: state.periods,
@@ -116,6 +131,8 @@ class HomeView extends StatelessWidget {
                             state.settings?.periodType,
                             state.settings?.cutoffDay,
                           )),
+                          stripKey: keys.period,
+                          pagesKey: keys.chart,
                           periods: state.periods,
                           initialIndex: state.currentIndex,
                           index: index,
@@ -131,7 +148,7 @@ class HomeView extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const HomeActions(),
+                    HomeActions(key: keys.movements),
                   ],
                 ),
               _ => Center(child: Text(l10n.genericError)),

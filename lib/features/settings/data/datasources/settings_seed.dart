@@ -22,10 +22,13 @@ abstract final class SettingsSeed {
     ),
   ];
 
+  /// The defaults, with the tutorial still to be seen.
+  static const AppSettings settings = AppSettings(tutorialSeen: false);
+
   static Future<void> insert(AppDatabase db) async {
     for (final currency in currencies) {
       await db.currencyDao.insertCurrency(currency.toCompanion());
     }
-    await db.settingsDao.write(const AppSettings().toCompanion());
+    await db.settingsDao.write(settings.toCompanion());
   }
 }
