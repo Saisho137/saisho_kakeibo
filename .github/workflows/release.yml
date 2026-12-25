@@ -1,0 +1,133 @@
+name: Release
+
+# Every push to main whose version has no tag yet leaves a draft release with
+# the signed APKs. Publishing the draft by hand, once tried on a phone, creates
+# the tag; until then, each push replaces it, so it always matches main.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      pending: ${{ steps.version.outputs.pending }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The tags, to know what is already published
+          fetch-depth: 0
+
+      - id: version
+        run: |
+          read_pubspec() { sed -n 's/^version: //p'; }
+          full=$(read_pubspec < pubspec.yaml)
+          version=${full%%+*}
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" > /dev/null; then
+            echo "v$version is already published" >> "$GITHUB_STEP_SUMMARY"
+            echo "pending=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Android rejects an update whose build number does not grow
+          last=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          if [ -n "$last" ]; then
+            previous=$(git show "$last:pubspec.yaml" | read_pubspec)
+            if [ "${full##*+}" -le "${previous##*+}" ]; then
+              echo "::error file=pubspec.yaml::Build number ${full##*+} must be greater than ${previous##*+}, the one of $last"
+              exit 1
+            fi
+          fi
+          sh tool/release_notes.sh > /dev/null
+          echo "pending=true" >> "$GITHUB_OUTPUT"
+
+  apk:
+    name: APK · Sign · Draft release
+    needs: version
+    if: needs.version.outputs.pending == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # Holds the signing key, and only main can use it
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # No cache here: nothing another run stored can end up in a release
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: "3.50.0"
+          channel: stable
+          cache: false
+
+      # Before the key is on disk
+      - run: flutter pub get --enforce-lockfile
+
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::The release environment has no ANDROID_KEYSTORE_BASE64 or ANDROID_KEYSTORE_PASSWORD"
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          {
+            printf 'storeFile=%s\n' "$RUNNER_TEMP/release.jks"
+            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'keyAlias=kakeibo\n'
+            printf 'keyPassword=%s\n' "$KEYSTORE_PASSWORD"
+          } > android/key.properties
+
+      - run: make build-apk
+
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" android/key.properties
+
+      - run: sh tool/verify_apk.sh build/release/*.apk
+
+      # Public proof that these files were built here, from this commit
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: build/release/*.apk
+
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sh tool/release_notes.sh > "$RUNNER_TEMP/notes.md"
+          tag="v$VERSION"
+          # Only a draft can be here: a published version has its tag
+          if [ "$(gh release view "$tag" --json isDraft --jq .isDraft 2> /dev/null)" = "true" ]; then
+            gh release delete "$tag" --yes
+          fi
+          gh release create "$tag" build/release/*.apk --draft --target "$GITHUB_SHA" \
+            --title "Kakeibo $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          echo "Draft of $tag ready: try its APK on a phone and publish it from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases" >> "$GITHUB_STEP_SUMMARY"

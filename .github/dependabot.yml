@@ -4,6 +4,10 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Skips versions published in the last days: compromised packages are
+    # usually withdrawn within hours
+    cooldown:
+      default-days: 2
     groups:
       dart-dependencies:
         patterns: ["*"]
@@ -11,3 +15,5 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 2
