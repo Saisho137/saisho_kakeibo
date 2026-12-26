@@ -476,7 +476,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryNoPillar => 'No pillar';
 
   @override
-  String get categoryDebtPillar => 'Debt\'s pillar';
+  String get categoryDebtPillar => 'By category';
 
   @override
   String get categoryNewTooltip => 'New category';
@@ -524,7 +524,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryDebtPillarHint =>
-      'Each payment takes the pillar of the debt it pays.';
+      'Each payment counts in the category you choose for it, and in its pillar.';
 
   @override
   String get categoryNoPillarHint =>
@@ -964,6 +964,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get historyDebtPaymentsHint => 'Already counted above';
+
+  @override
   String get recurringTitle => 'Recurring';
 
   @override
@@ -1012,6 +1015,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recurringCategory => 'Category';
+
+  @override
+  String get recurringPaysDebt => 'Pays a debt';
+
+  @override
+  String get recurringPaysDebtHint =>
+      'It lowers the debt, and stops when it is paid off.';
 
   @override
   String get recurringDueDay => 'Due day';
@@ -1203,12 +1213,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'What is left according to the bank, or what was agreed.';
 
   @override
-  String get debtPillar => 'Pillar';
-
-  @override
-  String get debtPillarHint => 'Its payments count in this pillar.';
-
-  @override
   String get debtInstallment => 'Installment (optional)';
 
   @override
@@ -1241,13 +1245,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debtErrorPending => 'Enter a valid amount.';
 
   @override
-  String get debtErrorPillar => 'Pick a pillar.';
-
-  @override
   String get debtErrorInstallment => 'Enter an installment above zero.';
 
   @override
   String get movementDebt => 'Debt';
+
+  @override
+  String get movementNoDebts => 'No open debts yet: add one';
+
+  @override
+  String get movementLeaveDebtPayment => 'Not a debt payment';
+
+  @override
+  String get movementPickPaidCategory => 'What is this payment for?';
 
   @override
   String get movementNewDebt => 'New debt';
@@ -1275,12 +1285,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get movementDebtPendingHint =>
       'What you owe in total; the amount received when empty.';
-
-  @override
-  String get movementDebtPillar => 'Pillar';
-
-  @override
-  String get movementErrorDebtPillar => 'Pick a pillar.';
 
   @override
   String get debtPay => 'Pay';
@@ -1472,6 +1476,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get entryAddCategory => 'Add';
+
+  @override
+  String get entryDebtPaymentHint => 'Pick the debt, then what it is for';
 
   @override
   String get movementPickToSave => 'Choose a category to save';

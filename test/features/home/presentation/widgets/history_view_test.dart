@@ -240,6 +240,44 @@ void main() {
       expect(find.text('No movements in this period.'), findsOneWidget);
     });
 
+    testWidgets('debt payments show apart, adding nothing', (tester) async {
+      when(() => cubit.state).thenReturn(
+        ready.copyWith(
+          categories: [
+            ...ready.categories!,
+            category(
+              id: 20,
+              name: 'Debt payment',
+              role: CategoryRole.debtPayment,
+            ),
+          ],
+          movements: [
+            movement(id: 1, categoryId: 10, amount: 625, date: today),
+            movement(
+              id: 2,
+              categoryId: 11,
+              amount: 375,
+              date: today,
+              note: 'Installment',
+            ).copyWith(debtId: 1),
+          ],
+        ),
+      );
+      await open(tester, categoryType: MovementType.expense);
+
+      expect(find.text('Debt payment'), findsOneWidget);
+      expect(find.text('Already counted above'), findsOneWidget);
+      expect(find.text('37% of Expenses'), findsOneWidget);
+      expect(find.text('COP 375'), findsNWidgets(2));
+
+      // The same payment, in its category and in the line.
+      await tester.tap(find.text('Debt payment'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Car'));
+      await tester.pumpAndSettle();
+      expect(find.text('Installment'), findsNWidgets(2));
+    });
+
     testWidgets('the carry over opens the period', (tester) async {
       // What the Balance's cash held before the period, with nothing in
       // it yet.

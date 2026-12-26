@@ -100,8 +100,12 @@ class SaveMovement implements UseCase<Future<Result<int>>, SaveMovementParams> {
     if (newlyUsed(account) || newlyUsed(toAccount)) {
       return const Err(ValidationFailure('Archived accounts take no more.'));
     }
-    final role = categories.byId(movement.categoryId)!.role;
-    final debtType = DebtRules.typeFor(role);
+    final category = categories.byId(movement.categoryId)!;
+    final role = category.role;
+    final debtType = DebtRules.typeOf(
+      category,
+      paysDebt: params.debt is ExistingDebt,
+    );
     var toSave = movement.copyWith(payeeId: null, debtId: null);
     var savePayee = payee;
     int? createdDebt;
@@ -122,13 +126,11 @@ class SaveMovement implements UseCase<Future<Result<int>>, SaveMovementParams> {
           }
           toSave = toSave.copyWith(debtId: id, payeeId: debt.payeeId);
           savePayee = null;
-        case NewDebt(:final pillarId, :final initialPending)
-            when DebtRules.createsDebt(role):
+        case NewDebt(:final initialPending) when DebtRules.createsDebt(role):
           if (payee == null) {
             return const Err(ValidationFailure('A new debt needs a payee.'));
           }
           final iOwe = debtType == DebtType.iOwe;
-          final category = categories.byId(movement.categoryId)!;
           final debt = DebtRules.normalize(
             Debt(
               type: debtType,
@@ -138,7 +140,6 @@ class SaveMovement implements UseCase<Future<Result<int>>, SaveMovementParams> {
               payeeId: 0,
               currencyCode: account!.currencyCode,
               initialPending: iOwe ? initialPending ?? movement.amount : 0,
-              pillarId: pillarId,
               createdOn: movement.date,
             ),
           );

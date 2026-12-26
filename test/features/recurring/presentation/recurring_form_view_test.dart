@@ -68,6 +68,14 @@ void main() {
   }
 
   group('RecurringFormView', () {
+    testWidgets('an expense can pay a debt', (tester) async {
+      await pumpView(tester);
+      await tester.ensureVisible(find.text('Pays a debt'));
+      await tester.tap(find.text('Pays a debt'));
+      verify(() => cubit.payingDebtChanged(value: any(named: 'value')))
+          .called(1);
+    });
+
     testWidgets('a debt payment picks its debt instead of a payee', (
       tester,
     ) async {

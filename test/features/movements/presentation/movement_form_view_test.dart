@@ -467,6 +467,30 @@ void main() {
       verify(() => cubit.showKeypad()).called(1);
     });
 
+    testWidgets('Debt payment goes first, across the grid', (tester) async {
+      when(() => cubit.state).thenReturn(picking);
+      await pumpView(tester);
+
+      expect(
+        tester.getTopLeft(find.text('Debt payment')).dy,
+        lessThan(tester.getTopLeft(find.text('Eating out')).dy),
+      );
+      await tester.tap(find.text('Debt payment'));
+      verify(() => cubit.debtPaymentPicked()).called(1);
+    });
+
+    testWidgets('a payment only picks what it is for', (tester) async {
+      when(() => cubit.state).thenReturn(picking.copyWith(payingDebt: true));
+      await pumpView(tester);
+
+      expect(find.text('What is this payment for?'), findsOneWidget);
+      expect(find.text('Debt payment'), findsNothing);
+      await tester.tap(find.text('Car'));
+      verify(() => cubit.categoryPicked(11)).called(1);
+      await tester.binding.handlePopRoute();
+      verify(() => cubit.showKeypad()).called(1);
+    });
+
     testWidgets('the search finds payees and debts', (tester) async {
       when(() => cubit.state).thenReturn(picking);
       when(() => grid.state).thenReturn(grid.state.copyWith(query: 'o'));
@@ -474,7 +498,7 @@ void main() {
       await pumpView(tester);
 
       await tester.tap(find.text('Mortgage'));
-      verify(() => cubit.debtPicked(categoryId: 15, debtId: 4)).called(1);
+      verify(() => cubit.debtPicked(4)).called(1);
       expect(find.text('Add'), findsNothing);
     });
 
@@ -574,12 +598,8 @@ void main() {
           type: MovementType.income,
           categoryId: 13,
           categories: [loanReceived],
-          pillars: const [survival],
           showErrors: true,
-          errors: const {
-            MovementError.missingDebt,
-            MovementError.missingDebtPillar,
-          },
+          errors: const {MovementError.missingDebt},
         ),
       );
       await pumpView(tester);
@@ -587,21 +607,14 @@ void main() {
       expect(find.text('Debt'), findsNothing);
       expect(find.text('Entity'), findsNothing);
       expect(find.text("Enter the debt's name."), findsOneWidget);
-      expect(find.text('Pick a pillar.'), findsOneWidget);
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Debt name'),
         'Car loan',
       );
       await tester.enterText(find.byKey(const ValueKey('debtPending')), '7000');
-      await tester.ensureVisible(find.text('Pillar'));
-      await tester.tap(find.text('Pillar'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(survival.name).last);
-      await tester.pumpAndSettle();
 
       verify(() => cubit.payeeChanged('Car loan')).called(1);
       verify(() => cubit.debtPendingChanged('7000')).called(1);
-      verify(() => cubit.debtPillarChanged(survival.id)).called(1);
     });
 
     testWidgets('a new loan given asks who it is with', (tester) async {
@@ -616,6 +629,24 @@ void main() {
       );
       await pumpView(tester);
       expect(find.text('Enter who it is with.'), findsOneWidget);
+    });
+
+    testWidgets('a payment picks, adds or leaves its debt', (tester) async {
+      when(() => cubit.isClosed).thenReturn(false);
+      when(() => cubit.debtAdded()).thenAnswer((_) async {});
+      when(() => router.push<Object?>(any())).thenAnswer((_) async => null);
+      when(() => cubit.state).thenReturn(ready.copyWith(payingDebt: true));
+      await pumpView(tester);
+
+      expect(find.text('Entity'), findsNothing);
+      expect(find.text('No open debts yet: add one'), findsOneWidget);
+      await tester.tap(find.byTooltip('New debt'));
+      await tester.pump();
+      verify(() => router.push<Object?>('/debts/new?type=iOwe')).called(1);
+      verify(() => cubit.debtAdded()).called(1);
+
+      await tester.tap(find.byTooltip('Not a debt payment'));
+      verify(() => cubit.debtPaymentLeft()).called(1);
     });
 
     testWidgets('a payment without a debt asks for one', (tester) async {

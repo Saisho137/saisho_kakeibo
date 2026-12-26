@@ -4,6 +4,7 @@ import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart
 import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/rules/debt_rules.dart';
 
+import '../../../helpers/category_fixtures.dart';
 import '../../../helpers/debt_fixtures.dart';
 
 void main() {
@@ -33,18 +34,11 @@ void main() {
       expect(DebtRules.validate(debt()), isEmpty);
       expect(
         DebtRules.validate(
-          debt(
-            name: ' ',
-            initialPending: -1,
-            pillarId: null,
-            installment: 0,
-            dueDay: 32,
-          ),
+          debt(name: ' ', initialPending: -1, installment: 0, dueDay: 32),
         ),
         {
           DebtError.emptyName,
           DebtError.invalidPending,
-          DebtError.missingPillar,
           DebtError.invalidInstallment,
           DebtError.invalidDueDay,
         },
@@ -54,6 +48,32 @@ void main() {
         DebtRules.validate(debt(type: DebtType.owedToMe, installment: 5)),
         isEmpty,
       );
+    });
+
+    test('an expense of any category can pay a debt I owe', () {
+      final food = category(id: 1);
+      expect(DebtRules.typeOf(food, paysDebt: true), DebtType.iOwe);
+      expect(DebtRules.typeOf(food, paysDebt: false), isNull);
+      expect(DebtRules.typeOf(null, paysDebt: true), DebtType.iOwe);
+      expect(
+        DebtRules.typeOf(
+          category(id: 2, type: CategoryType.income),
+          paysDebt: true,
+        ),
+        isNull,
+      );
+      // The loans keep their own type.
+      expect(
+        DebtRules.typeOf(
+          category(id: 3, role: CategoryRole.loanGiven),
+          paysDebt: true,
+        ),
+        DebtType.owedToMe,
+      );
+    });
+
+    test('a debt I owe needs no pillar', () {
+      expect(DebtRules.validate(debt(pillarId: null)), isEmpty);
     });
 
     test('each debt category works with its type of debt', () {

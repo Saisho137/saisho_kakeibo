@@ -9,8 +9,6 @@ import 'package:saisho_kakeibo/core/usecase/usecase.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/entities/account.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/usecases/watch_account_balances.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/usecases/watch_accounts.dart';
-import 'package:saisho_kakeibo/features/categories/domain/entities/pillar.dart';
-import 'package:saisho_kakeibo/features/categories/domain/usecases/watch_pillars.dart';
 import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/services/debt_status.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/watch_debts.dart';
@@ -30,7 +28,6 @@ class DebtsCubit extends Cubit<DebtsState> {
     required this._watchMovements,
     required this._watchAccounts,
     required this._watchBalances,
-    required this._watchPillars,
     required this._watchCurrencies,
     required this._watchSettings,
   }) : super(const DebtsState());
@@ -39,7 +36,6 @@ class DebtsCubit extends Cubit<DebtsState> {
   final WatchMovements _watchMovements;
   final WatchAccounts _watchAccounts;
   final WatchAccountBalances _watchBalances;
-  final WatchPillars _watchPillars;
   final WatchCurrencies _watchCurrencies;
   final WatchSettings _watchSettings;
   final List<StreamSubscription<Object>> _subscriptions = [];
@@ -64,10 +60,6 @@ class DebtsCubit extends Cubit<DebtsState> {
         (balances) => _received(state.copyWith(balances: balances)),
         onError: _failed,
       ),
-      _watchPillars(const NoParams()).listen(
-        (pillars) => _received(state.copyWith(pillars: pillars)),
-        onError: _failed,
-      ),
       _watchCurrencies(const NoParams()).listen(
         (currencies) => _received(state.copyWith(currencies: currencies)),
         onError: _failed,
@@ -88,7 +80,6 @@ class DebtsCubit extends Cubit<DebtsState> {
         next.movements != null &&
         next.accounts != null &&
         next.balances != null &&
-        next.pillars != null &&
         next.currencies.isNotEmpty &&
         next.settings != null;
     emit(ready ? next.copyWith(status: DebtsStatus.success) : next);

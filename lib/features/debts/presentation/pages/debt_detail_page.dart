@@ -152,7 +152,6 @@ class _Detail extends StatelessWidget {
     final dueDay = debt.dueDay;
     final dueDate = debt.dueDate;
     final details = [
-      ?state.pillar?.name,
       if (dueDay != null) l10n.debtsDueDay(dueDay),
       if (dueDate != null)
         l10n.debtsDueDate(
@@ -208,22 +207,20 @@ class _Detail extends StatelessWidget {
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
-              if (state.paymentCategory case final category?)
-                FilledButton.icon(
-                  icon: Icon(
-                    debt.iOwe ? Icons.payments_rounded : Icons.savings_rounded,
-                  ),
-                  label: Text(debt.iOwe ? l10n.debtPay : l10n.debtCollect),
-                  // "Pay" opens the payment with this debt and its
-                  // installment (RF-09).
-                  onPressed: () => context.push(
-                    AppRoutes.newMovement(
-                      debt.iOwe ? MovementType.expense : MovementType.income,
-                      categoryId: category.id,
-                      debtId: debt.id,
-                    ),
+              FilledButton.icon(
+                icon: Icon(
+                  debt.iOwe ? Icons.payments_rounded : Icons.savings_rounded,
+                ),
+                label: Text(debt.iOwe ? l10n.debtPay : l10n.debtCollect),
+                // "Pay" opens the payment with this debt and its
+                // installment (RF-09).
+                onPressed: () => context.push(
+                  AppRoutes.newMovement(
+                    debt.iOwe ? MovementType.expense : MovementType.income,
+                    debtId: debt.id,
                   ),
                 ),
+              ),
               OutlinedButton.icon(
                 icon: const Icon(Icons.tune_rounded),
                 label: Text(l10n.debtEditPending),

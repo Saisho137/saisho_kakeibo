@@ -14,7 +14,6 @@ abstract class DebtDetailState with _$DebtDetailState {
     List<Account>? accounts,
     List<Category>? categories,
     List<Payee>? payees,
-    List<Pillar>? pillars,
     @Default(<Currency>[]) List<Currency> currencies,
 
     /// Last failure of an action, shown once by the UI.
@@ -42,18 +41,9 @@ abstract class DebtDetailState with _$DebtDetailState {
 
   Payee? payeeOf(int? id) => payees?.where((p) => p.id == id).firstOrNull;
 
-  Pillar? get pillar =>
-      pillars?.where((p) => p.id == debt?.pillarId).firstOrNull;
-
   Category? categoryOf(Movement m) => categories?.byId(m.categoryId);
 
   Account? accountById(int? id) => accounts?.byId(id);
-
-  /// Category of a payment of this debt: Debt payment for what I owe,
-  /// Loan repaid for what I am owed (RF-09).
-  Category? get paymentCategory => categories?.byRole(
-    debt?.iOwe ?? true ? CategoryRole.debtPayment : CategoryRole.loanRepaid,
-  );
 
   /// A debt only goes away while nothing references it.
   bool get canDelete =>

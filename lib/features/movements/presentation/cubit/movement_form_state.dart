@@ -36,9 +36,15 @@ abstract class MovementFormState with _$MovementFormState {
     @Default(<Currency>[]) List<Currency> currencies,
     @Default(<Payee>[]) List<Payee> payees,
 
-    /// Every debt with its status, and the pillars a new debt can take.
+    /// Every debt with its status.
     @Default(<DebtWithStatus>[]) List<DebtWithStatus> debts,
-    @Default(<Pillar>[]) List<Pillar> pillars,
+
+    /// The expense pays a debt I owe (the grid's Debt payment, RF-09): it
+    /// asks for the debt instead of the payee, and for its own category.
+    @Default(false) bool payingDebt,
+
+    /// Whether the user picked the category; then the debt no longer does.
+    @Default(false) bool categoryTouched,
 
     /// The debt picked; `null` with [newDebt] or before picking.
     int? debtId,
@@ -48,9 +54,6 @@ abstract class MovementFormState with _$MovementFormState {
 
     /// Whether the user picked the debt; then the payee no longer does.
     @Default(false) bool debtTouched,
-
-    /// Pillar of the debt a loan received creates.
-    int? debtPillarId,
 
     /// What a loan received leaves pending; the amount when empty.
     @Default('') String debtPendingText,
@@ -106,24 +109,24 @@ abstract class MovementFormState with _$MovementFormState {
       if (!a.isArchived || a.id == original?.accountId) a,
   ];
 
-  /// Active categories of the movement's type, plus the stored one.
+  /// Active categories of the movement's type, plus the stored one. Debt
+  /// payment is not one of them but a way to record an expense.
   List<Category> get categoryOptions {
     final categoryType = type == MovementType.income
         ? CategoryType.income
         : CategoryType.expense;
     return [
       for (final c in categories)
-        if (c.type == categoryType && !c.isArchived ||
+        if (c.type == categoryType &&
+                !c.isArchived &&
+                c.role != CategoryRole.debtPayment ||
             c.id == original?.categoryId)
           c,
     ];
   }
 
-  /// Type of the debt the category works with, if any (RF-09).
-  DebtType? get debtType {
-    final role = category?.role;
-    return role == null ? null : DebtRules.typeFor(role);
-  }
+  /// Type of the debt the movement works with, if any (RF-09).
+  DebtType? get debtType => DebtRules.typeOf(category, paysDebt: payingDebt);
 
   /// A loan received always creates its debt; it shows no picker.
   bool get alwaysNewDebt =>
@@ -166,7 +169,7 @@ abstract class MovementFormState with _$MovementFormState {
       final pending = debtPendingText.trim().isEmpty
           ? null
           : AmountParser.parse(debtPendingText, format);
-      return NewDebt(pillarId: debtPillarId, initialPending: pending);
+      return NewDebt(initialPending: pending);
     }
     final id = debtId;
     return id == null ? null : ExistingDebt(id);

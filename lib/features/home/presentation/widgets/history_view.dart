@@ -54,8 +54,11 @@ class _HistoryViewState extends State<HistoryView> {
   /// Days folded in the view by day.
   final Set<LocalDate> _collapsed = {};
 
-  /// Categories unfolded in the view by category.
+  /// Categories unfolded in the view by category, and [_debtPayments].
   final Set<int> _expanded = {};
+
+  /// Stands for the Debt payments line among the categories' ids.
+  static const int _debtPayments = -1;
 
   @override
   Widget build(BuildContext context) {
@@ -196,6 +199,34 @@ class _HistoryViewState extends State<HistoryView> {
             typeName,
           ),
         ),
+      if (_type == MovementType.expense)
+        ..._debtPaymentLine(context, state, period, currency),
+    ];
+  }
+
+  /// What the period's expenses paid to debts, which the categories above
+  /// already hold: it adds nothing to them (RF-09).
+  List<Widget> _debtPaymentLine(
+    BuildContext context,
+    HomeState state,
+    Period period,
+    Currency currency,
+  ) {
+    final payments = state.debtPaymentsOf(period);
+    final category = state.categories?.byRole(CategoryRole.debtPayment);
+    if (payments.isEmpty || category == null) return const [];
+    return [
+      const Divider(),
+      ..._group(
+        context,
+        state,
+        category,
+        payments,
+        currency,
+        id: _debtPayments,
+        amount: payments.fold(0, (sum, e) => sum + e.movement.amount),
+        share: context.l10n.historyDebtPaymentsHint,
+      ),
     ];
   }
 
@@ -207,11 +238,13 @@ class _HistoryViewState extends State<HistoryView> {
     Currency currency, {
     required int amount,
     required String share,
+    int? id,
   }) {
-    final expanded = _expanded.contains(category.id);
+    final group = id ?? category.id;
+    final expanded = _expanded.contains(group);
     return [
       _CategoryHeader(
-        key: ValueKey(category.id),
+        key: ValueKey(('category', group)),
         category: category,
         count: entries.length,
         share: share,
@@ -219,14 +252,12 @@ class _HistoryViewState extends State<HistoryView> {
         currency: currency,
         expanded: expanded,
         onTap: () => setState(
-          () => expanded
-              ? _expanded.remove(category.id)
-              : _expanded.add(category.id),
+          () => expanded ? _expanded.remove(group) : _expanded.add(group),
         ),
       ),
       if (expanded)
         for (final entry in entries)
-          _tile(context, state, entry, currency, grouped: true),
+          _tile(context, state, entry, currency, group: group),
     ];
   }
 
@@ -240,7 +271,7 @@ class _HistoryViewState extends State<HistoryView> {
     HomeState state,
     ({Movement movement, int accountId}) entry,
     Currency currency, {
-    bool grouped = false,
+    int? group,
   }) {
     final (:movement, :accountId) = entry;
     final accounts = state.accounts ?? const [];
@@ -269,9 +300,9 @@ class _HistoryViewState extends State<HistoryView> {
       );
     }
 
-    return grouped
+    return group != null
         ? _GroupedTile(
-            key: ValueKey(movement.id),
+            key: ValueKey((group, movement.id)),
             movement: movement,
             details: movementDetails(
               context,

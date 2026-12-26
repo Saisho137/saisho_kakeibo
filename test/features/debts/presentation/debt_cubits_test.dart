@@ -13,9 +13,7 @@ import 'package:saisho_kakeibo/core/usecase/usecase.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/entities/account.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/usecases/watch_account_balances.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/usecases/watch_accounts.dart';
-import 'package:saisho_kakeibo/features/categories/domain/usecases/get_pillars.dart';
 import 'package:saisho_kakeibo/features/categories/domain/usecases/watch_categories.dart';
-import 'package:saisho_kakeibo/features/categories/domain/usecases/watch_pillars.dart';
 import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/repositories/debt_repository.dart';
 import 'package:saisho_kakeibo/features/debts/domain/rules/debt_rules.dart';
@@ -36,7 +34,6 @@ import 'package:saisho_kakeibo/features/settings/domain/usecases/watch_currencie
 import 'package:saisho_kakeibo/features/settings/domain/usecases/watch_settings.dart';
 
 import '../../../helpers/account_fixtures.dart';
-import '../../../helpers/category_fixtures.dart';
 import '../../../helpers/debt_fixtures.dart';
 import '../../../helpers/movement_fixtures.dart';
 
@@ -50,8 +47,6 @@ class _WatchBalances extends Mock implements WatchAccountBalances;
 
 class _WatchPayees extends Mock implements WatchPayees;
 
-class _WatchPillars extends Mock implements WatchPillars;
-
 class _WatchCurrencies extends Mock implements WatchCurrencies;
 
 class _WatchSettings extends Mock implements WatchSettings;
@@ -63,8 +58,6 @@ class _EditPending extends Mock implements EditDebtPending;
 class _Delete extends Mock implements DeleteDebt;
 
 class _GetDebt extends Mock implements GetDebt;
-
-class _GetPillars extends Mock implements GetPillars;
 
 class _GetCurrencies extends Mock implements GetCurrencies;
 
@@ -94,7 +87,6 @@ void main() {
   late _WatchAccounts watchAccounts;
   late _WatchBalances watchBalances;
   late _WatchPayees watchPayees;
-  late _WatchPillars watchPillars;
   late _WatchCurrencies watchCurrencies;
   late _WatchSettings watchSettings;
   late _WatchCategories watchCategories;
@@ -111,7 +103,6 @@ void main() {
     watchAccounts = _WatchAccounts();
     watchBalances = _WatchBalances();
     watchPayees = _WatchPayees();
-    watchPillars = _WatchPillars();
     watchCurrencies = _WatchCurrencies();
     watchSettings = _WatchSettings();
     watchCategories = _WatchCategories();
@@ -124,7 +115,6 @@ void main() {
     when(() => watchBalances(any())).thenAnswer((_) => Stream.value({7: -900}));
     when(() => watchPayees(any()))
         .thenAnswer((_) => Stream.value([bancolombia]));
-    when(() => watchPillars(any())).thenAnswer((_) => Stream.value(pillars));
     when(() => watchCurrencies(any()))
         .thenAnswer((_) => Stream.value([cop, usd]));
     when(() => watchSettings(any()))
@@ -138,7 +128,6 @@ void main() {
       watchMovements: watchMovements,
       watchAccounts: watchAccounts,
       watchBalances: watchBalances,
-      watchPillars: watchPillars,
       watchCurrencies: watchCurrencies,
       watchSettings: watchSettings,
     );
@@ -157,7 +146,6 @@ void main() {
         expect(state.totalPending(DebtType.iOwe), 750000);
         expect(state.totalPending(DebtType.owedToMe), 500);
         expect(state.cards, [(visa, -900)]);
-        expect(state.pillarOf(mortgage), survival);
       },
     );
 
@@ -211,7 +199,6 @@ void main() {
       watchAccounts: watchAccounts,
       watchCategories: watchCategories,
       watchPayees: watchPayees,
-      watchPillars: watchPillars,
       watchCurrencies: watchCurrencies,
       editPending: editPending,
       deleteDebt: delete,
@@ -227,7 +214,6 @@ void main() {
         expect(state.debt, mortgage);
         expect(state.debtStatus!.pending, 750000);
         expect(state.currency, cop);
-        expect(state.pillar, survival);
         expect(state.payeeOf(1), bancolombia);
         expect(state.categoryOf(payment), isNull);
         expect(state.accountById(7), visa);
@@ -298,18 +284,15 @@ void main() {
 
   group('DebtFormCubit', () {
     late _GetDebt getDebt;
-    late _GetPillars getPillars;
     late _GetCurrencies getCurrencies;
     late _Repository repository;
     late _Save save;
 
     setUp(() {
       getDebt = _GetDebt();
-      getPillars = _GetPillars();
       getCurrencies = _GetCurrencies();
       repository = _Repository();
       save = _Save();
-      when(() => getPillars(any())).thenAnswer((_) async => const Ok(pillars));
       when(() => getCurrencies(any()))
           .thenAnswer((_) async => const Ok([cop, usd]));
       when(() => getDebt(any())).thenAnswer(
@@ -322,7 +305,6 @@ void main() {
 
     DebtFormCubit build() => DebtFormCubit(
       getDebt: getDebt,
-      getPillars: getPillars,
       getCurrencies: getCurrencies,
       debts: repository,
       saveDebt: save,
@@ -341,7 +323,6 @@ void main() {
         cubit
           ..nameChanged(' car loan ')
           ..pendingChanged('5.300.000')
-          ..pillarChanged(1)
           ..installmentChanged('450.000')
           ..dueDayChanged(12)
           ..iconChanged('directions_car', 0xFF1E88E5)
@@ -357,7 +338,7 @@ void main() {
         expect(d.initialPending, 5300000);
         expect(d.installment, 450000);
         expect(d.dueDay, 12);
-        expect(d.pillarId, 1);
+        expect(d.pillarId, isNull);
         expect(d.iconKey, 'directions_car');
         expect(d.color, 0xFF000000);
         expect(d.createdOn, LocalDate.today());
@@ -419,11 +400,7 @@ void main() {
         verifyNever(() => save(any()));
         expect(
           cubit.state.errors,
-          containsAll([
-            DebtError.emptyName,
-            DebtError.missingPillar,
-            DebtError.invalidInstallment,
-          ]),
+          containsAll([DebtError.emptyName, DebtError.invalidInstallment]),
         );
         expect(cubit.state.errors, isNot(contains(DebtError.invalidPending)));
       },
@@ -441,7 +418,7 @@ void main() {
         when(() => getDebt(any())).thenAnswer((_) async => const Ok(null));
         await cubit.load(id: 5);
         expect(cubit.state.status, DebtFormStatus.notFound);
-        when(() => getPillars(any())).thenAnswer((_) async => dbError);
+        when(() => getCurrencies(any())).thenAnswer((_) async => dbError);
         await cubit.load();
       },
       verify: (cubit) => expect(cubit.state.status, DebtFormStatus.notFound),

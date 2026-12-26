@@ -26,9 +26,9 @@ final class SaveRecurringTemplateParams {
 }
 
 /// Creates or edits a recurring template (RF-06). Its accounts must be
-/// active, as it keeps creating movements in them. Loans never repeat; a
-/// Debt payment or Loan repaid template pays or collects a debt of its type
-/// and currency, and takes the debt's payee (RF-09).
+/// active, as it keeps creating movements in them. Loans never repeat; an
+/// expense that pays a debt, or a Loan repaid, needs a debt of its type and
+/// currency, and takes the debt's payee (RF-09).
 class SaveRecurringTemplate
     implements UseCase<Future<Result<int>>, SaveRecurringTemplateParams> {
   const new({
@@ -75,11 +75,14 @@ class SaveRecurringTemplate
     if ((account?.isArchived ?? false) || (toAccount?.isArchived ?? false)) {
       return const Err(ValidationFailure('Archived accounts take no more.'));
     }
-    final role = categories.byId(template.categoryId)!.role;
-    if (!RecurringRules.allows(role)) {
+    final category = categories.byId(template.categoryId)!;
+    if (!RecurringRules.allows(category.role)) {
       return const Err(ValidationFailure('Loans do not repeat.'));
     }
-    final debtType = DebtRules.typeFor(role);
+    final debtType = DebtRules.typeOf(
+      category,
+      paysDebt: template.debtId != null,
+    );
     if (debtType == null) {
       return await _recurring.saveTemplate(
         template.copyWith(payeeId: null, debtId: null),

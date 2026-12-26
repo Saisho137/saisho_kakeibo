@@ -7,6 +7,7 @@ import 'package:saisho_kakeibo/features/backup/domain/repositories/backup_reposi
 import 'package:saisho_kakeibo/features/backup/domain/repositories/file_dialogs.dart';
 import 'package:saisho_kakeibo/features/backup/domain/services/movements_csv.dart';
 import 'package:saisho_kakeibo/features/categories/domain/repositories/category_repository.dart';
+import 'package:saisho_kakeibo/features/debts/domain/repositories/debt_repository.dart';
 import 'package:saisho_kakeibo/features/movements/domain/repositories/movement_repository.dart';
 import 'package:saisho_kakeibo/features/settings/domain/repositories/currency_repository.dart';
 import 'package:saisho_kakeibo/features/settings/domain/repositories/settings_repository.dart';
@@ -18,6 +19,7 @@ class ExportMovementsCsv implements UseCase<Future<Result<bool>>, NoParams> {
     required this._movements,
     required this._accounts,
     required this._categories,
+    required this._debts,
     required this._currencies,
     required this._settings,
     required this._backups,
@@ -27,6 +29,7 @@ class ExportMovementsCsv implements UseCase<Future<Result<bool>>, NoParams> {
   final MovementRepository _movements;
   final AccountRepository _accounts;
   final CategoryRepository _categories;
+  final DebtRepository _debts;
   final CurrencyRepository _currencies;
   final SettingsRepository _settings;
   final BackupRepository _backups;
@@ -42,6 +45,7 @@ class ExportMovementsCsv implements UseCase<Future<Result<bool>>, NoParams> {
         categories: _value(await _categories.getCategories()),
         pillars: _value(await _categories.getPillars()),
         payees: _value(await _movements.getPayees()),
+        debts: _value(await _debts.getDebts()),
         currencies: currencies,
         decimalSeparator: currencies
             .firstWhere((c) => c.code == settings.mainCurrencyCode)

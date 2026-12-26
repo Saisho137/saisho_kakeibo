@@ -11,8 +11,6 @@ import 'package:saisho_kakeibo/core/money/money_formatter.dart';
 import 'package:saisho_kakeibo/core/settings/app_settings.dart';
 import 'package:saisho_kakeibo/core/time/local_date.dart';
 import 'package:saisho_kakeibo/core/usecase/usecase.dart';
-import 'package:saisho_kakeibo/features/categories/domain/entities/pillar.dart';
-import 'package:saisho_kakeibo/features/categories/domain/usecases/get_pillars.dart';
 import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/repositories/debt_repository.dart';
 import 'package:saisho_kakeibo/features/debts/domain/rules/debt_rules.dart';
@@ -29,14 +27,12 @@ part 'debt_form_state.dart';
 class DebtFormCubit extends Cubit<DebtFormState> {
   new({
     required this._getDebt,
-    required this._getPillars,
     required this._getCurrencies,
     required this._debts,
     required this._saveDebt,
   }) : super(const DebtFormState());
 
   final GetDebt _getDebt;
-  final GetPillars _getPillars;
   final GetCurrencies _getCurrencies;
   final DebtRepository _debts;
   final SaveDebt _saveDebt;
@@ -50,22 +46,17 @@ class DebtFormCubit extends Cubit<DebtFormState> {
     DebtType type = DebtType.iOwe,
     AppSettings settings = const AppSettings(),
   }) async {
-    final List<Pillar> pillars;
     final List<Currency> currencies;
-    switch ((
-      await _getPillars(const NoParams()),
-      await _getCurrencies(const NoParams()),
-    )) {
-      case (Ok(value: final p), Ok(value: final c)):
-        (pillars, currencies) = (p, c);
-      case (Err(:final failure), _) || (_, Err(:final failure)):
+    switch (await _getCurrencies(const NoParams())) {
+      case Ok(:final value):
+        currencies = value;
+      case Err(:final failure):
         emit(state.copyWith(status: DebtFormStatus.notFound, failure: failure));
         return;
     }
     final icon = IconCatalog.resolve(newIconKey);
     final loaded = state.copyWith(
       status: DebtFormStatus.editing,
-      pillars: pillars,
       currencies: currencies,
       type: type,
       currencyCode: settings.mainCurrencyCode,
@@ -84,7 +75,6 @@ class DebtFormCubit extends Cubit<DebtFormState> {
         iconKey: debt.iconKey,
         color: debt.color,
         currencyCode: debt.currencyCode,
-        pillarId: debt.pillarId,
         dueDay: debt.dueDay,
         dueDate: debt.dueDate,
         currencyLocked: switch (movements) {
@@ -129,8 +119,6 @@ class DebtFormCubit extends Cubit<DebtFormState> {
 
   void pendingChanged(String text) =>
       _change(state.copyWith(pendingText: text));
-
-  void pillarChanged(int? id) => _change(state.copyWith(pillarId: id));
 
   void installmentChanged(String text) =>
       _change(state.copyWith(installmentText: text));
@@ -185,7 +173,6 @@ class DebtFormCubit extends Cubit<DebtFormState> {
             color: form.color,
             currencyCode: form.currencyCode,
             initialPending: pending ?? -1,
-            pillarId: form.pillarId,
             installment: installment,
             dueDay: form.dueDay,
             dueDate: form.dueDate,
