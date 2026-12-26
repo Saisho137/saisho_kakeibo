@@ -328,12 +328,12 @@ void main() {
       await tester.goTo('Debts');
       await tester.pumpAndSettle();
       expect(find.text('Davivienda'), findsOneWidget);
-      expect(find.text('5.000 left'), findsOneWidget);
+      expect(find.text('loan 5.000'), findsOneWidget);
       await tester.tap(find.text('Davivienda'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Pay'));
       await tester.pumpAndSettle();
-      expect(find.text('5.000 left'), findsOneWidget);
+      expect(find.text('0 paid'), findsOneWidget);
       for (final key in ['1', '000']) {
         await tester.tap(find.text(key));
       }
@@ -345,8 +345,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Eating out'), findsOneWidget);
-      expect(find.text('4.000 COP'), findsOneWidget);
-      expect(find.text('20%'), findsOneWidget);
+      expect(find.text('1.000 COP'), findsOneWidget);
+      expect(find.text('Paid so far'), findsOneWidget);
 
       // The debt is its own entity: the search of the grid finds it.
       await tester.pageBack();
@@ -359,7 +359,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Davivienda'));
       await tester.pumpAndSettle();
-      expect(find.text('4.000 left'), findsOneWidget);
+      expect(find.text('1.000 paid'), findsOneWidget);
       // It remembers what it was last paid as.
       expect(find.text('Eating out'), findsOneWidget);
       await tester.tap(find.text('1'));
@@ -368,7 +368,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.goTo('Debts');
       await tester.pumpAndSettle();
-      expect(find.text('3.000 left'), findsOneWidget);
+      // The total and the debt.
+      expect(find.text('2.000'), findsNWidgets(2));
 
       await tester.disposeDriftStreams();
     });

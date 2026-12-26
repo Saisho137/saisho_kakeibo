@@ -1024,7 +1024,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recurringPaysDebtHint =>
-      'It lowers the debt, and stops when it is paid off.';
+      'It adds to what you have paid, and stops once the debt is paid off.';
 
   @override
   String get recurringDueDay => 'Due day';
@@ -1116,8 +1116,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debtsTotalPending => 'Total pending';
 
   @override
+  String get debtsTotalPaid => 'Total paid';
+
+  @override
   String debtsLeft(String amount) {
     return '$amount left';
+  }
+
+  @override
+  String debtsPaid(String amount) {
+    return '$amount paid';
+  }
+
+  @override
+  String get debtsPaidCaption => 'paid';
+
+  @override
+  String debtsLoan(String amount) {
+    return 'loan $amount';
   }
 
   @override
@@ -1155,14 +1171,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get debtPaidSoFar => 'Paid so far';
+
+  @override
+  String debtPaidBefore(String amount) {
+    return '$amount before Kakeibo';
+  }
+
+  @override
+  String get debtMarkPaidOff => 'Mark as paid off';
+
+  @override
+  String get debtReopen => 'Reopen';
+
+  @override
   String get debtPaidOffLabel => 'Paid off';
 
   @override
   String get debtEditPending => 'Edit pending';
 
   @override
-  String get debtEditPendingHint =>
-      'What is pending now, as the bank reports it. No money moves.';
+  String get debtEditPendingHint => 'What is pending now. No money moves.';
 
   @override
   String get debtEditTooltip => 'Edit debt';
@@ -1212,8 +1241,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get debtPendingAmount => 'Pending amount';
 
   @override
-  String get debtPendingHint =>
-      'What is left according to the bank, or what was agreed.';
+  String get debtPendingHint => 'What is left to collect.';
+
+  @override
+  String get debtLoanAmount => 'Loan amount (optional)';
+
+  @override
+  String get debtLoanAmountHint =>
+      'Only for reference: payments don\'t lower it.';
+
+  @override
+  String get debtOpeningPaid => 'Already paid (optional)';
+
+  @override
+  String get debtOpeningPaidHint =>
+      'What you paid before using Kakeibo: the count starts here.';
 
   @override
   String get debtInstallment => 'Installment (optional)';
@@ -1271,6 +1313,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String movementDebtOptionPaid(String name, String paid) {
+    return '$name · $paid paid';
+  }
+
+  @override
   String get movementErrorDebt => 'Pick the debt.';
 
   @override
@@ -1283,11 +1330,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movementDebtName => 'Debt name';
 
   @override
-  String get movementDebtPending => 'Pending amount';
+  String get movementDebtPending => 'Loan amount';
 
   @override
   String get movementDebtPendingHint =>
-      'What you owe in total; the amount received when empty.';
+      'The whole loan; the amount received when empty.';
 
   @override
   String get debtPay => 'Pay';
@@ -1582,7 +1629,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorialDebtsBody =>
-      'Keep your loans here and see what is left to pay or collect. A debt never changes your Balance; its payments do.';
+      'Keep your loans here: see how much you have paid and what others owe you. A debt never changes your Balance; its payments do.';
 
   @override
   String get tutorialRecurringTitle => 'What repeats';

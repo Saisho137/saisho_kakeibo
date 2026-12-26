@@ -120,7 +120,7 @@ void main() {
       final reminders = planDebts([
         debt(dueDay: 5, installment: 1500000),
         debt(id: 2, name: 'Car', dueDay: 25),
-        debt(id: 3, initialPending: 0, dueDay: 5),
+        debt(id: 3, closedOn: LocalDate(2026, 6, 1), dueDay: 5),
         debt(
           id: 4,
           type: DebtType.owedToMe,

@@ -18,6 +18,8 @@ extension DebtRowMapper on DebtRow {
     dueDay: dueDay,
     dueDate: dueDate,
     createdOn: createdOn,
+    openingPaid: openingPaid,
+    closedOn: closedOn,
   );
 }
 
@@ -38,5 +40,7 @@ extension DebtCompanionMapper on Debt {
     dueDay: Value(dueDay),
     dueDate: Value(dueDate),
     createdOn: Value(createdOn),
+    openingPaid: Value(openingPaid),
+    closedOn: Value(closedOn),
   );
 }

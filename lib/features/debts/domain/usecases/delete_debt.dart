@@ -4,7 +4,7 @@ import 'package:saisho_kakeibo/core/usecase/usecase.dart';
 import 'package:saisho_kakeibo/features/debts/domain/repositories/debt_repository.dart';
 
 /// Deletes a debt no movement references; one with payments stays, and
-/// goes to *Paid off* once settled.
+/// goes to *Paid off* at its end.
 class DeleteDebt implements UseCase<Future<Result<void>>, int> {
   const new(this._repository);
 

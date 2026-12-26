@@ -68,7 +68,7 @@ void main() {
   final debtPayment = category(id: 14, role: CategoryRole.debtPayment);
   final loanGiven = category(id: 15, role: CategoryRole.loanGiven);
   final mortgage = debt(installment: 1500000);
-  final settled = debt(id: 2, initialPending: 0);
+  final settled = debt(id: 2, closedOn: LocalDate(2026, 6, 1));
 
   setUpAll(() {
     registerFallbackValue(const NoParams());

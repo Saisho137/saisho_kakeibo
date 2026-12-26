@@ -112,9 +112,13 @@ class _DebtsTab extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       children: [
         ListTile(
-          title: Text(l10n.debtsTotalPending),
+          title: Text(
+            type == DebtType.iOwe
+                ? l10n.debtsTotalPaid
+                : l10n.debtsTotalPending,
+          ),
           trailing: Text(
-            money(state.totalPending(type)),
+            money(type == DebtType.iOwe ? state.totalPaid : state.totalPending),
             style: context.textTheme.titleMedium,
           ),
         ),
@@ -144,7 +148,10 @@ class _DebtsTab extends StatelessWidget {
               subtitle: card.paymentDay == null
                   ? null
                   : Text(l10n.debtsDueDay(card.paymentDay!)),
-              trailing: Text(money(balance)),
+              trailing: Text(
+                money(balance),
+                style: context.textTheme.titleMedium,
+              ),
               onTap: () => context.push(AppRoutes.accountDetail(card.id)),
             ),
         ],
@@ -176,13 +183,13 @@ class _DebtTile extends StatelessWidget {
     final l10n = context.l10n;
     final (:debt, :status) = line;
     final currency = state.currency!;
-    final left = MoneyFormatter.format(
-      Money(status.pending, currency.code),
-      currency.format,
-    );
+    String money(int amount) =>
+        MoneyFormatter.format(Money(amount, currency.code), currency.format);
     final dueDay = debt.dueDay;
     final dueDate = debt.dueDate;
     final details = [
+      if (debt.iOwe && debt.initialPending > 0)
+        l10n.debtsLoan(money(debt.initialPending)),
       if (dueDay != null) l10n.debtsDueDay(dueDay),
       if (dueDate != null)
         l10n.debtsDueDate(
@@ -197,26 +204,50 @@ class _DebtTile extends StatelessWidget {
         color: Color(debt.color),
       ),
       title: Text(debt.name, overflow: TextOverflow.ellipsis),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                status.isPaidOff ? l10n.debtPaidOffLabel : l10n.debtsLeft(left),
-                style: status.pending < 0
-                    ? TextStyle(color: context.tokens.expense)
-                    : null,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(child: LinearProgressIndicator(value: status.progress)),
-              const SizedBox(width: AppSpacing.sm),
-              Text('${(status.progress * 100).round()}%'),
-            ],
-          ),
-          if (details.isNotEmpty) Text(details.join(' · ')),
-        ],
-      ),
+      // What I owe only counts what was paid: there is no exact share.
+      subtitle: debt.iOwe
+          ? details.isEmpty
+                ? null
+                : Text(details.join(' · '))
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      status.isPaidOff
+                          ? l10n.debtPaidOffLabel
+                          : l10n.debtsLeft(money(status.pending)),
+                      style: status.pending < 0
+                          ? TextStyle(color: context.tokens.expense)
+                          : null,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: LinearProgressIndicator(value: status.progress),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text('${(status.progress * 100).round()}%'),
+                  ],
+                ),
+                if (details.isNotEmpty) Text(details.join(' · ')),
+              ],
+            ),
+      trailing: debt.iOwe
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(money(status.paid), style: context.textTheme.titleMedium),
+                Text(
+                  l10n.debtsPaidCaption,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            )
+          : null,
     );
   }
 }

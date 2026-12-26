@@ -28,8 +28,9 @@ abstract class Debt with _$Debt {
     required int payeeId,
     required String currencyCode,
 
-    /// What was pending when the debt was registered, in the minor unit of
-    /// [currencyCode]: what the bank reports or what was agreed.
+    /// In the minor unit of [currencyCode]. Owed to me, what was pending
+    /// when it was registered. I owe, the amount of the loan, only to be
+    /// read; 0 when not given.
     required int initialPending,
     required LocalDate createdOn,
     @Default(0) int id,
@@ -47,8 +48,16 @@ abstract class Debt with _$Debt {
     /// The single date a debt owed to me is due, for its reminder.
     LocalDate? dueDate,
 
-    /// Correction made with "Edit pending", which moves no money.
+    /// Correction of a debt owed to me made with "Edit pending", which
+    /// moves no money.
     @Default(0) int adjustment,
+
+    /// What was paid on a debt I owe before it was registered: where its
+    /// count starts.
+    @Default(0) int openingPaid,
+
+    /// When a debt I owe was marked as paid off; `null` while open.
+    LocalDate? closedOn,
   }) = _Debt;
 
   const new _();

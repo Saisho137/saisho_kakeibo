@@ -71,7 +71,7 @@ class AppDatabase extends _$AppDatabase {
   static const String databaseName = 'saisho_kakeibo';
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -90,6 +90,22 @@ class AppDatabase extends _$AppDatabase {
         await m.dropColumn(schema.settings, 'backups_to_keep');
         await m.addColumn(schema.settings, schema.settings.backupReminder);
         await m.addColumn(schema.settings, schema.settings.lastBackup);
+      },
+      // A debt I owe now counts what was paid instead of what is left, and
+      // is closed by hand: the ones that had nothing left stay paid off.
+      from3To4: (m, schema) async {
+        await m.addColumn(schema.debts, schema.debts.openingPaid);
+        await m.addColumn(schema.debts, schema.debts.closedOn);
+        await customStatement('''
+UPDATE debts SET closed_on = COALESCE(
+  (SELECT MAX(date) FROM movements
+    WHERE debt_id = debts.id AND type = 'expense'),
+  created_on)
+WHERE type = 'iOwe' AND initial_pending + adjustment <= COALESCE(
+  (SELECT SUM(amount) FROM movements
+    WHERE debt_id = debts.id AND type = 'expense'),
+  0)
+''');
       },
     ),
     beforeOpen: (details) async {

@@ -392,13 +392,10 @@ void main() {
     test('skips the templates of a settled debt', () async {
       when(() => recurring.getTemplates())
           .thenAnswer((_) async => Ok([template().copyWith(debtId: 1)]));
+      final closed = debt(closedOn: LocalDate(2026, 6, 1));
       when(() => statuses(any())).thenAnswer(
-        (_) async => Ok([
-          (
-            debt: debt(initialPending: 0),
-            status: DebtStatus.of(debt(initialPending: 0), const []),
-          ),
-        ]),
+        (_) async =>
+            Ok([(debt: closed, status: DebtStatus.of(closed, const []))]),
       );
 
       expect((await materialize()(LocalDate(2026, 3, 25)) as Ok<int>).value, 0);

@@ -101,7 +101,7 @@ void main() {
     payeeId: 7,
     initialPending: 100,
   );
-  final settled = fixtures.debt(id: 3, initialPending: 0);
+  final settled = fixtures.debt(id: 3, closedOn: LocalDate(2026, 6, 1));
   const ana = Payee(id: 7, name: 'Ana', key: 'ana');
   const uber = Payee(id: 5, name: 'Uber', key: 'uber');
 

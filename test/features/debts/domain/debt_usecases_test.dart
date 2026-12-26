@@ -2,9 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:saisho_kakeibo/core/error/failure.dart';
 import 'package:saisho_kakeibo/core/error/result.dart';
+import 'package:saisho_kakeibo/core/time/local_date.dart';
 import 'package:saisho_kakeibo/core/usecase/usecase.dart';
 import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/repositories/debt_repository.dart';
+import 'package:saisho_kakeibo/features/debts/domain/usecases/close_debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/delete_debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/edit_debt_pending.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/get_debt.dart';
@@ -119,9 +121,60 @@ void main() {
     });
   });
 
+  group('CloseDebt', () {
+    final june = LocalDate(2026, 6, 1);
+
+    test('marks a debt I owe as paid off and opens it again', () async {
+      await CloseDebt(debts)(CloseDebtParams(id: 1, closedOn: june));
+      when(() => debts.findDebt(1))
+          .thenAnswer((_) async => Ok(debt(closedOn: june)));
+      await CloseDebt(debts)(const CloseDebtParams(id: 1, closedOn: null));
+
+      expect(verify(() => debts.saveDebt(captureAny())).captured, [
+        debt(closedOn: june),
+        debt(),
+      ]);
+    });
+
+    test('rejects other debts and propagates failures', () async {
+      final params = CloseDebtParams(id: 1, closedOn: june);
+      when(() => debts.saveDebt(any())).thenAnswer((_) async => dbError);
+      expect(await CloseDebt(debts)(params), isA<Err<void>>());
+      when(() => debts.findDebt(1))
+          .thenAnswer((_) async => Ok(debt(type: DebtType.owedToMe)));
+      expect(await CloseDebt(debts)(params), isValidationError());
+      when(() => debts.findDebt(1)).thenAnswer((_) async => const Ok(null));
+      expect(await CloseDebt(debts)(params), isValidationError());
+      when(() => debts.findDebt(1)).thenAnswer((_) async => dbError);
+      expect(await CloseDebt(debts)(params), isA<Err<void>>());
+    });
+  });
+
   group('EditDebtPending', () {
+    final collected = movement(
+      type: MovementType.income,
+      amount: 200000,
+    ).copyWith(debtId: 1);
+
+    setUp(
+      () =>
+          when(() => debts.findDebt(1))
+              .thenAnswer((_) async => Ok(debt(type: DebtType.owedToMe))),
+    );
+
+    test('a debt I owe has no pending to edit', () async {
+      when(() => debts.findDebt(1)).thenAnswer((_) async => Ok(debt()));
+      expect(
+        await EditDebtPending(debts)(
+          const EditDebtPendingParams(id: 1, pending: 0),
+        ),
+        isValidationError(),
+      );
+    });
+
     test('saves the correction that reaches the pending amount', () async {
-      when(() => debts.getMovements(1)).thenAnswer((_) async => Ok([payment]));
+      when(() => debts.getMovements(1))
+          .thenAnswer((_) async => Ok([collected]));
 
       await EditDebtPending(debts)(
         const EditDebtPendingParams(id: 1, pending: 750000),

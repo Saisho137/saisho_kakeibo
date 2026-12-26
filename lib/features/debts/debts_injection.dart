@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:saisho_kakeibo/core/database/app_database.dart';
 import 'package:saisho_kakeibo/features/debts/data/repositories/debt_repository_impl.dart';
 import 'package:saisho_kakeibo/features/debts/domain/repositories/debt_repository.dart';
+import 'package:saisho_kakeibo/features/debts/domain/usecases/close_debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/delete_debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/edit_debt_pending.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/get_debt.dart';
@@ -23,6 +24,7 @@ void registerDebtsDependencies(GetIt getIt) {
     ..registerFactory(() => SaveDebt(getIt()))
     ..registerFactory(() => DeleteDebt(getIt()))
     ..registerFactory(() => EditDebtPending(getIt()))
+    ..registerFactory(() => CloseDebt(getIt()))
     ..registerFactory(() => GetDebtStatuses(debts: getIt(), movements: getIt()))
     ..registerFactory(
       () => DebtsCubit(
@@ -43,6 +45,7 @@ void registerDebtsDependencies(GetIt getIt) {
         watchPayees: getIt(),
         watchCurrencies: getIt(),
         editPending: getIt(),
+        closeDebt: getIt(),
         deleteDebt: getIt(),
       ),
     )

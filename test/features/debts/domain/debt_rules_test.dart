@@ -16,29 +16,51 @@ void main() {
           name: '  loan   to ana ',
           dueDay: 5,
           dueDate: LocalDate(2026, 6, 1),
+          adjustment: 7,
+          openingPaid: 9,
+          closedOn: LocalDate(2026, 6, 1),
         ).copyWith(pillarId: 3),
       );
       expect(owed.name, 'Loan to ana');
       expect(owed.pillarId, isNull);
       expect(owed.dueDay, isNull);
       expect(owed.dueDate, LocalDate(2026, 6, 1));
+      expect(owed.adjustment, 7);
+      expect(owed.openingPaid, 0);
+      expect(owed.closedOn, isNull);
 
       final mine = DebtRules.normalize(
-        debt(dueDay: 5, dueDate: LocalDate(2026, 6, 1)),
+        debt(
+          dueDay: 5,
+          dueDate: LocalDate(2026, 6, 1),
+          adjustment: 7,
+          openingPaid: 9,
+          closedOn: LocalDate(2026, 6, 1),
+        ),
       );
       expect(mine.dueDay, 5);
       expect(mine.dueDate, isNull);
+      expect(mine.adjustment, 0);
+      expect(mine.openingPaid, 9);
+      expect(mine.closedOn, LocalDate(2026, 6, 1));
     });
 
     test('validate checks every field', () {
       expect(DebtRules.validate(debt()), isEmpty);
       expect(
         DebtRules.validate(
-          debt(name: ' ', initialPending: -1, installment: 0, dueDay: 32),
+          debt(
+            name: ' ',
+            initialPending: -1,
+            openingPaid: -1,
+            installment: 0,
+            dueDay: 32,
+          ),
         ),
         {
           DebtError.emptyName,
           DebtError.invalidPending,
+          DebtError.invalidOpeningPaid,
           DebtError.invalidInstallment,
           DebtError.invalidDueDay,
         },

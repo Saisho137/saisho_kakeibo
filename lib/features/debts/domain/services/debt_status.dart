@@ -2,16 +2,16 @@ import 'package:meta/meta.dart';
 import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 
-/// What is pending on a debt, from the movements that reference it
-/// (RF-09). The app computes no interest: the pending amount is the one
-/// registered, less the payments, plus what was lent again, plus the
-/// manual corrections.
+/// Where a debt stands, from the movements that reference it (RF-09).
 ///
-/// - **I owe:** expenses (Debt payment) pay it. The income that created
-///   it (Loan received) is already in its initial pending.
-/// - **Owed to me:** incomes (Loan repaid) collect it; expenses (Loan
-///   given) lend more. A debt created by a loan starts at 0 and the loan
-///   itself adds its amount.
+/// - **I owe:** it counts what I have paid: what was paid before it was
+///   registered plus its expenses. It has nothing pending, because most of
+///   an installment may be interest and only the bank knows what is left;
+///   it is paid off when marked so.
+/// - **Owed to me:** what is pending is exact: the amount registered, plus
+///   the expenses (Loan given) that lend more, less the incomes (Loan
+///   repaid) that collect it, plus the manual corrections. A debt created
+///   by a loan starts at 0 and the loan itself adds its amount.
 ///
 /// Pending incomes wait for their confirmation; pending expenses count, as
 /// they move the balance.
@@ -21,11 +21,12 @@ final class DebtStatus {
     required this.pending,
     required this.paid,
     required this.payments,
+    required this.isPaidOff,
   });
 
   factory of(Debt debt, Iterable<Movement> movements) {
     var lent = 0;
-    var paid = 0;
+    var paid = debt.iOwe ? debt.openingPaid : 0;
     final payments = <Movement>[];
     for (final m in movements) {
       if (m.debtId != debt.id) continue;
@@ -40,26 +41,31 @@ final class DebtStatus {
         payments.add(m);
       }
     }
+    final pending = debt.iOwe
+        ? 0
+        : debt.initialPending + debt.adjustment + lent - paid;
     return DebtStatus(
-      pending: debt.initialPending + debt.adjustment + lent - paid,
+      pending: pending,
       paid: paid,
       payments: payments,
+      isPaidOff: debt.iOwe ? debt.closedOn != null : pending <= 0,
     );
   }
 
-  /// Can go below 0 when more was paid than pending.
+  /// What is left of a debt owed to me, below 0 when more was collected
+  /// than pending; 0 for one I owe.
   final int pending;
 
-  /// Payments made, or collected for a debt owed to me.
+  /// Everything paid on a debt I owe, or collected of one owed to me.
   final int paid;
 
   /// The movements that changed it, in the order given.
   final List<Movement> payments;
 
-  /// Paid off when nothing is left (RF-09).
-  bool get isPaidOff => pending <= 0;
+  /// Owed to me, when nothing is left; I owe, once marked so (RF-09).
+  final bool isPaidOff;
 
-  /// Fraction paid of what was paid plus what is left, from 0 to 1.
+  /// Fraction collected of a debt owed to me, from 0 to 1.
   double get progress {
     final total = paid + (pending > 0 ? pending : 0);
     return total == 0 ? 1 : paid / total;

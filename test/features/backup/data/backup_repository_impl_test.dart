@@ -174,6 +174,8 @@ void main() {
         ..execute('ALTER TABLE settings DROP COLUMN tutorial_seen')
         ..execute('ALTER TABLE settings DROP COLUMN backup_reminder')
         ..execute('ALTER TABLE settings DROP COLUMN last_backup')
+        ..execute('ALTER TABLE debts DROP COLUMN opening_paid')
+        ..execute('ALTER TABLE debts DROP COLUMN closed_on')
         ..execute(
           'ALTER TABLE settings ADD COLUMN '
           'backups_to_keep INTEGER NOT NULL DEFAULT 3',

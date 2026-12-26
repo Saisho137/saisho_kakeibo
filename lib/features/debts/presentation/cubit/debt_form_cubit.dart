@@ -90,7 +90,11 @@ class DebtFormCubit extends Cubit<DebtFormState> {
             );
       emit(
         form.copyWith(
-          pendingText: text(debt.initialPending),
+          // Both are optional for a debt I owe: 0 is none.
+          pendingText: debt.iOwe && debt.initialPending == 0
+              ? ''
+              : text(debt.initialPending),
+          openingPaidText: debt.openingPaid == 0 ? '' : text(debt.openingPaid),
           installmentText: text(debt.installment),
         ),
       );
@@ -119,6 +123,9 @@ class DebtFormCubit extends Cubit<DebtFormState> {
 
   void pendingChanged(String text) =>
       _change(state.copyWith(pendingText: text));
+
+  void openingPaidChanged(String text) =>
+      _change(state.copyWith(openingPaidText: text));
 
   void installmentChanged(String text) =>
       _change(state.copyWith(installmentText: text));
@@ -150,7 +157,9 @@ class DebtFormCubit extends Cubit<DebtFormState> {
 
   /// The debt the form describes and its errors; `null` while not valid.
   static (Debt?, Set<DebtError>) _read(DebtFormState form) {
-    final pending = AmountParser.parse(form.pendingText, form.format);
+    // An unreadable amount becomes -1, which the rules reject; an empty one
+    // is 0.
+    int amount(String text) => AmountParser.parse(text, form.format) ?? -1;
     // An unreadable installment becomes 0, which the rules reject.
     final installment = form.installmentText.trim().isEmpty
         ? null
@@ -172,7 +181,8 @@ class DebtFormCubit extends Cubit<DebtFormState> {
             iconKey: form.iconKey,
             color: form.color,
             currencyCode: form.currencyCode,
-            initialPending: pending ?? -1,
+            initialPending: amount(form.pendingText),
+            openingPaid: form.iOwe ? amount(form.openingPaidText) : 0,
             installment: installment,
             dueDay: form.dueDay,
             dueDate: form.dueDate,
