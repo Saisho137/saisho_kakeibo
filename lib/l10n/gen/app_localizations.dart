@@ -928,10 +928,10 @@ abstract class AppLocalizations {
   /// **'No pillar'**
   String get categoryNoPillar;
 
-  /// Pillar label of Debt payment, which takes the pillar of each debt.
+  /// Pillar label of Debt payment, whose payments count in their own category.
   ///
   /// In en, this message translates to:
-  /// **'Debt\'s pillar'**
+  /// **'By category'**
   String get categoryDebtPillar;
 
   /// Tooltip of the add button.
@@ -1015,7 +1015,7 @@ abstract class AppLocalizations {
   /// Note of the Debt payment category.
   ///
   /// In en, this message translates to:
-  /// **'Each payment takes the pillar of the debt it pays.'**
+  /// **'Each payment counts in the category you choose for it, and in its pillar.'**
   String get categoryDebtPillarHint;
 
   /// Note of Loan given and Uncategorized.
@@ -1792,6 +1792,12 @@ abstract class AppLocalizations {
   /// **'{percent} of {type}'**
   String historyCategoryShare(String percent, String type);
 
+  /// Under the Debt payment line of the history by category, which adds nothing to the total.
+  ///
+  /// In en, this message translates to:
+  /// **'Already counted above'**
+  String get historyDebtPaymentsHint;
+
   /// Title of the Recurring screen and its menu item.
   ///
   /// In en, this message translates to:
@@ -1887,6 +1893,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Category'**
   String get recurringCategory;
+
+  /// Switch of a recurring expense that pays a debt.
+  ///
+  /// In en, this message translates to:
+  /// **'Pays a debt'**
+  String get recurringPaysDebt;
+
+  /// Hint of that switch.
+  ///
+  /// In en, this message translates to:
+  /// **'It lowers the debt, and stops when it is paid off.'**
+  String get recurringPaysDebtHint;
 
   /// Label of the optional day of the month.
   ///
@@ -2206,18 +2224,6 @@ abstract class AppLocalizations {
   /// **'What is left according to the bank, or what was agreed.'**
   String get debtPendingHint;
 
-  /// Label of the pillar its payments inherit.
-  ///
-  /// In en, this message translates to:
-  /// **'Pillar'**
-  String get debtPillar;
-
-  /// Explains the debt pillar.
-  ///
-  /// In en, this message translates to:
-  /// **'Its payments count in this pillar.'**
-  String get debtPillarHint;
-
   /// Label of the installment amount.
   ///
   /// In en, this message translates to:
@@ -2278,12 +2284,6 @@ abstract class AppLocalizations {
   /// **'Enter a valid amount.'**
   String get debtErrorPending;
 
-  /// Missing pillar of a debt I owe.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a pillar.'**
-  String get debtErrorPillar;
-
   /// Invalid installment.
   ///
   /// In en, this message translates to:
@@ -2295,6 +2295,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Debt'**
   String get movementDebt;
+
+  /// Debt picker of a payment when there are no open debts in the currency.
+  ///
+  /// In en, this message translates to:
+  /// **'No open debts yet: add one'**
+  String get movementNoDebts;
+
+  /// Tooltip of the button that turns a debt payment into an ordinary expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a debt payment'**
+  String get movementLeaveDebtPayment;
+
+  /// Shown above the category grid of a debt payment: it counts in that category.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this payment for?'**
+  String get movementPickPaidCategory;
 
   /// Option that makes a loan given create its debt.
   ///
@@ -2343,18 +2361,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What you owe in total; the amount received when empty.'**
   String get movementDebtPendingHint;
-
-  /// Pillar of the debt a loan received creates.
-  ///
-  /// In en, this message translates to:
-  /// **'Pillar'**
-  String get movementDebtPillar;
-
-  /// Missing pillar of a new debt.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a pillar.'**
-  String get movementErrorDebtPillar;
 
   /// Starts the payment of a debt I owe.
   ///
@@ -2679,6 +2685,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add'**
   String get entryAddCategory;
+
+  /// Under Debt payment in the category grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the debt, then what it is for'**
+  String get entryDebtPaymentHint;
 
   /// Above the entry's category grid after Save was tapped without one: picking it saves.
   ///

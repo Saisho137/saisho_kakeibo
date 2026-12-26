@@ -250,6 +250,14 @@ class _Form extends StatelessWidget {
             ),
             onChanged: cubit.toAmountChanged,
           ),
+        if (state.type == MovementType.expense)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.recurringPaysDebt),
+            subtitle: Text(l10n.recurringPaysDebtHint),
+            value: state.payingDebt,
+            onChanged: (value) => cubit.payingDebtChanged(value: value),
+          ),
         if (state.debtType != null)
           UnfocusOnPointer(
             child: DropdownButtonFormField<int>(
@@ -271,7 +279,9 @@ class _Form extends StatelessWidget {
               ],
               onChanged: cubit.debtChanged,
               decoration: InputDecoration(
-                labelText: l10n.movementDebt,
+                labelText: state.debtOptions.isEmpty
+                    ? l10n.movementNoDebts
+                    : l10n.movementDebt,
                 errorText: errors.contains(MovementError.missingDebt)
                     ? l10n.movementErrorDebt
                     : null,

@@ -46,16 +46,19 @@ class MovementDao extends DatabaseAccessor<AppDatabase>
 
   Future<List<PayeeRow>> getPayees() => _payeesByKey().get();
 
-  /// Latest movement of [categoryId], for prefilling its form.
-  Future<MovementRow?> lastOfCategory(int categoryId) =>
-      (select(movements)
-            ..where((m) => m.categoryId.equals(categoryId))
-            ..orderBy([
-              (m) => OrderingTerm.desc(m.date),
-              (m) => OrderingTerm.desc(m.id),
-            ])
-            ..limit(1))
-          .getSingleOrNull();
+  /// Latest movement of a category, to prefill the next one. The payments
+  /// of debts that a normal category holds don't count: their payee is the
+  /// debt's.
+  Future<MovementRow?> lastOfCategory(int categoryId) => customSelect(
+    '''
+    SELECT m.* FROM movements m
+    JOIN categories c ON c.id = m.category_id
+    WHERE m.category_id = ?1 AND (m.debt_id IS NULL OR c.role <> 'custom')
+    ORDER BY m.date DESC, m.id DESC LIMIT 1
+    ''',
+    variables: [Variable.withInt(categoryId)],
+    readsFrom: {movements},
+  ).map((row) => movements.map(row.data)).getSingleOrNull();
 
   /// Latest transfer from [fromAccountId] to [toAccountId].
   Future<MovementRow?> lastTransfer(int fromAccountId, int toAccountId) =>

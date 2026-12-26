@@ -8,11 +8,14 @@ import 'package:saisho_kakeibo/features/accounts/data/repositories/account_repos
 import 'package:saisho_kakeibo/features/accounts/domain/entities/account.dart';
 import 'package:saisho_kakeibo/features/categories/data/repositories/category_repository_impl.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
+import 'package:saisho_kakeibo/features/debts/data/repositories/debt_repository_impl.dart';
 import 'package:saisho_kakeibo/features/movements/data/datasources/movement_dao.dart';
 import 'package:saisho_kakeibo/features/movements/data/repositories/movement_repository_impl.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/entities/note_use.dart';
 import 'package:saisho_kakeibo/features/payees/domain/rules/payee_rules.dart';
 
+import '../../../helpers/debt_fixtures.dart';
 import '../../../helpers/movement_fixtures.dart';
 
 class _MockMovementDao extends Mock implements MovementDao;
@@ -217,6 +220,55 @@ void main() {
       ) as Ok<List<Movement>>).value;
       expect(last.map((m) => m.id), [latest]);
       expect((await repository.getPayees() as Ok).value, hasLength(2));
+    });
+
+    test('a debt payment is not the last use of its category', () async {
+      final plain = await save(
+        movement(accountId: cash, categoryId: food),
+        payee: 'Uber',
+      );
+      final payee = await db
+          .into(db.payees)
+          .insert(PayeesCompanion.insert(name: 'Bank', key: 'bank'));
+      final owed = await DebtRepositoryImpl(
+        db.debtDao,
+      ).saveDebt(debt(id: 0, payeeId: payee), payee: PayeeName.parse('Bank'));
+      await save(
+        movement(
+          accountId: cash,
+          categoryId: food,
+        ).copyWith(debtId: (owed as Ok<int>).value),
+      );
+
+      expect(
+        (await repository.lastOfCategory(food) as Ok<Movement?>).value?.id,
+        plain,
+      );
+    });
+
+    test('gives each note once, newest first, of its type', () async {
+      for (final (days, note) in [(0, 'Lunch'), (1, 'Taxi'), (2, 'Lunch')]) {
+        await save(
+          movement(
+            accountId: cash,
+            categoryId: food,
+            note: note,
+            date: movementDay.addDays(days),
+          ),
+        );
+      }
+      await save(movement(accountId: cash, categoryId: food));
+
+      final uses = (await repository.getNoteUses(
+        MovementType.expense,
+      ) as Ok<List<NoteUse>>).value;
+      expect(uses.map((u) => u.note), ['Lunch', 'Taxi']);
+      expect(uses.first.categoryId, food);
+      expect(uses.first.payeeId, isNull);
+      expect(
+        (await repository.getNoteUses(MovementType.income) as Ok).value,
+        isEmpty,
+      );
     });
 
     test('watches every movement, newest first', () async {

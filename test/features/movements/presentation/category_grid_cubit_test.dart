@@ -65,16 +65,22 @@ void main() {
     getDebts: getDebts,
   );
 
-  test('shows the active categories of the type, debt ones too', () async {
+  test('shows the active categories of the type, Debt payment apart', () async {
     final cubit = build();
     await cubit.load(MovementType.expense);
 
     expect(cubit.state.status, CategoryGridStatus.success);
-    expect(cubit.state.visibleCategories, [food, car, debt]);
+    expect(cubit.state.visibleCategories, [food, car]);
+    expect(cubit.state.visiblePaidCategories, [food, car]);
+    expect(cubit.state.visibleDebtPayment, debt);
+    cubit.queryChanged('zzz');
+    expect(cubit.state.visibleDebtPayment, isNull);
+    cubit.queryChanged('');
     expect(cubit.state.visiblePayees, isEmpty);
 
     await cubit.load(MovementType.income);
     expect(cubit.state.visibleCategories, [salary]);
+    expect(cubit.state.visibleDebtPayment, isNull);
   });
 
   test('searches categories and payees by key', () async {

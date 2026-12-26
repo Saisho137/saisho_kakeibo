@@ -82,7 +82,6 @@ void main() {
       movements: [payment, settle],
       accounts: [account(id: 1), visa],
       balances: const {7: -1200000},
-      pillars: pillars,
       currencies: const [cop, usd],
       settings: const AppSettings(),
     );
@@ -104,7 +103,7 @@ void main() {
       expect(find.text('Mortgage'), findsOneWidget);
       expect(find.text('750.000 left'), findsOneWidget);
       expect(find.text('25%'), findsOneWidget);
-      expect(find.text('Survival · due day 5'), findsOneWidget);
+      expect(find.text('due day 5'), findsOneWidget);
       expect(find.text('Visa'), findsOneWidget);
       expect(find.text('-1.200.000'), findsOneWidget);
       expect(find.text('due day 15'), findsOneWidget);
@@ -182,7 +181,6 @@ void main() {
       accounts: [account(id: 1)],
       categories: [category(id: 10, name: 'Debt payment')],
       payees: payees,
-      pillars: pillars,
       currencies: const [cop],
     );
 
@@ -206,7 +204,7 @@ void main() {
 
       expect(find.text('750.000 COP'), findsOneWidget);
       expect(find.text('Registered with 1.000.000'), findsOneWidget);
-      expect(find.text('Survival · due day 5'), findsOneWidget);
+      expect(find.text('due day 5'), findsOneWidget);
       expect(find.text('Today'), findsOneWidget);
       expect(find.text('COP -250.000'), findsOneWidget);
       expect(find.byTooltip('Delete debt'), findsNothing);
@@ -275,11 +273,8 @@ void main() {
           .thenReturn(ready.copyWith(categories: categories));
       await pumpView(tester);
       await tester.tap(find.text('Pay'));
-      verify(
-        () => router.push<Object?>(
-          '/movements/new?type=expense&category=12&debt=1',
-        ),
-      ).called(1);
+      verify(() => router.push<Object?>('/movements/new?type=expense&debt=1'))
+          .called(1);
     });
 
     testWidgets('collects a debt owed to me', (tester) async {
@@ -300,11 +295,8 @@ void main() {
       );
       await pumpView(tester);
       await tester.tap(find.text('Collect'));
-      verify(
-        () => router.push<Object?>(
-          '/movements/new?type=income&category=16&debt=3',
-        ),
-      ).called(1);
+      verify(() => router.push<Object?>('/movements/new?type=income&debt=3'))
+          .called(1);
     });
 
     testWidgets('a debt owed to me shows its date', (tester) async {
@@ -358,7 +350,6 @@ void main() {
       iconKey: 'request_quote',
       color: 0xFFF4511E,
       currencyCode: 'COP',
-      pillars: pillars,
       currencies: [cop, usd],
     );
 
@@ -394,11 +385,7 @@ void main() {
       await tester.enterText(find.byKey(const ValueKey('installment')), '5');
       verify(() => cubit.installmentChanged('5')).called(1);
 
-      await tester.tap(find.text('Pillar'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Leisure').last);
-      await tester.pumpAndSettle();
-      verify(() => cubit.pillarChanged(2)).called(1);
+      expect(find.text('Pillar'), findsNothing);
 
       await tester.tap(find.text('Currency'));
       await tester.pumpAndSettle();
@@ -472,7 +459,7 @@ void main() {
           currencyLocked: true,
           dueDay: 5,
           showErrors: true,
-          errors: {DebtError.nameTooLong, DebtError.missingPillar},
+          errors: {DebtError.nameTooLong},
         ),
       );
       await pumpView(tester);
@@ -481,7 +468,6 @@ void main() {
       expect(find.text('I owe'), findsNothing);
       expect(find.text('A debt with movements keeps its currency.'), findsOne);
       expect(find.text('Use 40 characters at most.'), findsOneWidget);
-      expect(find.text('Pick a pillar.'), findsOneWidget);
       await tester.tap(find.byTooltip('Clear'));
       verify(() => cubit.dueDayChanged(null)).called(1);
     });

@@ -1,6 +1,6 @@
 import 'package:meta/meta.dart';
 
-/// The debt a movement of a debt category works with (RF-09).
+/// The debt a movement works with (RF-09).
 @immutable
 sealed class DebtChoice {
   const new();
@@ -22,10 +22,7 @@ final class ExistingDebt extends DebtChoice {
 /// A debt the movement creates: a loan received or a new loan given. It is
 /// named after the movement's payee, which is the debt itself.
 final class NewDebt extends DebtChoice {
-  const new({this.pillarId, this.initialPending});
-
-  /// Only a debt I owe has one.
-  final int? pillarId;
+  const new({this.initialPending});
 
   /// What I owe for a loan received; the amount received when `null`. A
   /// loan given starts at 0 and the loan adds its amount.
@@ -33,10 +30,8 @@ final class NewDebt extends DebtChoice {
 
   @override
   bool operator ==(Object other) =>
-      other is NewDebt &&
-      other.pillarId == pillarId &&
-      other.initialPending == initialPending;
+      other is NewDebt && other.initialPending == initialPending;
 
   @override
-  int get hashCode => Object.hash(pillarId, initialPending);
+  int get hashCode => initialPending.hashCode;
 }

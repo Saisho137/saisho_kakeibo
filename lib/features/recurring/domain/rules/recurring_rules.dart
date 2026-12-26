@@ -53,7 +53,7 @@ abstract final class RecurringRules {
   );
 
   /// Whether [template] repeats [movement]: the same type, category,
-  /// accounts, payee and note. The amount may have changed since.
+  /// accounts, payee, debt and note. The amount may have changed since.
   static bool repeats(RecurringTemplate template, Movement movement) {
     final note = movement.note?.trim() ?? '';
     return template.type == movement.type &&
@@ -61,6 +61,7 @@ abstract final class RecurringRules {
         template.accountId == movement.accountId &&
         template.toAccountId == movement.toAccountId &&
         template.payeeId == movement.payeeId &&
+        template.debtId == movement.debtId &&
         (template.note ?? '') == note;
   }
 

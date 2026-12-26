@@ -130,7 +130,7 @@ void main() {
         expect(state.status, RecurringFormStatus.editing);
         expect(state.isEditing, isFalse);
         expect(state.accountId, 1);
-        expect(state.categoryOptions, [food, debtPayment]);
+        expect(state.categoryOptions, [food]);
       },
     );
 
@@ -339,6 +339,42 @@ void main() {
       },
       verify: (cubit) =>
           expect(cubit.state.status, RecurringFormStatus.editing),
+    );
+
+    blocTest<RecurringFormCubit, RecurringFormState>(
+      'an expense can pay a debt in its own category',
+      build: buildCubit,
+      act: (cubit) async {
+        when(() => getDebts(any())).thenAnswer(
+          (_) async => Ok([
+            (
+              debt: mortgage,
+              status: DebtStatus.of(mortgage, [
+                movement(id: 1, categoryId: 10).copyWith(debtId: 1),
+              ]),
+            ),
+          ]),
+        );
+        await cubit.load();
+        cubit
+          ..payingDebtChanged(value: true)
+          ..debtChanged(1);
+        // What it was last paid as.
+        expect(cubit.state.category, food);
+        cubit.categoryChanged(10);
+        expect(cubit.state.debtId, 1);
+        await cubit.submit();
+        final params = saved();
+        expect(params.template.debtId, 1);
+        expect(params.template.categoryId, 10);
+        expect(params.payeeName, isNull);
+        cubit.payingDebtChanged(value: false);
+      },
+      verify: (cubit) {
+        expect(cubit.state.debtId, isNull);
+        expect(cubit.state.debtType, isNull);
+        expect(cubit.state.category, food);
+      },
     );
 
     blocTest<RecurringFormCubit, RecurringFormState>(

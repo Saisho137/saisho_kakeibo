@@ -35,6 +35,9 @@ abstract class RecurringFormState with _$RecurringFormState {
     /// Debts with their status, for a template that pays one (RF-09).
     @Default(<DebtWithStatus>[]) List<DebtWithStatus> debts,
     int? debtId,
+
+    /// The expense pays a debt I owe, in its own category (RF-09).
+    @Default(false) bool payingDebt,
     @Default(<MovementError>{}) Set<MovementError> errors,
     @Default(false) bool showErrors,
 
@@ -84,17 +87,15 @@ abstract class RecurringFormState with _$RecurringFormState {
       for (final c in categories)
         if (c.type == categoryType &&
                 !c.isArchived &&
-                RecurringRules.allows(c.role) ||
+                RecurringRules.allows(c.role) &&
+                c.role != CategoryRole.debtPayment ||
             c.id == original?.categoryId)
           c,
     ];
   }
 
-  /// Type of the debt the category pays or collects, if any.
-  DebtType? get debtType {
-    final role = category?.role;
-    return role == null ? null : DebtRules.typeFor(role);
-  }
+  /// Type of the debt the template pays or collects, if any.
+  DebtType? get debtType => DebtRules.typeOf(category, paysDebt: payingDebt);
 
   /// Open debts of that type in the account's currency, plus the stored one.
   List<DebtWithStatus> get debtOptions {

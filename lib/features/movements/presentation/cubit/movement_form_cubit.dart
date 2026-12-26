@@ -14,11 +14,10 @@ import 'package:saisho_kakeibo/features/accounts/domain/entities/accounts_x.dart
 import 'package:saisho_kakeibo/features/accounts/domain/usecases/get_accounts.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/categories_x.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
-import 'package:saisho_kakeibo/features/categories/domain/entities/pillar.dart';
 import 'package:saisho_kakeibo/features/categories/domain/usecases/get_categories.dart';
-import 'package:saisho_kakeibo/features/categories/domain/usecases/get_pillars.dart';
 import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/rules/debt_rules.dart';
+import 'package:saisho_kakeibo/features/debts/domain/services/debt_payment_category.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/get_debt_statuses.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/debt_choice.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
@@ -62,7 +61,6 @@ class MovementFormCubit extends Cubit<MovementFormState> {
     required this._deleteTemplate,
     required this._getNoteUses,
     required this._getDebts,
-    required this._getPillars,
   }) : super(const MovementFormState());
 
   final GetAccounts _getAccounts;
@@ -79,7 +77,6 @@ class MovementFormCubit extends Cubit<MovementFormState> {
   final DeleteRecurringTemplate _deleteTemplate;
   final GetNoteUses _getNoteUses;
   final GetDebtStatuses _getDebts;
-  final GetPillars _getPillars;
 
   /// Days between period starts, from Settings.
   int _minDays = 21;
@@ -123,14 +120,12 @@ class MovementFormCubit extends Cubit<MovementFormState> {
         return;
     }
     final debts = await _getDebts(const NoParams());
-    final pillars = await _getPillars(const NoParams());
     final loaded = state.copyWith(
       accounts: accounts,
       categories: categories,
       currencies: currencies,
       payees: payees,
       debts: debts is Ok<List<DebtWithStatus>> ? debts.value : const [],
-      pillars: pillars is Ok<List<Pillar>> ? pillars.value : const [],
     );
 
     if (id != null) {
@@ -157,6 +152,7 @@ class MovementFormCubit extends Cubit<MovementFormState> {
         isPending: movement.isPending,
         debtId: movement.debtId,
         debtTouched: movement.debtId != null,
+        payingDebt: movement.debtId != null && _pays(movement, categories),
         templateId: movement.recurringTemplateId,
         noteUses: await _notesOf(movement.type),
       );
@@ -169,21 +165,24 @@ class MovementFormCubit extends Cubit<MovementFormState> {
       return;
     }
 
+    final paid = loaded.debts.where((d) => d.debt.id == debtId).firstOrNull;
+    final pays = paid?.debt.iOwe ?? false;
+    final ofDebt = paid == null
+        ? categoryId
+        : pays
+        ? DebtPaymentCategory.lastOf(paid.status, categories)?.id
+        : categories.byRole(CategoryRole.loanRepaid)?.id;
     final drafted = await _prefill(
-      PrefillMovementParams(
-        type: type,
-        categoryId: categoryId,
-        payeeId: payeeId,
-      ),
+      PrefillMovementParams(type: type, categoryId: ofDebt, payeeId: payeeId),
     );
     final draft = drafted is Ok<MovementDraft> ? drafted.value : null;
-    final paid = loaded.debts.where((d) => d.debt.id == debtId).firstOrNull;
     final next = _withDebtDefaults(
       loaded.copyWith(
         type: type,
-        categoryId: draft?.categoryId ?? categoryId,
+        payingDebt: pays,
+        categoryId: pays ? ofDebt : draft?.categoryId ?? ofDebt,
         accountId: draft?.accountId,
-        payeeName: draft?.payeeName,
+        payeeName: pays ? null : draft?.payeeName,
         date: LocalDate.today(),
         debtId: paid?.debt.id,
         debtTouched: paid != null,
@@ -194,8 +193,9 @@ class MovementFormCubit extends Cubit<MovementFormState> {
     emit(
       next.copyWith(
         status: MovementFormStatus.editing,
-        // Without a category, the grid comes first (10i).
-        panel: next.categoryId == null
+        // Without a category, the grid comes first (10i), but a payment
+        // starts on its amount: Save asks for the category it lacks.
+        panel: next.categoryId == null && !pays
             ? EntryPanel.categories
             : EntryPanel.keypad,
         amount: amount == null
@@ -249,13 +249,15 @@ class MovementFormCubit extends Cubit<MovementFormState> {
     final saving = state.saveOnPick;
     final recurring = state.makeRecurring;
     MovementDraft? draft;
-    if (!state.isEditing) {
+    // A debt's payment takes them from its debt.
+    if (!state.isEditing && !state.payingDebt) {
       final drafted = await _prefill(
         PrefillMovementParams(type: state.type, categoryId: id),
       );
       if (drafted case Ok(:final value)) draft = value;
     }
     categoryChanged(id);
+    emit(state.copyWith(categoryTouched: true));
     _applyDraft(draft, payee: false);
     emit(
       state.copyWith(
@@ -299,13 +301,83 @@ class MovementFormCubit extends Cubit<MovementFormState> {
     await _suggestStart();
   }
 
-  /// A debt found in the grid's search: the category that pays or collects
-  /// it, with its installment (RF-09).
-  void debtPicked({required int categoryId, required int debtId}) {
-    categoryChanged(categoryId);
+  /// A debt found in the grid's search: an expense pays it and an income
+  /// collects it, with its installment (RF-09).
+  void debtPicked(int debtId) {
+    if (state.type == MovementType.income) {
+      final repaid = state.categories.byRole(CategoryRole.loanRepaid);
+      if (repaid == null) return;
+      categoryChanged(repaid.id);
+    } else {
+      _payDebt();
+    }
     debtChanged(debtId);
-    emit(state.copyWith(panel: EntryPanel.keypad, saveOnPick: false));
+    showKeypad();
   }
+
+  /// The grid's Debt payment: the form asks for the debt, and the category
+  /// is the one the payment is for (RF-09).
+  void debtPaymentPicked() {
+    _payDebt();
+    // The debt of the typed payee, or the only open one.
+    if (state.debtId case final id?) debtChanged(id);
+    showKeypad();
+  }
+
+  /// Back to an ordinary expense.
+  void debtPaymentLeft() => _change(
+    state.copyWith(
+      payingDebt: false,
+      debtId: null,
+      debtTouched: false,
+      newDebt: false,
+      payeeName: null,
+      categoryId: state.category?.role == CategoryRole.debtPayment
+          ? null
+          : state.categoryId,
+    ),
+  );
+
+  /// Reloads the debts after one was added from the form, and picks it.
+  Future<void> debtAdded() async {
+    final known = {for (final d in state.debts) d.debt.id};
+    switch ((
+      await _getDebts(const NoParams()),
+      await _getPayees(const NoParams()),
+    )) {
+      case (Ok(value: final debts), Ok(value: final payees)):
+        emit(state.copyWith(debts: debts, payees: payees));
+      case _:
+        return;
+    }
+    final added = state.debtOptions
+        .where((d) => !known.contains(d.debt.id))
+        .firstOrNull;
+    if (added != null) debtChanged(added.debt.id);
+  }
+
+  /// A category already picked stays as what the payment is for, unless
+  /// it works with debts of its own.
+  void _payDebt() {
+    final category = state.category;
+    final keeps = category != null && DebtRules.typeFor(category.role) == null;
+    _change(
+      _withDebtDefaults(
+        state.copyWith(
+          payingDebt: true,
+          categoryId: keeps ? category.id : null,
+          debtId: null,
+          debtTouched: false,
+          newDebt: false,
+        ),
+      ),
+    );
+  }
+
+  /// Whether a movement with a debt is the payment of one I owe.
+  static bool _pays(Movement movement, List<Category> categories) =>
+      movement.type == MovementType.expense &&
+      categories.byId(movement.categoryId)?.role != CategoryRole.loanGiven;
 
   /// Takes the account of [draft] unless the user picked one or it would
   /// read a typed amount in another currency; and its payee when [payee]
@@ -345,26 +417,42 @@ class MovementFormCubit extends Cubit<MovementFormState> {
     if (added != null) await categoryPicked(added.id);
   }
 
-  /// Another category starts its debt choice over.
+  /// Another category starts its debt choice over, except in a debt's
+  /// payment, where it is only what the payment is for.
   void categoryChanged(int id) => _change(
-    _withDebtDefaults(
-      state.copyWith(
-        categoryId: id,
-        debtId: null,
-        debtTouched: false,
-        newDebt: false,
-      ),
-    ),
+    state.payingDebt
+        ? state.copyWith(categoryId: id)
+        : _withDebtDefaults(
+            state.copyWith(
+              categoryId: id,
+              debtId: null,
+              debtTouched: false,
+              newDebt: false,
+            ),
+          ),
   );
 
   /// Picks the debt the movement pays, collects or adds to; `null` with a
-  /// loan given creates a new one. A new movement takes its installment.
+  /// loan given creates a new one. A new movement takes its installment
+  /// and, when it pays the debt, the category of its last payment.
   void debtChanged(int? id) {
-    final next = state.copyWith(
+    final picked = state.copyWith(
       debtId: id,
       newDebt: id == null,
       debtTouched: true,
     );
+    final debt = picked.debt;
+    final next =
+        picked.payingDebt &&
+            debt != null &&
+            !state.categoryTouched &&
+            (!state.isEditing || state.categoryId == null)
+        ? picked.copyWith(
+            categoryId:
+                DebtPaymentCategory.lastOf(debt.status, state.categories)?.id ??
+                state.categoryId,
+          )
+        : picked;
     final installment = next.debt?.debt.installment;
     final empty = state.amount.evaluate(state.format) ?? 0;
     _change(
@@ -376,8 +464,6 @@ class MovementFormCubit extends Cubit<MovementFormState> {
           : next,
     );
   }
-
-  void debtPillarChanged(int? id) => _change(state.copyWith(debtPillarId: id));
 
   void debtPendingChanged(String text) =>
       _change(state.copyWith(debtPendingText: text));
@@ -413,7 +499,8 @@ class MovementFormCubit extends Cubit<MovementFormState> {
     if (role == CategoryRole.loanGiven) {
       return form.copyWith(debtId: ofPayee?.debt.id, newDebt: ofPayee == null);
     }
-    if (role != null && DebtRules.needsExistingDebt(role)) {
+    if (form.payingDebt ||
+        (role != null && DebtRules.needsExistingDebt(role))) {
       final options = form.debtOptions;
       return form.copyWith(
         debtId:
@@ -628,9 +715,6 @@ class MovementFormCubit extends Cubit<MovementFormState> {
       final payee = form.payeeName?.trim() ?? '';
       if (form.createsDebt ? payee.isEmpty : form.debtId == null) {
         errors.add(MovementError.missingDebt);
-      }
-      if (form.alwaysNewDebt && form.debtPillarId == null) {
-        errors.add(MovementError.missingDebtPillar);
       }
     }
     return (errors.isEmpty ? movement : null, errors);

@@ -13,6 +13,7 @@ import 'package:saisho_kakeibo/core/theme/app_spacing.dart';
 import 'package:saisho_kakeibo/core/time/local_date.dart';
 import 'package:saisho_kakeibo/core/widgets/form_parts.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
+import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/category_grid_cubit.dart';
@@ -201,7 +202,8 @@ class _MovementForm extends StatelessWidget {
     // From the grid, back returns to the keypad when there is something
     // to return to: a category, or a Save waiting for one.
     final backToKeypad =
-        picking && (state.categoryId != null || state.saveOnPick);
+        picking &&
+        (state.categoryId != null || state.saveOnPick || state.payingDebt);
     return PopScope(
       canPop: !backToKeypad,
       onPopInvokedWithResult: (didPop, _) {
@@ -269,10 +271,16 @@ class _MovementForm extends StatelessWidget {
                   ? EntryCategoryGrid(
                       key: const ValueKey(EntryPanel.categories),
                       selectedId: state.categoryId,
-                      notice: state.saveOnPick ? l10n.movementPickToSave : null,
+                      payingDebt: state.payingDebt,
+                      notice: state.payingDebt
+                          ? l10n.movementPickPaidCategory
+                          : state.saveOnPick
+                          ? l10n.movementPickToSave
+                          : null,
                       onCategory: cubit.categoryPicked,
                       onPayee: cubit.payeePicked,
                       onDebt: cubit.debtPicked,
+                      onDebtPayment: cubit.debtPaymentPicked,
                       onAdd: () async {
                         final grid = context.read<CategoryGridCubit>();
                         await context.push(
@@ -437,8 +445,8 @@ class _DeleteButton extends StatelessWidget {
   }
 }
 
-/// The debt of a debt category (RF-09): the one paid, collected or added
-/// to, or the fields of the debt the movement creates.
+/// The debt of a movement (RF-09): the one paid, collected or added to,
+/// or the fields of the debt the movement creates.
 class _DebtSection extends StatelessWidget {
   const new({required this.state});
 
@@ -476,10 +484,26 @@ class _DebtSection extends StatelessWidget {
                 if (state.mayCreateDebt)
                   DropdownMenuItem(child: Text(l10n.movementNewDebt)),
               ],
+              // Beside its buttons only the name fits: what is left goes
+              // under it.
+              selectedItemBuilder: state.payingDebt
+                  ? (_) => [
+                      for (final line in state.debtOptions)
+                        Text(line.debt.name, overflow: TextOverflow.ellipsis),
+                    ]
+                  : null,
               onChanged: cubit.debtChanged,
               decoration: InputDecoration(
                 prefixIcon: const DropdownFieldIcon(Icons.handshake_outlined),
-                hintText: l10n.movementDebt,
+                hintText: state.payingDebt && state.debtOptions.isEmpty
+                    ? l10n.movementNoDebts
+                    : l10n.movementDebt,
+                helperText: switch (state.debt) {
+                  final line? when state.payingDebt => l10n.debtsLeft(
+                    left(line.status.pending),
+                  ),
+                  _ => null,
+                },
                 errorText: missing && !state.createsDebt
                     ? l10n.movementErrorDebt
                     : null,
@@ -488,7 +512,27 @@ class _DebtSection extends StatelessWidget {
           );
     return Column(
       children: [
-        ?picker,
+        if (state.payingDebt)
+          Row(
+            children: [
+              Expanded(child: picker!),
+              IconButton(
+                tooltip: l10n.debtsNewTooltip,
+                icon: const Icon(Icons.add_rounded),
+                onPressed: () async {
+                  await context.push(AppRoutes.newDebt(DebtType.iOwe));
+                  if (!cubit.isClosed) await cubit.debtAdded();
+                },
+              ),
+              IconButton(
+                tooltip: l10n.movementLeaveDebtPayment,
+                icon: const Icon(Icons.close_rounded),
+                onPressed: cubit.debtPaymentLeft,
+              ),
+            ],
+          )
+        else
+          ?picker,
         if (state.alwaysNewDebt) ...[
           TextFormField(
             key: const ValueKey('debtPending'),
@@ -503,24 +547,6 @@ class _DebtSection extends StatelessWidget {
               helperText: l10n.movementDebtPendingHint,
             ),
             onChanged: cubit.debtPendingChanged,
-          ),
-          UnfocusOnPointer(
-            child: DropdownButtonFormField<int>(
-              key: ValueKey(('debtPillar', state.debtPillarId)),
-              initialValue: state.debtPillarId,
-              items: [
-                for (final p in state.pillars)
-                  DropdownMenuItem(value: p.id, child: Text(p.name)),
-              ],
-              onChanged: cubit.debtPillarChanged,
-              decoration: InputDecoration(
-                prefixIcon: const DropdownFieldIcon(Icons.view_column_outlined),
-                hintText: l10n.movementDebtPillar,
-                errorText: errors.contains(MovementError.missingDebtPillar)
-                    ? l10n.movementErrorDebtPillar
-                    : null,
-              ),
-            ),
           ),
         ],
       ],
