@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:saisho_kakeibo/core/error/failure.dart';
 import 'package:saisho_kakeibo/core/error/result.dart';
+import 'package:saisho_kakeibo/core/time/local_date.dart';
 import 'package:saisho_kakeibo/core/usecase/usecase.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
 import 'package:saisho_kakeibo/features/categories/domain/usecases/get_categories.dart';
@@ -35,7 +36,11 @@ void main() {
   const peaje = Payee(id: 1, name: 'Peaje Palmas', key: 'peajepalmas');
   const mortgagePayee = Payee(id: 2, name: 'Mortgage', key: 'mortgage');
   final mortgage = fixtures.debt(payeeId: 2);
-  final settled = fixtures.debt(id: 2, name: 'Mortgage old', initialPending: 0);
+  final settled = fixtures.debt(
+    id: 2,
+    name: 'Mortgage old',
+    closedOn: LocalDate(2026, 6, 1),
+  );
   final lent = fixtures.debt(id: 3, type: DebtType.owedToMe, name: 'Lent');
 
   setUpAll(() {

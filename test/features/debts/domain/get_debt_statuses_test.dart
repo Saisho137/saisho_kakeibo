@@ -26,7 +26,7 @@ void main() {
 
     final lines =
         (await use(const NoParams()) as Ok<List<DebtWithStatus>>).value;
-    expect(lines.single.status.pending, 600000);
+    expect(lines.single.status.paid, 400000);
 
     when(movements.getAll)
         .thenAnswer((_) async => const Err(DatabaseFailure('disk')));

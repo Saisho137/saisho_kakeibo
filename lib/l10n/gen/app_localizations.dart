@@ -1903,7 +1903,7 @@ abstract class AppLocalizations {
   /// Hint of that switch.
   ///
   /// In en, this message translates to:
-  /// **'It lowers the debt, and stops when it is paid off.'**
+  /// **'It adds to what you have paid, and stops once the debt is paid off.'**
   String get recurringPaysDebtHint;
 
   /// Label of the optional day of the month.
@@ -2056,17 +2056,41 @@ abstract class AppLocalizations {
   /// **'Owed to me'**
   String get debtsOwedToMe;
 
-  /// Sum of what is left on the active debts.
+  /// Sum of what is left on the active debts owed to me.
   ///
   /// In en, this message translates to:
   /// **'Total pending'**
   String get debtsTotalPending;
 
-  /// What is left on a debt.
+  /// Sum of what was paid on the active debts I owe.
+  ///
+  /// In en, this message translates to:
+  /// **'Total paid'**
+  String get debtsTotalPaid;
+
+  /// What is left on a debt owed to me.
   ///
   /// In en, this message translates to:
   /// **'{amount} left'**
   String debtsLeft(String amount);
+
+  /// What was paid on a debt I owe.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} paid'**
+  String debtsPaid(String amount);
+
+  /// Under the amount paid on a debt I owe, in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'paid'**
+  String get debtsPaidCaption;
+
+  /// Amount of the loan of a debt I owe, only for reference.
+  ///
+  /// In en, this message translates to:
+  /// **'loan {amount}'**
+  String debtsLoan(String amount);
 
   /// Monthly due day of a debt or card.
   ///
@@ -2116,7 +2140,31 @@ abstract class AppLocalizations {
   /// **'Registered with {amount}'**
   String debtInitial(String amount);
 
-  /// Marks a settled debt.
+  /// Under everything paid on a debt I owe.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid so far'**
+  String get debtPaidSoFar;
+
+  /// Part of what was paid that came before the debt was registered.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} before Kakeibo'**
+  String debtPaidBefore(String amount);
+
+  /// Closes a debt I owe.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as paid off'**
+  String get debtMarkPaidOff;
+
+  /// Opens again a debt marked as paid off.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get debtReopen;
+
+  /// Marks a settled or closed debt.
   ///
   /// In en, this message translates to:
   /// **'Paid off'**
@@ -2131,7 +2179,7 @@ abstract class AppLocalizations {
   /// Explains Edit pending.
   ///
   /// In en, this message translates to:
-  /// **'What is pending now, as the bank reports it. No money moves.'**
+  /// **'What is pending now. No money moves.'**
   String get debtEditPendingHint;
 
   /// Tooltip of the debt edit button.
@@ -2212,7 +2260,7 @@ abstract class AppLocalizations {
   /// **'A debt with movements keeps its currency.'**
   String get debtCurrencyLocked;
 
-  /// Label of the pending amount when registering.
+  /// Label of the pending amount when registering a debt owed to me.
   ///
   /// In en, this message translates to:
   /// **'Pending amount'**
@@ -2221,8 +2269,32 @@ abstract class AppLocalizations {
   /// Explains the pending amount.
   ///
   /// In en, this message translates to:
-  /// **'What is left according to the bank, or what was agreed.'**
+  /// **'What is left to collect.'**
   String get debtPendingHint;
+
+  /// Label of the amount of the loan of a debt I owe.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan amount (optional)'**
+  String get debtLoanAmount;
+
+  /// Explains the loan amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Only for reference: payments don\'t lower it.'**
+  String get debtLoanAmountHint;
+
+  /// Label of what was paid on a debt before registering it.
+  ///
+  /// In en, this message translates to:
+  /// **'Already paid (optional)'**
+  String get debtOpeningPaid;
+
+  /// Explains the already paid amount.
+  ///
+  /// In en, this message translates to:
+  /// **'What you paid before using Kakeibo: the count starts here.'**
+  String get debtOpeningPaidHint;
 
   /// Label of the installment amount.
   ///
@@ -2278,7 +2350,7 @@ abstract class AppLocalizations {
   /// **'Use {max} characters at most.'**
   String debtErrorNameTooLong(int max);
 
-  /// Invalid pending amount.
+  /// Invalid pending, loan or already paid amount.
   ///
   /// In en, this message translates to:
   /// **'Enter a valid amount.'**
@@ -2320,11 +2392,17 @@ abstract class AppLocalizations {
   /// **'New debt'**
   String get movementNewDebt;
 
-  /// A debt in the picker.
+  /// A debt owed to me in the picker.
   ///
   /// In en, this message translates to:
   /// **'{name} · {pending} left'**
   String movementDebtOption(String name, String pending);
+
+  /// A debt I owe in the picker.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {paid} paid'**
+  String movementDebtOptionPaid(String name, String paid);
 
   /// Missing debt of a debt category.
   ///
@@ -2350,16 +2428,16 @@ abstract class AppLocalizations {
   /// **'Debt name'**
   String get movementDebtName;
 
-  /// What a received loan leaves to pay.
+  /// Amount of the loan of a received loan.
   ///
   /// In en, this message translates to:
-  /// **'Pending amount'**
+  /// **'Loan amount'**
   String get movementDebtPending;
 
-  /// Explains the pending of a loan received.
+  /// Explains the loan amount of a loan received.
   ///
   /// In en, this message translates to:
-  /// **'What you owe in total; the amount received when empty.'**
+  /// **'The whole loan; the amount received when empty.'**
   String get movementDebtPendingHint;
 
   /// Starts the payment of a debt I owe.
@@ -2869,7 +2947,7 @@ abstract class AppLocalizations {
   /// Tutorial step: text. Keep it to two short sentences.
   ///
   /// In en, this message translates to:
-  /// **'Keep your loans here and see what is left to pay or collect. A debt never changes your Balance; its payments do.'**
+  /// **'Keep your loans here: see how much you have paid and what others owe you. A debt never changes your Balance; its payments do.'**
   String get tutorialDebtsBody;
 
   /// Tutorial step: title.

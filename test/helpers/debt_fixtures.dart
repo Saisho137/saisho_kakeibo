@@ -1,8 +1,8 @@
 import 'package:saisho_kakeibo/core/time/local_date.dart';
 import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 
-/// A debt I owe of 1.000.000 COP to payee 1, in Survival, unless said
-/// otherwise.
+/// A debt I owe, from a loan of 1.000.000 COP by payee 1, in Survival,
+/// unless said otherwise.
 Debt debt({
   int id = 1,
   DebtType type = DebtType.iOwe,
@@ -15,6 +15,8 @@ Debt debt({
   int? dueDay,
   LocalDate? dueDate,
   int adjustment = 0,
+  int openingPaid = 0,
+  LocalDate? closedOn,
 }) => Debt(
   id: id,
   type: type,
@@ -29,5 +31,7 @@ Debt debt({
   dueDay: dueDay,
   dueDate: dueDate,
   adjustment: adjustment,
+  openingPaid: openingPaid,
+  closedOn: closedOn,
   createdOn: LocalDate(2026, 1, 1),
 );

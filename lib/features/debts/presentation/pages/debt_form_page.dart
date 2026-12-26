@@ -198,38 +198,42 @@ class _Form extends StatelessWidget {
             ),
           ),
         ),
-        TextFormField(
+        const SizedBox(height: AppSpacing.sm),
+        _AmountField(
           key: const ValueKey('pending'),
           initialValue: state.pendingText,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[\d.,]')),
-          ],
-          decoration: InputDecoration(
-            labelText: l10n.debtPendingAmount,
-            helperText: l10n.debtPendingHint,
-            suffixText: state.currencyCode,
-            errorText: errors.contains(DebtError.invalidPending)
-                ? l10n.debtErrorPending
-                : null,
-          ),
+          label: state.iOwe ? l10n.debtLoanAmount : l10n.debtPendingAmount,
+          hint: state.iOwe ? l10n.debtLoanAmountHint : l10n.debtPendingHint,
+          currencyCode: state.currencyCode,
+          error: errors.contains(DebtError.invalidPending)
+              ? l10n.debtErrorPending
+              : null,
           onChanged: cubit.pendingChanged,
         ),
-        TextFormField(
+        const SizedBox(height: AppSpacing.sm),
+        if (state.iOwe) ...[
+          _AmountField(
+            key: const ValueKey('openingPaid'),
+            initialValue: state.openingPaidText,
+            label: l10n.debtOpeningPaid,
+            hint: l10n.debtOpeningPaidHint,
+            currencyCode: state.currencyCode,
+            error: errors.contains(DebtError.invalidOpeningPaid)
+                ? l10n.debtErrorPending
+                : null,
+            onChanged: cubit.openingPaidChanged,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        _AmountField(
           key: const ValueKey('installment'),
           initialValue: state.installmentText,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[\d.,]')),
-          ],
-          decoration: InputDecoration(
-            labelText: l10n.debtInstallment,
-            helperText: l10n.debtInstallmentHint,
-            suffixText: state.currencyCode,
-            errorText: errors.contains(DebtError.invalidInstallment)
-                ? l10n.debtErrorInstallment
-                : null,
-          ),
+          label: l10n.debtInstallment,
+          hint: l10n.debtInstallmentHint,
+          currencyCode: state.currencyCode,
+          error: errors.contains(DebtError.invalidInstallment)
+              ? l10n.debtErrorInstallment
+              : null,
           onChanged: cubit.installmentChanged,
         ),
         if (state.iOwe)
@@ -298,6 +302,42 @@ class _Form extends StatelessWidget {
           child: Text(context.l10n.actionSave),
         ),
       ],
+    );
+  }
+}
+
+/// An amount of the debt, in its currency.
+class _AmountField extends StatelessWidget {
+  const new({
+    required this.initialValue,
+    required this.label,
+    required this.hint,
+    required this.currencyCode,
+    required this.error,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String initialValue;
+  final String label;
+  final String hint;
+  final String currencyCode;
+  final String? error;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      initialValue: initialValue,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\d.,]'))],
+      decoration: InputDecoration(
+        labelText: label,
+        helperText: hint,
+        suffixText: currencyCode,
+        errorText: error,
+      ),
+      onChanged: onChanged,
     );
   }
 }

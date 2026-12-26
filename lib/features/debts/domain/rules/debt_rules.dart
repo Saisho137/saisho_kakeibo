@@ -8,6 +8,7 @@ enum DebtError {
   emptyName,
   nameTooLong,
   invalidPending,
+  invalidOpeningPaid,
   invalidInstallment,
   invalidDueDay,
 }
@@ -49,12 +50,16 @@ abstract final class DebtRules {
       role == CategoryRole.debtPayment || role == CategoryRole.loanRepaid;
 
   /// Cleans the name and drops the fields of the other type: a debt owed
-  /// to me has no monthly day; one I owe has no single date.
+  /// to me has no monthly day nor what only counts what I pay; one I owe
+  /// has no single date nor a pending amount to correct.
   static Debt normalize(Debt debt) => debt.copyWith(
     name: TextNormalizer.display(debt.name),
     pillarId: debt.iOwe ? debt.pillarId : null,
     dueDay: debt.iOwe ? debt.dueDay : null,
     dueDate: debt.iOwe ? null : debt.dueDate,
+    adjustment: debt.iOwe ? 0 : debt.adjustment,
+    openingPaid: debt.iOwe ? debt.openingPaid : 0,
+    closedOn: debt.iOwe ? debt.closedOn : null,
   );
 
   static Set<DebtError> validate(Debt debt) {
@@ -63,6 +68,7 @@ abstract final class DebtRules {
     if (name.isEmpty) errors.add(DebtError.emptyName);
     if (name.length > maxNameLength) errors.add(DebtError.nameTooLong);
     if (debt.initialPending < 0) errors.add(DebtError.invalidPending);
+    if (debt.openingPaid < 0) errors.add(DebtError.invalidOpeningPaid);
     if (debt.installment case final i? when i <= 0) {
       errors.add(DebtError.invalidInstallment);
     }

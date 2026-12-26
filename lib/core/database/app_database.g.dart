@@ -3564,6 +3564,27 @@ class $DebtsTable extends Debts with TableInfo<$DebtsTable, DebtRow> {
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<LocalDate>($DebtsTable.$convertercreatedOn);
+  static const VerificationMeta _openingPaidMeta = const VerificationMeta(
+    'openingPaid',
+  );
+  @override
+  late final GeneratedColumn<int> openingPaid = GeneratedColumn<int>(
+    'opening_paid',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<LocalDate?, String> closedOn =
+      GeneratedColumn<String>(
+        'closed_on',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      ).withConverter<LocalDate?>($DebtsTable.$converterclosedOnn);
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3580,6 +3601,8 @@ class $DebtsTable extends Debts with TableInfo<$DebtsTable, DebtRow> {
     dueDay,
     dueDate,
     createdOn,
+    openingPaid,
+    closedOn,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3677,6 +3700,15 @@ class $DebtsTable extends Debts with TableInfo<$DebtsTable, DebtRow> {
         dueDay.isAcceptableOrUnknown(data['due_day']!, _dueDayMeta),
       );
     }
+    if (data.containsKey('opening_paid')) {
+      context.handle(
+        _openingPaidMeta,
+        openingPaid.isAcceptableOrUnknown(
+          data['opening_paid']!,
+          _openingPaidMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3748,6 +3780,16 @@ class $DebtsTable extends Debts with TableInfo<$DebtsTable, DebtRow> {
           data['${effectivePrefix}created_on'],
         )!,
       ),
+      openingPaid: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}opening_paid'],
+      )!,
+      closedOn: $DebtsTable.$converterclosedOnn.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}closed_on'],
+        ),
+      ),
     );
   }
 
@@ -3764,6 +3806,10 @@ class $DebtsTable extends Debts with TableInfo<$DebtsTable, DebtRow> {
       NullAwareTypeConverter.wrap($converterdueDate);
   static TypeConverter<LocalDate, String> $convertercreatedOn =
       const LocalDateConverter();
+  static TypeConverter<LocalDate, String> $converterclosedOn =
+      const LocalDateConverter();
+  static TypeConverter<LocalDate?, String?> $converterclosedOnn =
+      NullAwareTypeConverter.wrap($converterclosedOn);
 }
 
 class DebtRow extends DataClass implements Insertable<DebtRow> {
@@ -3781,6 +3827,8 @@ class DebtRow extends DataClass implements Insertable<DebtRow> {
   final int? dueDay;
   final LocalDate? dueDate;
   final LocalDate createdOn;
+  final int openingPaid;
+  final LocalDate? closedOn;
   const DebtRow({
     required this.id,
     required this.type,
@@ -3796,6 +3844,8 @@ class DebtRow extends DataClass implements Insertable<DebtRow> {
     this.dueDay,
     this.dueDate,
     required this.createdOn,
+    required this.openingPaid,
+    this.closedOn,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3830,6 +3880,12 @@ class DebtRow extends DataClass implements Insertable<DebtRow> {
         $DebtsTable.$convertercreatedOn.toSql(createdOn),
       );
     }
+    map['opening_paid'] = Variable<int>(openingPaid);
+    if (!nullToAbsent || closedOn != null) {
+      map['closed_on'] = Variable<String>(
+        $DebtsTable.$converterclosedOnn.toSql(closedOn),
+      );
+    }
     return map;
   }
 
@@ -3857,6 +3913,10 @@ class DebtRow extends DataClass implements Insertable<DebtRow> {
           ? const Value.absent()
           : Value(dueDate),
       createdOn: Value(createdOn),
+      openingPaid: Value(openingPaid),
+      closedOn: closedOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(closedOn),
     );
   }
 
@@ -3882,6 +3942,8 @@ class DebtRow extends DataClass implements Insertable<DebtRow> {
       dueDay: serializer.fromJson<int?>(json['dueDay']),
       dueDate: serializer.fromJson<LocalDate?>(json['dueDate']),
       createdOn: serializer.fromJson<LocalDate>(json['createdOn']),
+      openingPaid: serializer.fromJson<int>(json['openingPaid']),
+      closedOn: serializer.fromJson<LocalDate?>(json['closedOn']),
     );
   }
   @override
@@ -3904,6 +3966,8 @@ class DebtRow extends DataClass implements Insertable<DebtRow> {
       'dueDay': serializer.toJson<int?>(dueDay),
       'dueDate': serializer.toJson<LocalDate?>(dueDate),
       'createdOn': serializer.toJson<LocalDate>(createdOn),
+      'openingPaid': serializer.toJson<int>(openingPaid),
+      'closedOn': serializer.toJson<LocalDate?>(closedOn),
     };
   }
 
@@ -3922,6 +3986,8 @@ class DebtRow extends DataClass implements Insertable<DebtRow> {
     Value<int?> dueDay = const Value.absent(),
     Value<LocalDate?> dueDate = const Value.absent(),
     LocalDate? createdOn,
+    int? openingPaid,
+    Value<LocalDate?> closedOn = const Value.absent(),
   }) => DebtRow(
     id: id ?? this.id,
     type: type ?? this.type,
@@ -3937,6 +4003,8 @@ class DebtRow extends DataClass implements Insertable<DebtRow> {
     dueDay: dueDay.present ? dueDay.value : this.dueDay,
     dueDate: dueDate.present ? dueDate.value : this.dueDate,
     createdOn: createdOn ?? this.createdOn,
+    openingPaid: openingPaid ?? this.openingPaid,
+    closedOn: closedOn.present ? closedOn.value : this.closedOn,
   );
   DebtRow copyWithCompanion(DebtsCompanion data) {
     return DebtRow(
@@ -3962,6 +4030,10 @@ class DebtRow extends DataClass implements Insertable<DebtRow> {
       dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
       dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
       createdOn: data.createdOn.present ? data.createdOn.value : this.createdOn,
+      openingPaid: data.openingPaid.present
+          ? data.openingPaid.value
+          : this.openingPaid,
+      closedOn: data.closedOn.present ? data.closedOn.value : this.closedOn,
     );
   }
 
@@ -3981,7 +4053,9 @@ class DebtRow extends DataClass implements Insertable<DebtRow> {
           ..write('installment: $installment, ')
           ..write('dueDay: $dueDay, ')
           ..write('dueDate: $dueDate, ')
-          ..write('createdOn: $createdOn')
+          ..write('createdOn: $createdOn, ')
+          ..write('openingPaid: $openingPaid, ')
+          ..write('closedOn: $closedOn')
           ..write(')'))
         .toString();
   }
@@ -4002,6 +4076,8 @@ class DebtRow extends DataClass implements Insertable<DebtRow> {
     dueDay,
     dueDate,
     createdOn,
+    openingPaid,
+    closedOn,
   );
   @override
   bool operator ==(Object other) =>
@@ -4020,7 +4096,9 @@ class DebtRow extends DataClass implements Insertable<DebtRow> {
           other.installment == this.installment &&
           other.dueDay == this.dueDay &&
           other.dueDate == this.dueDate &&
-          other.createdOn == this.createdOn);
+          other.createdOn == this.createdOn &&
+          other.openingPaid == this.openingPaid &&
+          other.closedOn == this.closedOn);
 }
 
 class DebtsCompanion extends UpdateCompanion<DebtRow> {
@@ -4038,6 +4116,8 @@ class DebtsCompanion extends UpdateCompanion<DebtRow> {
   final Value<int?> dueDay;
   final Value<LocalDate?> dueDate;
   final Value<LocalDate> createdOn;
+  final Value<int> openingPaid;
+  final Value<LocalDate?> closedOn;
   const DebtsCompanion({
     this.id = const Value.absent(),
     this.type = const Value.absent(),
@@ -4053,6 +4133,8 @@ class DebtsCompanion extends UpdateCompanion<DebtRow> {
     this.dueDay = const Value.absent(),
     this.dueDate = const Value.absent(),
     this.createdOn = const Value.absent(),
+    this.openingPaid = const Value.absent(),
+    this.closedOn = const Value.absent(),
   });
   DebtsCompanion.insert({
     this.id = const Value.absent(),
@@ -4069,6 +4151,8 @@ class DebtsCompanion extends UpdateCompanion<DebtRow> {
     this.dueDay = const Value.absent(),
     this.dueDate = const Value.absent(),
     required LocalDate createdOn,
+    this.openingPaid = const Value.absent(),
+    this.closedOn = const Value.absent(),
   }) : type = Value(type),
        name = Value(name),
        iconKey = Value(iconKey),
@@ -4092,6 +4176,8 @@ class DebtsCompanion extends UpdateCompanion<DebtRow> {
     Expression<int>? dueDay,
     Expression<String>? dueDate,
     Expression<String>? createdOn,
+    Expression<int>? openingPaid,
+    Expression<String>? closedOn,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4108,6 +4194,8 @@ class DebtsCompanion extends UpdateCompanion<DebtRow> {
       if (dueDay != null) 'due_day': dueDay,
       if (dueDate != null) 'due_date': dueDate,
       if (createdOn != null) 'created_on': createdOn,
+      if (openingPaid != null) 'opening_paid': openingPaid,
+      if (closedOn != null) 'closed_on': closedOn,
     });
   }
 
@@ -4126,6 +4214,8 @@ class DebtsCompanion extends UpdateCompanion<DebtRow> {
     Value<int?>? dueDay,
     Value<LocalDate?>? dueDate,
     Value<LocalDate>? createdOn,
+    Value<int>? openingPaid,
+    Value<LocalDate?>? closedOn,
   }) {
     return DebtsCompanion(
       id: id ?? this.id,
@@ -4142,6 +4232,8 @@ class DebtsCompanion extends UpdateCompanion<DebtRow> {
       dueDay: dueDay ?? this.dueDay,
       dueDate: dueDate ?? this.dueDate,
       createdOn: createdOn ?? this.createdOn,
+      openingPaid: openingPaid ?? this.openingPaid,
+      closedOn: closedOn ?? this.closedOn,
     );
   }
 
@@ -4196,6 +4288,14 @@ class DebtsCompanion extends UpdateCompanion<DebtRow> {
         $DebtsTable.$convertercreatedOn.toSql(createdOn.value),
       );
     }
+    if (openingPaid.present) {
+      map['opening_paid'] = Variable<int>(openingPaid.value);
+    }
+    if (closedOn.present) {
+      map['closed_on'] = Variable<String>(
+        $DebtsTable.$converterclosedOnn.toSql(closedOn.value),
+      );
+    }
     return map;
   }
 
@@ -4215,7 +4315,9 @@ class DebtsCompanion extends UpdateCompanion<DebtRow> {
           ..write('installment: $installment, ')
           ..write('dueDay: $dueDay, ')
           ..write('dueDate: $dueDate, ')
-          ..write('createdOn: $createdOn')
+          ..write('createdOn: $createdOn, ')
+          ..write('openingPaid: $openingPaid, ')
+          ..write('closedOn: $closedOn')
           ..write(')'))
         .toString();
   }
@@ -9658,6 +9760,8 @@ typedef $$DebtsTableCreateCompanionBuilder = DebtsCompanion Function({
   Value<int?> dueDay,
   Value<LocalDate?> dueDate,
   required LocalDate createdOn,
+  Value<int> openingPaid,
+  Value<LocalDate?> closedOn,
 });
 typedef $$DebtsTableUpdateCompanionBuilder = DebtsCompanion Function({
   Value<int> id,
@@ -9674,6 +9778,8 @@ typedef $$DebtsTableUpdateCompanionBuilder = DebtsCompanion Function({
   Value<int?> dueDay,
   Value<LocalDate?> dueDate,
   Value<LocalDate> createdOn,
+  Value<int> openingPaid,
+  Value<LocalDate?> closedOn,
 });
 
 final class $$DebtsTableReferences
@@ -9837,6 +9943,17 @@ class $$DebtsTableFilterComposer extends Composer<_$AppDatabase, $DebtsTable> {
   ColumnWithTypeConverterFilters<LocalDate, LocalDate, String> get createdOn =>
       $composableBuilder(
         column: $table.createdOn,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get openingPaid => $composableBuilder(
+    column: $table.openingPaid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<LocalDate?, LocalDate, String> get closedOn =>
+      $composableBuilder(
+        column: $table.closedOn,
         builder: (column) => ColumnWithTypeConverterFilters(column),
       );
 
@@ -10024,6 +10141,16 @@ class $$DebtsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get openingPaid => $composableBuilder(
+    column: $table.openingPaid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get closedOn => $composableBuilder(
+    column: $table.closedOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$PayeesTableOrderingComposer get payeeId {
     final $$PayeesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -10141,6 +10268,14 @@ class $$DebtsTableAnnotationComposer
 
   GeneratedColumnWithTypeConverter<LocalDate, String> get createdOn =>
       $composableBuilder(column: $table.createdOn, builder: (column) => column);
+
+  GeneratedColumn<int> get openingPaid => $composableBuilder(
+    column: $table.openingPaid,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<LocalDate?, String> get closedOn =>
+      $composableBuilder(column: $table.closedOn, builder: (column) => column);
 
   $$PayeesTableAnnotationComposer get payeeId {
     final $$PayeesTableAnnotationComposer composer = $composerBuilder(
@@ -10311,6 +10446,8 @@ class $$DebtsTableTableManager
                 Value<int?> dueDay = const Value.absent(),
                 Value<LocalDate?> dueDate = const Value.absent(),
                 Value<LocalDate> createdOn = const Value.absent(),
+                Value<int> openingPaid = const Value.absent(),
+                Value<LocalDate?> closedOn = const Value.absent(),
               }) => DebtsCompanion(
                 id: id,
                 type: type,
@@ -10326,6 +10463,8 @@ class $$DebtsTableTableManager
                 dueDay: dueDay,
                 dueDate: dueDate,
                 createdOn: createdOn,
+                openingPaid: openingPaid,
+                closedOn: closedOn,
               ),
           createCompanionCallback:
               ({
@@ -10343,6 +10482,8 @@ class $$DebtsTableTableManager
                 Value<int?> dueDay = const Value.absent(),
                 Value<LocalDate?> dueDate = const Value.absent(),
                 required LocalDate createdOn,
+                Value<int> openingPaid = const Value.absent(),
+                Value<LocalDate?> closedOn = const Value.absent(),
               }) => DebtsCompanion.insert(
                 id: id,
                 type: type,
@@ -10358,6 +10499,8 @@ class $$DebtsTableTableManager
                 dueDay: dueDay,
                 dueDate: dueDate,
                 createdOn: createdOn,
+                openingPaid: openingPaid,
+                closedOn: closedOn,
               ),
           withReferenceMapper: (p0) => p0
               .map(

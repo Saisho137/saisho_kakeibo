@@ -17,6 +17,7 @@ import 'package:saisho_kakeibo/features/categories/domain/usecases/watch_categor
 import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/repositories/debt_repository.dart';
 import 'package:saisho_kakeibo/features/debts/domain/rules/debt_rules.dart';
+import 'package:saisho_kakeibo/features/debts/domain/usecases/close_debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/delete_debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/edit_debt_pending.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/get_debt.dart';
@@ -57,6 +58,8 @@ class _EditPending extends Mock implements EditDebtPending;
 
 class _Delete extends Mock implements DeleteDebt;
 
+class _Close extends Mock implements CloseDebt;
+
 class _GetDebt extends Mock implements GetDebt;
 
 class _GetCurrencies extends Mock implements GetCurrencies;
@@ -71,7 +74,7 @@ void main() {
   const bancolombia = Payee(id: 1, name: 'Bancolombia', key: 'bancolombia');
   const dbError = Err<Never>(DatabaseFailure('disk'));
   final mortgage = debt();
-  final settled = debt(id: 2, name: 'Old', initialPending: 0);
+  final settled = debt(id: 2, name: 'Old', closedOn: LocalDate(2026, 6, 1));
   final lent = debt(id: 3, type: DebtType.owedToMe, initialPending: 500);
   final dollars = debt(id: 4, currencyCode: 'USD');
   final payment = movement(amount: 250000).copyWith(debtId: 1);
@@ -94,6 +97,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(const NoParams());
     registerFallbackValue(const EditDebtPendingParams(id: 0, pending: 0));
+    registerFallbackValue(const CloseDebtParams(id: 0, closedOn: null));
     registerFallbackValue(SaveDebtParams(debt()));
   });
 
@@ -143,8 +147,8 @@ void main() {
         expect(state.currencyOptions, [cop, usd]);
         expect(state.active(DebtType.iOwe).map((l) => l.debt), [mortgage]);
         expect(state.paidOff(DebtType.iOwe).map((l) => l.debt), [settled]);
-        expect(state.totalPending(DebtType.iOwe), 750000);
-        expect(state.totalPending(DebtType.owedToMe), 500);
+        expect(state.totalPaid, 250000);
+        expect(state.totalPending, 500);
         expect(state.cards, [(visa, -900)]);
       },
     );
@@ -184,11 +188,14 @@ void main() {
 
   group('DebtDetailCubit', () {
     late _EditPending editPending;
+    late _Close close;
     late _Delete delete;
 
     setUp(() {
       editPending = _EditPending();
+      close = _Close();
       delete = _Delete();
+      when(() => close(any())).thenAnswer((_) async => const Ok(null));
       when(() => editPending(any())).thenAnswer((_) async => const Ok(null));
       when(() => delete(any())).thenAnswer((_) async => const Ok(null));
     });
@@ -201,6 +208,7 @@ void main() {
       watchPayees: watchPayees,
       watchCurrencies: watchCurrencies,
       editPending: editPending,
+      closeDebt: close,
       deleteDebt: delete,
     );
 
@@ -212,7 +220,7 @@ void main() {
         final state = cubit.state;
         expect(state.status, DebtDetailStatus.success);
         expect(state.debt, mortgage);
-        expect(state.debtStatus!.pending, 750000);
+        expect(state.debtStatus!.paid, 250000);
         expect(state.currency, cop);
         expect(state.payeeOf(1), bancolombia);
         expect(state.categoryOf(payment), isNull);
@@ -242,9 +250,38 @@ void main() {
     );
 
     blocTest<DebtDetailCubit, DebtDetailState>(
+      'marks a debt as paid off today and opens it again',
+      build: build,
+      act: (cubit) async {
+        await cubit.closedChanged(closed: true);
+        cubit.load(1);
+        await cubit.closedChanged(closed: true);
+        await cubit.closedChanged(closed: false);
+      },
+      verify: (_) {
+        final params = verify(() => close(captureAny())).captured
+            .cast<CloseDebtParams>();
+        expect(params.map((p) => p.id), [1, 1]);
+        expect(params.map((p) => p.closedOn), [LocalDate.today(), null]);
+      },
+    );
+
+    blocTest<DebtDetailCubit, DebtDetailState>(
+      'reports a debt that could not be closed',
+      setUp: () => when(() => close(any())).thenAnswer((_) async => dbError),
+      build: build,
+      act: (cubit) async {
+        cubit.load(1);
+        await cubit.closedChanged(closed: true);
+        expect(cubit.state.failure, isA<DatabaseFailure>());
+      },
+    );
+
+    blocTest<DebtDetailCubit, DebtDetailState>(
       'reports failures and a missing debt',
       setUp: () {
         when(() => editPending(any())).thenAnswer((_) async => dbError);
+        when(() => close(any())).thenAnswer((_) async => dbError);
         when(() => delete(any())).thenAnswer((_) async => dbError);
       },
       build: build,
@@ -323,6 +360,7 @@ void main() {
         cubit
           ..nameChanged(' car loan ')
           ..pendingChanged('5.300.000')
+          ..openingPaidChanged('4.110.000')
           ..installmentChanged('450.000')
           ..dueDayChanged(12)
           ..iconChanged('directions_car', 0xFF1E88E5)
@@ -336,6 +374,7 @@ void main() {
         final d = params.debt;
         expect(d.name, 'Car loan');
         expect(d.initialPending, 5300000);
+        expect(d.openingPaid, 4110000);
         expect(d.installment, 450000);
         expect(d.dueDay, 12);
         expect(d.pillarId, isNull);
@@ -343,6 +382,45 @@ void main() {
         expect(d.color, 0xFF000000);
         expect(d.createdOn, LocalDate.today());
         expect(cubit.state.status, DebtFormStatus.saved);
+      },
+    );
+
+    blocTest<DebtFormCubit, DebtFormState>(
+      'the amounts of a debt I owe are optional, but must be readable',
+      build: build,
+      act: (cubit) async {
+        await cubit.load();
+        cubit
+          ..nameChanged('Car')
+          ..pendingChanged('.')
+          ..openingPaidChanged('.');
+        await cubit.submit();
+        expect(cubit.state.errors, {
+          DebtError.invalidPending,
+          DebtError.invalidOpeningPaid,
+        });
+        cubit
+          ..pendingChanged('')
+          ..openingPaidChanged('');
+        await cubit.submit();
+      },
+      verify: (_) {
+        final d = saved().debt;
+        expect(d.initialPending, 0);
+        expect(d.openingPaid, 0);
+      },
+    );
+
+    blocTest<DebtFormCubit, DebtFormState>(
+      'loads what was already paid and leaves an unknown loan empty',
+      setUp: () => when(() => getDebt(any())).thenAnswer(
+        (_) async => Ok(debt(initialPending: 0, openingPaid: 4110000)),
+      ),
+      build: build,
+      act: (cubit) => cubit.load(id: 1),
+      verify: (cubit) {
+        expect(cubit.state.pendingText, '');
+        expect(cubit.state.openingPaidText, '4.110.000');
       },
     );
 
