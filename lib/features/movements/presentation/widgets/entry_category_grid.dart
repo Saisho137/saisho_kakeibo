@@ -5,20 +5,25 @@ import 'package:saisho_kakeibo/core/theme/app_spacing.dart';
 import 'package:saisho_kakeibo/core/theme/app_tokens.dart';
 import 'package:saisho_kakeibo/core/widgets/catalog_icon_avatar.dart';
 import 'package:saisho_kakeibo/core/widgets/section_header.dart';
+import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
+import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/category_grid_cubit.dart';
+import 'package:saisho_kakeibo/features/payees/domain/entities/payee.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
 /// The categories of the quick entry, inside its form in the keypad's
 /// place (RF-01): a search of categories, payees and debts (RF-08, RF-09),
-/// then the categories as outlined tiles in their manual order,
-/// and a last tile that adds one.
+/// then Debt payment across the whole row, the categories as outlined
+/// tiles in their manual order, and a last tile that adds one.
 class EntryCategoryGrid extends StatelessWidget {
   const new({
     required this.selectedId,
     required this.onCategory,
     required this.onPayee,
     required this.onDebt,
+    required this.onDebtPayment,
     required this.onAdd,
+    this.payingDebt = false,
     this.notice,
     super.key,
   });
@@ -27,7 +32,14 @@ class EntryCategoryGrid extends StatelessWidget {
   final int? selectedId;
   final ValueChanged<int> onCategory;
   final ValueChanged<int> onPayee;
-  final void Function({required int categoryId, required int debtId}) onDebt;
+  final ValueChanged<int> onDebt;
+
+  /// The tile that records the payment of a debt (RF-09).
+  final VoidCallback onDebtPayment;
+
+  /// Picks only the category a debt's payment is for: no debts, payees nor
+  /// loans.
+  final bool payingDebt;
   final VoidCallback onAdd;
 
   /// Shown above the grid, such as "Choose a category to save".
@@ -44,9 +56,12 @@ class EntryCategoryGrid extends StatelessWidget {
             : const CircularProgressIndicator(),
       );
     }
-    final categories = state.visibleCategories;
-    final payees = state.visiblePayees;
-    final debts = state.visibleDebts;
+    final categories = payingDebt
+        ? state.visiblePaidCategories
+        : state.visibleCategories;
+    final payees = payingDebt ? const <Payee>[] : state.visiblePayees;
+    final debts = payingDebt ? const <Debt>[] : state.visibleDebts;
+    final debtPayment = payingDebt ? null : state.visibleDebtPayment;
     final notice = this.notice;
     return CustomScrollView(
       slivers: [
@@ -98,7 +113,7 @@ class EntryCategoryGrid extends StatelessWidget {
                   ),
                   title: Text(debt.name),
                   subtitle: Text(category.name),
-                  onTap: () => onDebt(categoryId: category.id, debtId: debt.id),
+                  onTap: () => onDebt(debt.id),
                 ),
             ],
           ),
@@ -116,11 +131,29 @@ class EntryCategoryGrid extends StatelessWidget {
             ],
           ),
         ],
-        if (categories.isEmpty && payees.isEmpty && debts.isEmpty)
+        if (categories.isEmpty &&
+            payees.isEmpty &&
+            debts.isEmpty &&
+            debtPayment == null)
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Text(l10n.entryNoMatches, textAlign: TextAlign.center),
+            ),
+          ),
+        if (debtPayment != null)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.sm,
+              AppSpacing.sm,
+              AppSpacing.sm,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: _DebtPaymentTile(
+                category: debtPayment,
+                onTap: onDebtPayment,
+              ),
             ),
           ),
         SliverPadding(
@@ -156,6 +189,60 @@ class EntryCategoryGrid extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Debt payment, first and as wide as the grid: not one more category but
+/// the way to pay a debt, whose payment then asks for its category.
+class _DebtPaymentTile extends StatelessWidget {
+  const new({required this.category, required this.onTap});
+
+  final Category category;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Semantics(
+      button: true,
+      child: Material(
+        color: tokens.brand.withValues(alpha: 0.18),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(tokens.radiusSmall),
+          side: BorderSide(color: tokens.brandLine, width: 2),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Row(
+              children: [
+                CatalogIconAvatar(
+                  iconKey: category.iconKey,
+                  color: Color(category.color),
+                  radius: _Tile.iconRadius,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(category.name, style: context.textTheme.titleSmall),
+                      Text(
+                        context.l10n.entryDebtPaymentHint,
+                        style: context.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

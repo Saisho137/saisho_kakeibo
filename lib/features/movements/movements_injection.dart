@@ -82,7 +82,6 @@ void registerMovementsDependencies(GetIt getIt) {
         deleteTemplate: getIt(),
         getNoteUses: getIt(),
         getDebts: getIt(),
-        getPillars: getIt(),
       ),
     )
     ..registerFactory(

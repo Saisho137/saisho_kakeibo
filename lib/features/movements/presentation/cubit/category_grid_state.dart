@@ -8,7 +8,8 @@ abstract class CategoryGridState with _$CategoryGridState {
     @Default(CategoryGridStatus.loading) CategoryGridStatus status,
     @Default(MovementType.expense) MovementType type,
 
-    /// Active categories of the type, in the order of the grid.
+    /// Active categories of the type, in the order of the grid. Debt
+    /// payment goes apart, in [paymentCategory].
     @Default(<Category>[]) List<Category> categories,
 
     /// Payees used with the type.
@@ -34,6 +35,22 @@ abstract class CategoryGridState with _$CategoryGridState {
           for (final c in categories)
             if (TextNormalizer.key(c.name).contains(_key)) c,
         ];
+
+  /// Those a debt's payment can be for: the loans have debts of their own.
+  List<Category> get visiblePaidCategories => [
+    for (final c in visibleCategories)
+      if (DebtRules.typeFor(c.role) == null) c,
+  ];
+
+  /// Debt payment, the way to record an expense that pays a debt, unless
+  /// the search leaves it out. Incomes have none.
+  Category? get visibleDebtPayment {
+    final category = paymentCategory;
+    return category?.role == CategoryRole.debtPayment &&
+            TextNormalizer.key(category!.name).contains(_key)
+        ? category
+        : null;
+  }
 
   /// Open debts whose name matches the search; none until something is
   /// typed, nor without the category that pays them.

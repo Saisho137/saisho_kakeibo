@@ -31,6 +31,7 @@ void registerBackupDependencies(GetIt getIt) {
         movements: getIt(),
         accounts: getIt(),
         categories: getIt(),
+        debts: getIt(),
         currencies: getIt(),
         settings: getIt(),
         backups: getIt(),

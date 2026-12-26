@@ -8,7 +8,6 @@ enum DebtError {
   emptyName,
   nameTooLong,
   invalidPending,
-  missingPillar,
   invalidInstallment,
   invalidDueDay,
 }
@@ -29,6 +28,17 @@ abstract final class DebtRules {
     _ => null,
   };
 
+  /// Type of the debt a movement of [category] works with. Besides the core
+  /// ones, an expense of any category [paysDebt] when it is the payment of
+  /// a debt I owe: it counts in its own category and lowers the debt.
+  static DebtType? typeOf(Category? category, {required bool paysDebt}) {
+    if (category == null) return paysDebt ? DebtType.iOwe : null;
+    return typeFor(category.role) ??
+        (paysDebt && category.type == CategoryType.expense
+            ? DebtType.iOwe
+            : null);
+  }
+
   /// Whether a movement of [role] may create its debt: a loan received
   /// always does; a loan given does unless it adds to an open one.
   static bool createsDebt(CategoryRole role) =>
@@ -39,7 +49,7 @@ abstract final class DebtRules {
       role == CategoryRole.debtPayment || role == CategoryRole.loanRepaid;
 
   /// Cleans the name and drops the fields of the other type: a debt owed
-  /// to me has no pillar nor monthly day; one I owe has no single date.
+  /// to me has no monthly day; one I owe has no single date.
   static Debt normalize(Debt debt) => debt.copyWith(
     name: TextNormalizer.display(debt.name),
     pillarId: debt.iOwe ? debt.pillarId : null,
@@ -53,7 +63,6 @@ abstract final class DebtRules {
     if (name.isEmpty) errors.add(DebtError.emptyName);
     if (name.length > maxNameLength) errors.add(DebtError.nameTooLong);
     if (debt.initialPending < 0) errors.add(DebtError.invalidPending);
-    if (debt.iOwe && debt.pillarId == null) errors.add(DebtError.missingPillar);
     if (debt.installment case final i? when i <= 0) {
       errors.add(DebtError.invalidInstallment);
     }

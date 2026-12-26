@@ -215,25 +215,6 @@ class _Form extends StatelessWidget {
           ),
           onChanged: cubit.pendingChanged,
         ),
-        if (state.iOwe)
-          UnfocusOnPointer(
-            child: DropdownButtonFormField<int>(
-              key: ValueKey(('pillar', state.pillarId)),
-              initialValue: state.pillarId,
-              items: [
-                for (final p in state.pillars)
-                  DropdownMenuItem(value: p.id, child: Text(p.name)),
-              ],
-              onChanged: cubit.pillarChanged,
-              decoration: InputDecoration(
-                labelText: l10n.debtPillar,
-                helperText: l10n.debtPillarHint,
-                errorText: errors.contains(DebtError.missingPillar)
-                    ? l10n.debtErrorPillar
-                    : null,
-              ),
-            ),
-          ),
         TextFormField(
           key: const ValueKey('installment'),
           initialValue: state.installmentText,

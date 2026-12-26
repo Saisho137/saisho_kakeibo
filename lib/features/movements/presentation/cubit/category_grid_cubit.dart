@@ -8,6 +8,7 @@ import 'package:saisho_kakeibo/features/categories/domain/entities/categories_x.
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
 import 'package:saisho_kakeibo/features/categories/domain/usecases/get_categories.dart';
 import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
+import 'package:saisho_kakeibo/features/debts/domain/rules/debt_rules.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/get_debt_statuses.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/get_payee_suggestions.dart';
@@ -52,7 +53,10 @@ class CategoryGridCubit extends Cubit<CategoryGridState> {
             type: type,
             categories: [
               for (final c in categories)
-                if (c.type == categoryType && !c.isArchived) c,
+                if (c.type == categoryType &&
+                    !c.isArchived &&
+                    c.role != CategoryRole.debtPayment)
+                  c,
             ],
             payees: payees,
             debts: [

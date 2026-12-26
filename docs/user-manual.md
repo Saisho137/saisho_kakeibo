@@ -63,7 +63,7 @@ From top to bottom:
 
 - Each section is a category, with its icon and its share of your expenses. Sections under 3% show no icon.
 - The thin outer border shows the pillar of each category. Gray means **No pillar**.
-- **Tap a category** to record a new expense in it. Tap a debt to record a payment to it.
+- **Tap a category** to record a new expense in it.
 - **Tap the outer border** to turn the chart around: the ring shows your pillars, with their name and share. Tap a pillar to go back.
 - The numbers in the center are your **Income** (green), **Expenses** (red) and **Transfers** (gray). Tap one to see that part of the history by category.
 
@@ -74,7 +74,7 @@ The chart and the three numbers count every account of the currency, credit card
 Tap the Balance or drag it up to open the history of the period. Tap it again, drag it down or go back to close it. The **−**, **⇄** and **+** buttons keep working while it is open.
 
 - **By day:** each day with its number of movements and its net result. Tap a day to fold it.
-- **By category:** tap the icon to the right of the Balance to switch. You see expenses, income and transfers with the share of each category; tap a category to unfold its movements, newest first.
+- **By category:** tap the icon to the right of the Balance to switch. You see expenses, income and transfers with the share of each category; tap a category to unfold its movements, newest first. If you paid debts in the period, **Debt payment** goes at the end with their total: those payments are already counted in the categories above.
 - **Tap a movement** to edit it.
 - **Press and hold a movement** to select it, and delete it with the trash icon at the top.
 - **Dimmed movements** are pending: see [Recurring movements](#13-recurring-movements).
@@ -296,7 +296,7 @@ Most categories only label a movement. These do something more:
 |---|---|---|
 | **Salary** | Income | Can start a new period, with the **Starts period** switch |
 | **Loan received** | Income | Creates a debt in **I owe** |
-| **Debt payment** | Expense | Lowers a debt you owe. You pick which one |
+| **Debt payment** | Expense | Pays a debt you owe: you pick which one, and then the category the payment is for |
 | **Loan given** | Expense | Creates a debt in **Owed to me**, or adds to that person's open one |
 | **Loan repaid** | Income | Lowers a debt someone owes you. You pick which one |
 | **Uncategorized** | Expense | For what you don't know how to classify yet. It has no pillar |
@@ -304,7 +304,7 @@ Most categories only label a movement. These do something more:
 
 Three details about pillars:
 
-- **Debt payment** has no pillar of its own: each payment counts in the pillar of the debt. The mortgage can be Survival and the loan for a trip, Leisure.
+- **Debt payment** has no pillar of its own: each payment counts in the category you pick for it, and in its pillar. The car loan can go in Car and the mortgage in Property.
 - **Loan given** and **Uncategorized** have no pillar. In the chart they appear in gray, as **No pillar**.
 - The transfer categories are all core ones. Kakeibo suggests them for you: see [Transfers](#5-transfers).
 
@@ -328,8 +328,7 @@ Debts never change your Balance: they only tell you what is pending. What change
 2. Type the amount that reaches your account.
 3. Type the **Debt name**, for example the bank or the person.
 4. If you will pay back more than you received, type the total in **Pending amount**. If you leave it empty, it is the amount received.
-5. Pick the **Pillar**: what the loan is for.
-6. Tap **Save**. The debt appears in **I owe**.
+5. Tap **Save**. The debt appears in **I owe**.
 
 ### You lend money
 
@@ -342,7 +341,7 @@ Debts never change your Balance: they only tell you what is pending. What change
 1. In **Debts**, pick the tab and tap **+**.
 2. Type the **Name**. You will find the debt by this name when paying.
 3. Pick the **Currency** and type the **Pending amount**: what is left today.
-4. If you owe it, pick the **Pillar** its payments count in and, if you want, the **Installment** (it fills in the amount when you pay) and the **Due day**.
+4. If you owe it, you can add the **Installment** (it fills in the amount when you pay) and the **Due day**.
 5. If it is owed to you, you can set a **Due date**.
 6. Tap **Save**. No money moves.
 
@@ -350,11 +349,12 @@ Debts never change your Balance: they only tell you what is pending. What change
 
 Open the debt and tap **Pay** or **Collect**. You can also:
 
-- Record an expense in **Debt payment**, or an income in **Loan repaid**, and pick the debt.
+- Record an expense, tap **Debt payment**, the first box of the grid, and pick the debt. Or record an income in **Loan repaid**.
 - Search for the debt by its name when recording the movement.
-- Tap the debt in the Home chart, if you already paid it in that period.
 
 When nothing is pending, the debt moves to **Paid off**. If you pay more than was pending, it shows as a negative amount in red.
+
+When you pay a debt, Kakeibo also asks what the payment is for, such as Car or Property. The expense counts once, in that category, and lowers the debt. Next time it suggests the category of the last payment. If an expense is not a debt payment after all, tap the **✕** beside the debt.
 
 You can only pay a debt from accounts in its own currency.
 
@@ -382,7 +382,7 @@ For what repeats: rent, subscriptions, the mortgage, your monthly savings. Kakei
 
 The first pending movement comes with the **next** period, not the current one. If you still have to pay it in this period, record it by hand.
 
-Loans received and loans given can't be recurring. Debt payments can: pick the debt, and it stops on its own when the debt is paid off.
+Loans received and loans given can't be recurring. Debt payments can: turn on **Pays a debt** and pick it. It stops on its own when the debt is paid off.
 
 ### Confirm the pending ones
 

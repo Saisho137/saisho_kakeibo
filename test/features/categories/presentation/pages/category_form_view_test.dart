@@ -183,12 +183,14 @@ void main() {
       verify(() => cubit.resetToDefault()).called(1);
     });
 
-    testWidgets('debt payment takes the pillar of its debt', (tester) async {
+    testWidgets('debt payment counts in the category of each payment', (
+      tester,
+    ) async {
       when(() => cubit.state).thenReturn(editing(debt));
 
       await pumpView(tester);
 
-      expect(find.textContaining('pillar of the debt'), findsOne);
+      expect(find.textContaining('the category you choose for it'), findsOne);
     });
 
     testWidgets('archives and restores a custom category', (tester) async {

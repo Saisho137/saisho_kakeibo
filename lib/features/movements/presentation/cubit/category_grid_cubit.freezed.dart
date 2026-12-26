@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CategoryGridState {
 
- CategoryGridStatus get status; MovementType get type;/// Active categories of the type, in the order of the grid.
+ CategoryGridStatus get status; MovementType get type;/// Active categories of the type, in the order of the grid. Debt
+/// payment goes apart, in [paymentCategory].
  List<Category> get categories;/// Payees used with the type.
  List<Payee> get payees;/// Open debts the type pays (I owe) or collects (owed to me).
  List<Debt> get debts;/// Debt payment or Loan repaid, which a found debt opens.
@@ -240,9 +241,11 @@ class _CategoryGridState extends CategoryGridState {
 
 @override@JsonKey() final  CategoryGridStatus status;
 @override@JsonKey() final  MovementType type;
-/// Active categories of the type, in the order of the grid.
+/// Active categories of the type, in the order of the grid. Debt
+/// payment goes apart, in [paymentCategory].
  final  List<Category> _categories;
-/// Active categories of the type, in the order of the grid.
+/// Active categories of the type, in the order of the grid. Debt
+/// payment goes apart, in [paymentCategory].
 @override@JsonKey() List<Category> get categories {
   if (_categories is EqualUnmodifiableListView) return _categories;
   // ignore: implicit_dynamic_type

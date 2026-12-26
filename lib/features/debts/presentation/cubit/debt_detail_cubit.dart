@@ -11,9 +11,7 @@ import 'package:saisho_kakeibo/features/accounts/domain/entities/accounts_x.dart
 import 'package:saisho_kakeibo/features/accounts/domain/usecases/watch_accounts.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/categories_x.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
-import 'package:saisho_kakeibo/features/categories/domain/entities/pillar.dart';
 import 'package:saisho_kakeibo/features/categories/domain/usecases/watch_categories.dart';
-import 'package:saisho_kakeibo/features/categories/domain/usecases/watch_pillars.dart';
 import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/services/debt_status.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/delete_debt.dart';
@@ -36,7 +34,6 @@ class DebtDetailCubit extends Cubit<DebtDetailState> {
     required this._watchAccounts,
     required this._watchCategories,
     required this._watchPayees,
-    required this._watchPillars,
     required this._watchCurrencies,
     required this._editPending,
     required this._deleteDebt,
@@ -47,7 +44,6 @@ class DebtDetailCubit extends Cubit<DebtDetailState> {
   final WatchAccounts _watchAccounts;
   final WatchCategories _watchCategories;
   final WatchPayees _watchPayees;
-  final WatchPillars _watchPillars;
   final WatchCurrencies _watchCurrencies;
   final EditDebtPending _editPending;
   final DeleteDebt _deleteDebt;
@@ -75,10 +71,6 @@ class DebtDetailCubit extends Cubit<DebtDetailState> {
       ),
       _watchPayees(const NoParams()).listen(
         (payees) => _received(state.copyWith(payees: payees)),
-        onError: _failed,
-      ),
-      _watchPillars(const NoParams()).listen(
-        (pillars) => _received(state.copyWith(pillars: pillars)),
         onError: _failed,
       ),
       _watchCurrencies(const NoParams()).listen(
@@ -115,7 +107,6 @@ class DebtDetailCubit extends Cubit<DebtDetailState> {
         next.accounts != null &&
         next.categories != null &&
         next.payees != null &&
-        next.pillars != null &&
         next.currencies.isNotEmpty;
     if (!ready) return emit(next);
     emit(

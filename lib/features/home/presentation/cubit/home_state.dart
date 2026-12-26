@@ -136,6 +136,17 @@ abstract class HomeState with _$HomeState {
     return totals.income - totals.expenses;
   }
 
+  /// Payments of debts I owe in the history of [period] that count in
+  /// their own category (RF-09): what went to debts, already in it.
+  List<({Movement movement, int accountId})> debtPaymentsOf(Period period) => [
+    for (final entry in historyOf(period))
+      if (entry.movement.type == MovementType.expense &&
+          entry.movement.debtId != null)
+        if (categories?.byId(entry.movement.categoryId)?.role case final role?
+            when DebtRules.typeFor(role) == null)
+          entry,
+  ];
+
   /// Categories of [type] in [period] by amount, largest first, with their
   /// share of the type's total (RF-14).
   List<({Category category, int amount, double share})> categoriesOf(

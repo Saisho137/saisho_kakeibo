@@ -17,6 +17,7 @@ import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart
 import 'package:saisho_kakeibo/features/categories/domain/usecases/get_categories.dart';
 import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/rules/debt_rules.dart';
+import 'package:saisho_kakeibo/features/debts/domain/services/debt_payment_category.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/get_debt_statuses.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
@@ -132,6 +133,7 @@ class RecurringFormCubit extends Cubit<RecurringFormState> {
       dueDay: t.dueDay,
       remind: t.remind,
       debtId: t.debtId,
+      payingDebt: t.debtId != null && t.type == MovementType.expense,
     );
     String text(int amount, Account? account) => MoneyFormatter.format(
       Money(amount, account?.currencyCode ?? ''),
@@ -149,6 +151,7 @@ class RecurringFormCubit extends Cubit<RecurringFormState> {
       state.copyWith(
         type: type,
         categoryId: keepsCategory ? state.categoryId : null,
+        payingDebt: state.payingDebt && type == MovementType.expense,
       ),
     );
   }
@@ -156,19 +159,41 @@ class RecurringFormCubit extends Cubit<RecurringFormState> {
   void cadenceChanged(RecurringCadence cadence) =>
       _change(state.copyWith(cadence: cadence));
 
-  /// Another category starts the debt choice over.
-  void categoryChanged(int? id) =>
-      _change(state.copyWith(categoryId: id, debtId: null));
+  /// Another category starts the debt choice over, except in a debt's
+  /// payment, where it is only what the payment is for.
+  void categoryChanged(int? id) => _change(
+    state.copyWith(
+      categoryId: id,
+      debtId: state.payingDebt ? state.debtId : null,
+    ),
+  );
 
-  /// The debt a Debt payment or Loan repaid template pays; a new template
-  /// takes its installment.
+  /// Whether the expense pays a debt I owe.
+  void payingDebtChanged({required bool value}) {
+    final legacy = state.category?.role == CategoryRole.debtPayment;
+    _change(
+      state.copyWith(
+        payingDebt: value,
+        debtId: null,
+        categoryId: legacy ? null : state.categoryId,
+      ),
+    );
+  }
+
+  /// The debt the template pays or collects; a new template takes its
+  /// installment, and the category of its last payment when it has none.
   void debtChanged(int? id) {
-    final next = state.copyWith(debtId: id);
-    final installment = next.debtOptions
-        .where((d) => d.debt.id == id)
-        .firstOrNull
-        ?.debt
-        .installment;
+    final picked = state.copyWith(debtId: id);
+    final line = picked.debtOptions.where((d) => d.debt.id == id).firstOrNull;
+    final next = line != null && picked.payingDebt && picked.categoryId == null
+        ? picked.copyWith(
+            categoryId: DebtPaymentCategory.lastOf(
+              line.status,
+              state.categories,
+            )?.id,
+          )
+        : picked;
+    final installment = line?.debt.installment;
     _change(
       installment != null && state.amountText.trim().isEmpty
           ? next.copyWith(

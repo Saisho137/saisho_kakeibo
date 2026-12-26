@@ -253,7 +253,7 @@ void main() {
       );
     });
 
-    test('drops a debt from other categories', () async {
+    test('an expense of any category can pay a debt', () async {
       await save()(SaveRecurringTemplateParams(template().copyWith(debtId: 1)));
       final saved =
           verify(
@@ -263,7 +263,9 @@ void main() {
                 ),
               ).captured.single
               as RecurringTemplate;
-      expect(saved.debtId, isNull);
+      expect(saved.categoryId, 10);
+      expect(saved.debtId, 1);
+      expect(saved.payeeId, debt().payeeId);
     });
   });
 

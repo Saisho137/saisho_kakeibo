@@ -183,7 +183,6 @@ class _DebtTile extends StatelessWidget {
     final dueDay = debt.dueDay;
     final dueDate = debt.dueDate;
     final details = [
-      ?state.pillarOf(debt)?.name,
       if (dueDay != null) l10n.debtsDueDay(dueDay),
       if (dueDate != null)
         l10n.debtsDueDate(
