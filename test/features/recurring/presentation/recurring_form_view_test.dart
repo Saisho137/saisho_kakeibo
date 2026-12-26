@@ -11,6 +11,7 @@ import 'package:saisho_kakeibo/features/debts/domain/services/debt_status.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
 import 'package:saisho_kakeibo/features/recurring/domain/entities/recurring_template.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/usecases/save_recurring_template.dart';
 import 'package:saisho_kakeibo/features/recurring/presentation/cubit/recurring_form_cubit.dart';
 import 'package:saisho_kakeibo/features/recurring/presentation/pages/recurring_form_page.dart';
 
@@ -67,6 +68,14 @@ void main() {
   }
 
   group('RecurringFormView', () {
+    testWidgets('an expense can pay a debt', (tester) async {
+      await pumpView(tester);
+      await tester.ensureVisible(find.text('Pays a debt'));
+      await tester.tap(find.text('Pays a debt'));
+      verify(() => cubit.payingDebtChanged(value: any(named: 'value')))
+          .called(1);
+    });
+
     testWidgets('a debt payment picks its debt instead of a payee', (
       tester,
     ) async {
@@ -222,7 +231,24 @@ void main() {
       await tester.pump();
 
       expect(find.text('Something went wrong. Please try again.'), findsOne);
-      verify(() => router.pop<bool>(true)).called(1);
+      verify(() => router.pop<Object?>(true)).called(1);
+    });
+
+    testWidgets('a draft goes back with what was accepted', (tester) async {
+      final accepted = SaveRecurringTemplateParams(template(id: 0));
+      final draft = editing.copyWith(original: null, isDraft: true);
+      whenListen(
+        cubit,
+        Stream.value(
+          draft.copyWith(status: RecurringFormStatus.saved, accepted: accepted),
+        ),
+        initialState: draft,
+      );
+      await pumpView(tester);
+      expect(find.text('Saving it saves the movement too.'), findsOneWidget);
+      await tester.pump();
+
+      verify(() => router.pop<Object?>(accepted)).called(1);
     });
   });
 }

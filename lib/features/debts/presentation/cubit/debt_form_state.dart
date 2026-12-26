@@ -20,11 +20,9 @@ abstract class DebtFormState with _$DebtFormState {
 
     /// The pending amount when it was registered.
     @Default('') String pendingText,
-    int? pillarId,
     @Default('') String installmentText,
     int? dueDay,
     LocalDate? dueDate,
-    @Default(<Pillar>[]) List<Pillar> pillars,
     @Default(<Currency>[]) List<Currency> currencies,
     @Default(<DebtError>{}) Set<DebtError> errors,
     @Default(false) bool showErrors,

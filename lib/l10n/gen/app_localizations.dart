@@ -739,8 +739,8 @@ abstract class AppLocalizations {
   /// Note under the pocket's parent field.
   ///
   /// In en, this message translates to:
-  /// **'A pocket uses the currency and the Balance setting of its parent account.'**
-  String get accountPocketFollowsParent;
+  /// **'A pocket uses the currency of its parent account.'**
+  String get accountPocketCurrency;
 
   /// Account currency field.
   ///
@@ -928,10 +928,10 @@ abstract class AppLocalizations {
   /// **'No pillar'**
   String get categoryNoPillar;
 
-  /// Pillar label of Debt payment, which takes the pillar of each debt.
+  /// Pillar label of Debt payment, whose payments count in their own category.
   ///
   /// In en, this message translates to:
-  /// **'Debt\'s pillar'**
+  /// **'By category'**
   String get categoryDebtPillar;
 
   /// Tooltip of the add button.
@@ -1015,7 +1015,7 @@ abstract class AppLocalizations {
   /// Note of the Debt payment category.
   ///
   /// In en, this message translates to:
-  /// **'Each payment takes the pillar of the debt it pays.'**
+  /// **'Each payment counts in the category you choose for it, and in its pillar.'**
   String get categoryDebtPillarHint;
 
   /// Note of Loan given and Uncategorized.
@@ -1335,6 +1335,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This can\'t be undone.'**
   String get movementDeleteMessage;
+
+  /// Checkbox of the delete confirmation of a movement that repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete its recurring movement too'**
+  String get movementDeleteRecurringToo;
+
+  /// Hint of that checkbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Otherwise it comes back with the next period.'**
+  String get movementDeleteRecurringTooHint;
 
   /// Shown when the edited movement is missing.
   ///
@@ -1780,6 +1792,12 @@ abstract class AppLocalizations {
   /// **'{percent} of {type}'**
   String historyCategoryShare(String percent, String type);
 
+  /// Under the Debt payment line of the history by category, which adds nothing to the total.
+  ///
+  /// In en, this message translates to:
+  /// **'Already counted above'**
+  String get historyDebtPaymentsHint;
+
   /// Title of the Recurring screen and its menu item.
   ///
   /// In en, this message translates to:
@@ -1876,6 +1894,18 @@ abstract class AppLocalizations {
   /// **'Category'**
   String get recurringCategory;
 
+  /// Switch of a recurring expense that pays a debt.
+  ///
+  /// In en, this message translates to:
+  /// **'Pays a debt'**
+  String get recurringPaysDebt;
+
+  /// Hint of that switch.
+  ///
+  /// In en, this message translates to:
+  /// **'It lowers the debt, and stops when it is paid off.'**
+  String get recurringPaysDebtHint;
+
   /// Label of the optional day of the month.
   ///
   /// In en, this message translates to:
@@ -1918,6 +1948,12 @@ abstract class AppLocalizations {
   /// **'Its first pending movement comes with the next period.'**
   String get recurringFirstHint;
 
+  /// Note of a recurring form opened from a movement that is not saved yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving it saves the movement too.'**
+  String get recurringDraftHint;
+
   /// Marks a paused template.
   ///
   /// In en, this message translates to:
@@ -1948,11 +1984,17 @@ abstract class AppLocalizations {
   /// **'The movements it already created stay.'**
   String get recurringDeleteMessage;
 
-  /// Creates a recurring template from a saved movement.
+  /// Tooltip of the form's repeat action: it opens a recurring template started from the movement.
   ///
   /// In en, this message translates to:
   /// **'Make recurring'**
   String get movementMakeRecurring;
+
+  /// Tooltip of the form's repeat action when the movement already repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit recurring'**
+  String get movementEditRecurring;
 
   /// Android notification channel of the reminders.
   ///
@@ -2182,18 +2224,6 @@ abstract class AppLocalizations {
   /// **'What is left according to the bank, or what was agreed.'**
   String get debtPendingHint;
 
-  /// Label of the pillar its payments inherit.
-  ///
-  /// In en, this message translates to:
-  /// **'Pillar'**
-  String get debtPillar;
-
-  /// Explains the debt pillar.
-  ///
-  /// In en, this message translates to:
-  /// **'Its payments count in this pillar.'**
-  String get debtPillarHint;
-
   /// Label of the installment amount.
   ///
   /// In en, this message translates to:
@@ -2254,12 +2284,6 @@ abstract class AppLocalizations {
   /// **'Enter a valid amount.'**
   String get debtErrorPending;
 
-  /// Missing pillar of a debt I owe.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a pillar.'**
-  String get debtErrorPillar;
-
   /// Invalid installment.
   ///
   /// In en, this message translates to:
@@ -2271,6 +2295,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Debt'**
   String get movementDebt;
+
+  /// Debt picker of a payment when there are no open debts in the currency.
+  ///
+  /// In en, this message translates to:
+  /// **'No open debts yet: add one'**
+  String get movementNoDebts;
+
+  /// Tooltip of the button that turns a debt payment into an ordinary expense.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a debt payment'**
+  String get movementLeaveDebtPayment;
+
+  /// Shown above the category grid of a debt payment: it counts in that category.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this payment for?'**
+  String get movementPickPaidCategory;
 
   /// Option that makes a loan given create its debt.
   ///
@@ -2319,18 +2361,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What you owe in total; the amount received when empty.'**
   String get movementDebtPendingHint;
-
-  /// Pillar of the debt a loan received creates.
-  ///
-  /// In en, this message translates to:
-  /// **'Pillar'**
-  String get movementDebtPillar;
-
-  /// Missing pillar of a new debt.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a pillar.'**
-  String get movementErrorDebtPillar;
 
   /// Starts the payment of a debt I owe.
   ///
@@ -2626,12 +2656,6 @@ abstract class AppLocalizations {
   /// **'Income'**
   String get movementEditIncomeTitle;
 
-  /// Tooltip of the form's repeat action: it saves the movement and opens its recurring template.
-  ///
-  /// In en, this message translates to:
-  /// **'Save and make recurring'**
-  String get movementSaveRecurring;
-
   /// Category button of the form before a category is picked.
   ///
   /// In en, this message translates to:
@@ -2661,6 +2685,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add'**
   String get entryAddCategory;
+
+  /// Under Debt payment in the category grid.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the debt, then what it is for'**
+  String get entryDebtPaymentHint;
 
   /// Above the entry's category grid after Save was tapped without one: picking it saves.
   ///

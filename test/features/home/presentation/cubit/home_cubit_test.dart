@@ -357,9 +357,10 @@ void main() {
 
       test("lists the currency's movements from their account", () {
         final history = state.historyOf(period);
-        expect(history.map((e) => e.movement.id), [1, 2, 3, 4, 5]);
+        // By day and, inside each one, incomes, transfers and expenses.
+        expect(history.map((e) => e.movement.id), [4, 5, 1, 2, 3]);
         // The exchange from USD is seen from the COP account it reached.
-        expect(history.last.accountId, 1);
+        expect(history[1].accountId, 1);
         expect(state.daysOf(period).map((d) => d.$1), [
           movementDay,
           movementDay.addDays(-1),

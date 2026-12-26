@@ -57,8 +57,8 @@ abstract class Account with _$Account {
     /// Database id; `0` for an account that is not stored yet.
     @Default(0) int id,
 
-    /// Whether the account adds to the main Balance. Pockets copy it from
-    /// their parent.
+    /// Whether the account adds to the main Balance. A pocket has its own,
+    /// apart from its parent's.
     @Default(false) bool includeInBalance,
 
     /// The default bank account. There is always exactly one.

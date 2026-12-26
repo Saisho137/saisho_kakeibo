@@ -479,8 +479,8 @@
   "@accountParentNone": {
     "description": "Note when there is no bank account for a pocket."
   },
-  "accountPocketFollowsParent": "A pocket uses the currency and the Balance setting of its parent account.",
-  "@accountPocketFollowsParent": {
+  "accountPocketCurrency": "A pocket uses the currency of its parent account.",
+  "@accountPocketCurrency": {
     "description": "Note under the pocket's parent field."
   },
   "accountCurrency": "Currency",
@@ -625,9 +625,9 @@
   "@categoryNoPillar": {
     "description": "Pillar label of Loan given and Uncategorized."
   },
-  "categoryDebtPillar": "Debt's pillar",
+  "categoryDebtPillar": "By category",
   "@categoryDebtPillar": {
-    "description": "Pillar label of Debt payment, which takes the pillar of each debt."
+    "description": "Pillar label of Debt payment, whose payments count in their own category."
   },
   "categoryNewTooltip": "New category",
   "@categoryNewTooltip": {
@@ -691,7 +691,7 @@
   "@categoryErrorPillar": {
     "description": "Error of a custom expense without a pillar."
   },
-  "categoryDebtPillarHint": "Each payment takes the pillar of the debt it pays.",
+  "categoryDebtPillarHint": "Each payment counts in the category you choose for it, and in its pillar.",
   "@categoryDebtPillarHint": {
     "description": "Note of the Debt payment category."
   },
@@ -931,6 +931,14 @@
   "movementDeleteMessage": "This can't be undone.",
   "@movementDeleteMessage": {
     "description": "Message of the delete confirmation."
+  },
+  "movementDeleteRecurringToo": "Delete its recurring movement too",
+  "@movementDeleteRecurringToo": {
+    "description": "Checkbox of the delete confirmation of a movement that repeats."
+  },
+  "movementDeleteRecurringTooHint": "Otherwise it comes back with the next period.",
+  "@movementDeleteRecurringTooHint": {
+    "description": "Hint of that checkbox."
   },
   "movementNotFound": "This movement no longer exists.",
   "@movementNotFound": {
@@ -1274,6 +1282,10 @@
       }
     }
   },
+  "historyDebtPaymentsHint": "Already counted above",
+  "@historyDebtPaymentsHint": {
+    "description": "Under the Debt payment line of the history by category, which adds nothing to the total."
+  },
   "recurringTitle": "Recurring",
   "@recurringTitle": {
     "description": "Title of the Recurring screen and its menu item."
@@ -1338,6 +1350,14 @@
   "@recurringCategory": {
     "description": "Label of the template category."
   },
+  "recurringPaysDebt": "Pays a debt",
+  "@recurringPaysDebt": {
+    "description": "Switch of a recurring expense that pays a debt."
+  },
+  "recurringPaysDebtHint": "It lowers the debt, and stops when it is paid off.",
+  "@recurringPaysDebtHint": {
+    "description": "Hint of that switch."
+  },
   "recurringDueDay": "Due day",
   "@recurringDueDay": {
     "description": "Label of the optional day of the month."
@@ -1371,6 +1391,10 @@
   "@recurringFirstHint": {
     "description": "Note under a new template."
   },
+  "recurringDraftHint": "Saving it saves the movement too.",
+  "@recurringDraftHint": {
+    "description": "Note of a recurring form opened from a movement that is not saved yet."
+  },
   "recurringPaused": "Paused",
   "@recurringPaused": {
     "description": "Marks a paused template."
@@ -1394,6 +1418,10 @@
   "movementMakeRecurring": "Make recurring",
   "@movementMakeRecurring": {
     "description": "Creates a recurring template from a saved movement."
+  },
+  "movementEditRecurring": "Edit recurring",
+  "@movementEditRecurring": {
+    "description": "Tooltip of the form's repeat action when the movement already repeats."
   },
   "reminderChannelName": "Reminders",
   "@reminderChannelName": {
@@ -1597,14 +1625,6 @@
   "@debtPendingHint": {
     "description": "Explains the pending amount."
   },
-  "debtPillar": "Pillar",
-  "@debtPillar": {
-    "description": "Label of the pillar its payments inherit."
-  },
-  "debtPillarHint": "Its payments count in this pillar.",
-  "@debtPillarHint": {
-    "description": "Explains the debt pillar."
-  },
   "debtInstallment": "Installment (optional)",
   "@debtInstallment": {
     "description": "Label of the installment amount."
@@ -1650,10 +1670,6 @@
   "@debtErrorPending": {
     "description": "Invalid pending amount."
   },
-  "debtErrorPillar": "Pick a pillar.",
-  "@debtErrorPillar": {
-    "description": "Missing pillar of a debt I owe."
-  },
   "debtErrorInstallment": "Enter an installment above zero.",
   "@debtErrorInstallment": {
     "description": "Invalid installment."
@@ -1661,6 +1677,18 @@
   "movementDebt": "Debt",
   "@movementDebt": {
     "description": "Label of the debt a movement pays, collects or adds to."
+  },
+  "movementNoDebts": "No open debts yet: add one",
+  "@movementNoDebts": {
+    "description": "Debt picker of a payment when there are no open debts in the currency."
+  },
+  "movementLeaveDebtPayment": "Not a debt payment",
+  "@movementLeaveDebtPayment": {
+    "description": "Tooltip of the button that turns a debt payment into an ordinary expense."
+  },
+  "movementPickPaidCategory": "What is this payment for?",
+  "@movementPickPaidCategory": {
+    "description": "Shown above the category grid of a debt payment: it counts in that category."
   },
   "movementNewDebt": "New debt",
   "@movementNewDebt": {
@@ -1701,14 +1729,6 @@
   "movementDebtPendingHint": "What you owe in total; the amount received when empty.",
   "@movementDebtPendingHint": {
     "description": "Explains the pending of a loan received."
-  },
-  "movementDebtPillar": "Pillar",
-  "@movementDebtPillar": {
-    "description": "Pillar of the debt a loan received creates."
-  },
-  "movementErrorDebtPillar": "Pick a pillar.",
-  "@movementErrorDebtPillar": {
-    "description": "Missing pillar of a new debt."
   },
   "debtPay": "Pay",
   "@debtPay": {
@@ -1977,9 +1997,9 @@
   "@movementEditIncomeTitle": {
     "description": "Title of the form of a stored income."
   },
-  "movementSaveRecurring": "Save and make recurring",
-  "@movementSaveRecurring": {
-    "description": "Tooltip of the form's repeat action: it saves the movement and opens its recurring template."
+  "movementMakeRecurring": "Make recurring",
+  "@movementMakeRecurring": {
+    "description": "Tooltip of the form's repeat action: it opens a recurring template started from the movement."
   },
   "movementChooseCategory": "Choose category",
   "@movementChooseCategory": {
@@ -2000,6 +2020,10 @@
   "entryAddCategory": "Add",
   "@entryAddCategory": {
     "description": "Last tile of the entry's category grid: adds a category."
+  },
+  "entryDebtPaymentHint": "Pick the debt, then what it is for",
+  "@entryDebtPaymentHint": {
+    "description": "Under Debt payment in the category grid."
   },
   "movementPickToSave": "Choose a category to save",
   "@movementPickToSave": {

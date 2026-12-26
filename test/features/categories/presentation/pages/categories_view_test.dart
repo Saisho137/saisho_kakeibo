@@ -96,7 +96,7 @@ void main() {
       expect(find.text('Eating out'), findsOneWidget);
       expect(find.text('Leisure'), findsOneWidget);
       expect(find.text('Survival'), findsOneWidget);
-      expect(find.text("Debt's pillar"), findsOneWidget);
+      expect(find.text('By category'), findsOneWidget);
       expect(find.text('No pillar'), findsOneWidget);
       expect(find.byIcon(Icons.lock_rounded), findsNWidgets(2));
       expect(find.text('Gym'), findsNothing);

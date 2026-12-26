@@ -46,6 +46,14 @@ void main() {
         await start(tester, scale);
         await tester.tap(find.byTooltip('Expense'));
         await tester.pumpAndSettle();
+        // Under Debt payment, it may start off screen with large text.
+        await tester.scrollUntilVisible(
+          find.text('Eating out'),
+          100,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(find.text('Eating out'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Eating out'));
         await tester.pumpAndSettle();
         await tester.disposeDriftStreams();

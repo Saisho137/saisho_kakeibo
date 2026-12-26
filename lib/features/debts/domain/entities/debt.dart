@@ -34,7 +34,8 @@ abstract class Debt with _$Debt {
     required LocalDate createdOn,
     @Default(0) int id,
 
-    /// Pillar its payments inherit; only debts I owe have one (RF-02).
+    /// Pillar of its payments recorded in the Debt payment category, from
+    /// before payments had a category of their own; new debts have none.
     int? pillarId,
 
     /// Prefills the amount of a payment.

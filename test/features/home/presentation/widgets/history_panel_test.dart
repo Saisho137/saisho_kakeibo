@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:saisho_kakeibo/core/error/result.dart';
 import 'package:saisho_kakeibo/core/money/currency.dart';
 import 'package:saisho_kakeibo/core/money/currency_format.dart';
 import 'package:saisho_kakeibo/core/money/money.dart';
@@ -27,14 +28,25 @@ class _MockDelete extends Mock implements DeleteMovement;
 void main() {
   late MockHomeCubit cubit;
   late _MockDelete delete;
+  late MockFindTemplate findTemplate;
+  late MockDeleteTemplate deleteTemplate;
   late HistorySelectionCubit selection;
 
   const cop = Currency(code: 'COP', symbol: r'$', format: CurrencyFormat.cop);
   final today = LocalDate.today();
 
+  setUpAll(() => registerFallbackValue(movement()));
+
   setUp(() {
     delete = _MockDelete();
-    selection = HistorySelectionCubit(delete);
+    findTemplate = MockFindTemplate();
+    deleteTemplate = MockDeleteTemplate();
+    when(() => findTemplate(any())).thenAnswer((_) async => const Ok(null));
+    selection = HistorySelectionCubit(
+      deleteMovement: delete,
+      findTemplate: findTemplate,
+      deleteTemplate: deleteTemplate,
+    );
     cubit = MockHomeCubit();
     when(() => cubit.state).thenReturn(
       HomeState(

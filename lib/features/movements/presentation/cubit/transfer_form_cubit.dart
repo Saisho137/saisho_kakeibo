@@ -14,12 +14,21 @@ import 'package:saisho_kakeibo/features/categories/domain/entities/categories_x.
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
 import 'package:saisho_kakeibo/features/categories/domain/usecases/get_categories.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/entities/note_use.dart';
 import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
 import 'package:saisho_kakeibo/features/movements/domain/rules/transfer_rules.dart';
+import 'package:saisho_kakeibo/features/movements/domain/services/note_suggestions.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/delete_movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/get_movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/usecases/get_note_uses.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/save_movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/usecases/save_recurring_movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/suggest_transfer_category.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/entities/recurring_request.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/entities/recurring_template.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/usecases/delete_recurring_template.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/usecases/find_movement_template.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/usecases/save_recurring_template.dart';
 import 'package:saisho_kakeibo/features/settings/domain/usecases/get_currencies.dart';
 
 part 'transfer_form_cubit.freezed.dart';
@@ -35,6 +44,10 @@ class TransferFormCubit extends Cubit<TransferFormState> {
     required this._suggestCategory,
     required this._saveMovement,
     required this._deleteMovement,
+    required this._saveRecurring,
+    required this._findTemplate,
+    required this._deleteTemplate,
+    required this._getNoteUses,
   }) : super(const TransferFormState());
 
   final GetAccounts _getAccounts;
@@ -44,6 +57,10 @@ class TransferFormCubit extends Cubit<TransferFormState> {
   final SuggestTransferCategory _suggestCategory;
   final SaveMovement _saveMovement;
   final DeleteMovement _deleteMovement;
+  final SaveRecurringMovement _saveRecurring;
+  final FindMovementTemplate _findTemplate;
+  final DeleteRecurringTemplate _deleteTemplate;
+  final GetNoteUses _getNoteUses;
 
   /// Starts a transfer from [fromAccountId] (the main account by default),
   /// or loads the transfer [id] to edit it.
@@ -66,7 +83,9 @@ class TransferFormCubit extends Cubit<TransferFormState> {
         );
         return;
     }
+    final notes = await _getNoteUses(MovementType.transfer);
     final loaded = state.copyWith(
+      noteUses: notes is Ok<List<NoteUse>> ? notes.value : const [],
       accounts: accounts,
       categories: categories,
       currencies: currencies,
@@ -87,6 +106,7 @@ class TransferFormCubit extends Cubit<TransferFormState> {
         categoryTouched: true,
         note: movement.note ?? '',
         date: movement.date,
+        templateId: movement.recurringTemplateId,
       );
       emit(
         next.copyWith(
@@ -160,39 +180,90 @@ class TransferFormCubit extends Cubit<TransferFormState> {
 
   void dateChanged(LocalDate date) => _change(state.copyWith(date: date));
 
-  /// Validates and saves. [makeRecurring] asks the page to start a
-  /// template from it once saved (RF-06).
-  Future<void> submit({bool makeRecurring = false}) async {
-    final (movement, errors) = _read(state);
-    if (movement == null || errors.isNotEmpty) {
-      emit(state.copyWith(errors: errors, showErrors: true));
-      return;
-    }
-    emit(
-      state.copyWith(
-        status: TransferFormStatus.saving,
-        errors: {},
-        makeRecurring: makeRecurring,
-      ),
-    );
-    final result = await _saveMovement(SaveMovementParams(movement));
-    emit(switch (result) {
-      Ok(:final value) => state.copyWith(
-        status: TransferFormStatus.saved,
-        savedId: value,
-      ),
-      Err(:final failure) => state.copyWith(
-        status: TransferFormStatus.editing,
-        failure: failure,
-      ),
-    });
+  Future<void> submit() async {
+    final movement = _readOrShowErrors();
+    if (movement == null) return;
+    emit(state.copyWith(status: TransferFormStatus.saving, errors: {}));
+    _saved(await _saveMovement(SaveMovementParams(movement)));
   }
 
-  Future<void> delete() async {
+  /// Asks the page for the template that repeats the transfer (RF-06): the
+  /// one it already has, or a new one started from it. Nothing is saved
+  /// until that one is accepted.
+  Future<void> makeRecurring() async {
+    if (state.templateId case final id?) {
+      emit(state.copyWith(recurring: OpenTemplate(id)));
+      return;
+    }
+    final movement = _readOrShowErrors();
+    if (movement == null) return;
+    final known =
+        await _templateOf(state.original) ?? await _templateOf(movement);
+    emit(
+      known == null
+          ? state.copyWith(
+              recurring: DraftTemplate(
+                SaveRecurringTemplateParams(RecurringTemplate.from(movement)),
+              ),
+            )
+          : state.copyWith(templateId: known, recurring: OpenTemplate(known)),
+    );
+  }
+
+  /// The template's form closed: with a [template] accepted, both are
+  /// saved; without one, the user is back on this form, where a template
+  /// deleted meanwhile is let go.
+  Future<void> recurringClosed(SaveRecurringTemplateParams? template) async {
+    emit(state.copyWith(recurring: null));
+    if (template == null) {
+      final id = state.templateId;
+      if (id == null) return;
+      final movement = _read(state).$1 ?? state.original;
+      final found = movement == null
+          ? null
+          : await _templateOf(movement.copyWith(recurringTemplateId: id));
+      if (found == null) {
+        emit(
+          state.copyWith(
+            templateId: null,
+            original: state.original?.copyWith(recurringTemplateId: null),
+          ),
+        );
+      }
+      return;
+    }
+    final movement = _readOrShowErrors();
+    if (movement == null) return;
+    emit(state.copyWith(status: TransferFormStatus.saving, errors: {}));
+    _saved(
+      await _saveRecurring(
+        SaveRecurringMovementParams(
+          movement: SaveMovementParams(movement),
+          template: template,
+        ),
+      ),
+    );
+  }
+
+  /// Whether the stored transfer repeats, to offer deleting its template
+  /// with it.
+  Future<bool> repeats() async {
+    final id = await _templateOf(state.original);
+    emit(state.copyWith(templateId: id));
+    return id != null;
+  }
+
+  /// Deletes the transfer and, with [alsoTemplate], what repeats it.
+  Future<void> delete({bool alsoTemplate = false}) async {
     final id = state.original?.id;
     if (id == null) return;
     emit(state.copyWith(status: TransferFormStatus.saving));
-    emit(switch (await _deleteMovement(id)) {
+    final templateId = state.templateId;
+    var result = alsoTemplate && templateId != null
+        ? await _deleteTemplate(templateId)
+        : const Ok<void>(null);
+    if (result is Ok) result = await _deleteMovement(id);
+    emit(switch (result) {
       Ok() => state.copyWith(status: TransferFormStatus.deleted),
       Err(:final failure) => state.copyWith(
         status: TransferFormStatus.editing,
@@ -200,6 +271,29 @@ class TransferFormCubit extends Cubit<TransferFormState> {
       ),
     });
   }
+
+  Future<int?> _templateOf(Movement? movement) async {
+    if (movement == null) return null;
+    return switch (await _findTemplate(movement)) {
+      Ok(:final value) => value?.id,
+      Err() => null,
+    };
+  }
+
+  Movement? _readOrShowErrors() {
+    final (movement, errors) = _read(state);
+    if (movement != null && errors.isEmpty) return movement;
+    emit(state.copyWith(errors: errors, showErrors: true));
+    return null;
+  }
+
+  void _saved(Result<int> result) => emit(switch (result) {
+    Ok() => state.copyWith(status: TransferFormStatus.saved),
+    Err(:final failure) => state.copyWith(
+      status: TransferFormStatus.editing,
+      failure: failure,
+    ),
+  });
 
   /// Applies new accounts and, until the user picks a category, suggests
   /// one for the pair.
@@ -243,6 +337,7 @@ class TransferFormCubit extends Cubit<TransferFormState> {
               categoryId: form.categoryId,
               note: form.note,
               isPending: false,
+              recurringTemplateId: form.templateId,
             );
     final errors = MovementRules.validate(
       movement,

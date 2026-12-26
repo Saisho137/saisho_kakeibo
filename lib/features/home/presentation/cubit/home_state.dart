@@ -91,9 +91,9 @@ abstract class HomeState with _$HomeState {
     );
   }
 
-  /// Movements of [period] in the active currency, newest first, each with
-  /// the account it is seen from: its own, or the receiver of a transfer
-  /// from another currency.
+  /// Movements of [period] in the active currency, in [MovementOrder], each
+  /// with the account it is seen from: its own, or the receiver of a
+  /// transfer from another currency.
   List<({Movement movement, int accountId})> historyOf(Period period) {
     final code = currencyCode;
     final accounts = this.accounts ?? const <Account>[];
@@ -104,7 +104,14 @@ abstract class HomeState with _$HomeState {
           (movement: m, accountId: m.accountId)
         else if (accounts.byId(m.toAccountId)?.currencyCode == code)
           (movement: m, accountId: m.toAccountId!),
-    ];
+    ]..sort(
+      (a, b) => MovementOrder.compare(
+        a.movement,
+        b.movement,
+        accountOfA: a.accountId,
+        accountOfB: b.accountId,
+      ),
+    );
   }
 
   /// [historyOf] grouped by day, newest day first.
@@ -128,6 +135,17 @@ abstract class HomeState with _$HomeState {
         const CurrencyTotals();
     return totals.income - totals.expenses;
   }
+
+  /// Payments of debts I owe in the history of [period] that count in
+  /// their own category (RF-09): what went to debts, already in it.
+  List<({Movement movement, int accountId})> debtPaymentsOf(Period period) => [
+    for (final entry in historyOf(period))
+      if (entry.movement.type == MovementType.expense &&
+          entry.movement.debtId != null)
+        if (categories?.byId(entry.movement.categoryId)?.role case final role?
+            when DebtRules.typeFor(role) == null)
+          entry,
+  ];
 
   /// Categories of [type] in [period] by amount, largest first, with their
   /// share of the type's total (RF-14).

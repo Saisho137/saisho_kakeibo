@@ -17,10 +17,10 @@ import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart
 import 'package:saisho_kakeibo/features/categories/domain/usecases/get_categories.dart';
 import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/rules/debt_rules.dart';
+import 'package:saisho_kakeibo/features/debts/domain/services/debt_payment_category.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/get_debt_statuses.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
-import 'package:saisho_kakeibo/features/movements/domain/usecases/get_movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/get_payees.dart';
 import 'package:saisho_kakeibo/features/payees/domain/entities/payee.dart';
 import 'package:saisho_kakeibo/features/recurring/domain/entities/recurring_template.dart';
@@ -41,7 +41,6 @@ class RecurringFormCubit extends Cubit<RecurringFormState> {
     required this._getCategories,
     required this._getCurrencies,
     required this._getPayees,
-    required this._getMovement,
     required this._getTemplate,
     required this._saveTemplate,
     required this._deleteTemplate,
@@ -52,15 +51,15 @@ class RecurringFormCubit extends Cubit<RecurringFormState> {
   final GetCategories _getCategories;
   final GetCurrencies _getCurrencies;
   final GetPayees _getPayees;
-  final GetMovement _getMovement;
   final GetRecurringTemplate _getTemplate;
   final SaveRecurringTemplate _saveTemplate;
   final DeleteRecurringTemplate _deleteTemplate;
   final GetDebtStatuses _getDebts;
 
-  /// Loads the template [id], or starts one from the movement
-  /// [fromMovementId], or an empty expense in the main account.
-  Future<void> load({int? id, int? fromMovementId}) async {
+  /// Loads the template [id], or starts one from a [draft], which is given
+  /// back once accepted instead of saved, or an empty expense in the main
+  /// account.
+  Future<void> load({int? id, SaveRecurringTemplateParams? draft}) async {
     final List<Account> accounts;
     final List<Category> categories;
     final List<Currency> currencies;
@@ -110,23 +109,14 @@ class RecurringFormCubit extends Cubit<RecurringFormState> {
       }
       return;
     }
-    if (fromMovementId != null) {
-      if (await _getMovement(fromMovementId) case Ok(value: final m?)) {
-        final template = RecurringTemplate(
-          type: m.type,
-          categoryId: m.categoryId ?? 0,
-          accountId: m.accountId,
-          toAccountId: m.toAccountId,
-          amount: m.amount,
-          toAmount: m.toAmount,
-          payeeId: m.payeeId,
-          note: m.note,
-          debtId: m.debtId,
-          createdOn: LocalDate.today(),
-        );
-        emit(_fill(loaded, template));
-        return;
-      }
+    if (draft != null) {
+      emit(
+        _fill(
+          loaded.copyWith(isDraft: true),
+          draft.template,
+        ).copyWith(payeeName: draft.payeeName),
+      );
+      return;
     }
     emit(loaded);
   }
@@ -143,6 +133,7 @@ class RecurringFormCubit extends Cubit<RecurringFormState> {
       dueDay: t.dueDay,
       remind: t.remind,
       debtId: t.debtId,
+      payingDebt: t.debtId != null && t.type == MovementType.expense,
     );
     String text(int amount, Account? account) => MoneyFormatter.format(
       Money(amount, account?.currencyCode ?? ''),
@@ -160,6 +151,7 @@ class RecurringFormCubit extends Cubit<RecurringFormState> {
       state.copyWith(
         type: type,
         categoryId: keepsCategory ? state.categoryId : null,
+        payingDebt: state.payingDebt && type == MovementType.expense,
       ),
     );
   }
@@ -167,19 +159,41 @@ class RecurringFormCubit extends Cubit<RecurringFormState> {
   void cadenceChanged(RecurringCadence cadence) =>
       _change(state.copyWith(cadence: cadence));
 
-  /// Another category starts the debt choice over.
-  void categoryChanged(int? id) =>
-      _change(state.copyWith(categoryId: id, debtId: null));
+  /// Another category starts the debt choice over, except in a debt's
+  /// payment, where it is only what the payment is for.
+  void categoryChanged(int? id) => _change(
+    state.copyWith(
+      categoryId: id,
+      debtId: state.payingDebt ? state.debtId : null,
+    ),
+  );
 
-  /// The debt a Debt payment or Loan repaid template pays; a new template
-  /// takes its installment.
+  /// Whether the expense pays a debt I owe.
+  void payingDebtChanged({required bool value}) {
+    final legacy = state.category?.role == CategoryRole.debtPayment;
+    _change(
+      state.copyWith(
+        payingDebt: value,
+        debtId: null,
+        categoryId: legacy ? null : state.categoryId,
+      ),
+    );
+  }
+
+  /// The debt the template pays or collects; a new template takes its
+  /// installment, and the category of its last payment when it has none.
   void debtChanged(int? id) {
-    final next = state.copyWith(debtId: id);
-    final installment = next.debtOptions
-        .where((d) => d.debt.id == id)
-        .firstOrNull
-        ?.debt
-        .installment;
+    final picked = state.copyWith(debtId: id);
+    final line = picked.debtOptions.where((d) => d.debt.id == id).firstOrNull;
+    final next = line != null && picked.payingDebt && picked.categoryId == null
+        ? picked.copyWith(
+            categoryId: DebtPaymentCategory.lastOf(
+              line.status,
+              state.categories,
+            )?.id,
+          )
+        : picked;
+    final installment = line?.debt.installment;
     _change(
       installment != null && state.amountText.trim().isEmpty
           ? next.copyWith(
@@ -218,13 +232,16 @@ class RecurringFormCubit extends Cubit<RecurringFormState> {
       emit(state.copyWith(errors: errors, showErrors: true));
       return;
     }
-    emit(state.copyWith(status: RecurringFormStatus.saving));
-    final result = await _saveTemplate(
-      SaveRecurringTemplateParams(
-        template,
-        payeeName: state.debtType == null ? state.payeeName : null,
-      ),
+    final params = SaveRecurringTemplateParams(
+      template,
+      payeeName: state.debtType == null ? state.payeeName : null,
     );
+    if (state.isDraft) {
+      emit(state.copyWith(status: RecurringFormStatus.saved, accepted: params));
+      return;
+    }
+    emit(state.copyWith(status: RecurringFormStatus.saving));
+    final result = await _saveTemplate(params);
     emit(switch (result) {
       Ok() => state.copyWith(status: RecurringFormStatus.saved),
       Err(:final failure) => state.copyWith(
