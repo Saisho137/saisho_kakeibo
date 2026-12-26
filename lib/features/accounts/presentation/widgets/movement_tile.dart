@@ -11,6 +11,29 @@ import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart'
 import 'package:saisho_kakeibo/features/payees/domain/entities/payee.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
+/// What tells [movement] apart, as seen from [accountId]: the other side
+/// of a transfer, its payee and its note.
+List<String> movementDetails(
+  BuildContext context, {
+  required Movement movement,
+  required int accountId,
+  Payee? payee,
+  Account? otherAccount,
+}) {
+  final l10n = context.l10n;
+  final other = otherAccount?.name;
+  return [
+    if (movement.type == MovementType.transfer && other != null)
+      if (movement.accountId == accountId)
+        l10n.movementTransferTo(other)
+      else
+        l10n.movementTransferFrom(other),
+    ?payee?.name,
+    ?movement.note,
+    if (movement.isPending) l10n.movementPending,
+  ];
+}
+
 /// A movement as seen from [accountId]: what it is and how much it moved
 /// that account's balance. Pending movements are dimmed (RF-06).
 class MovementTile extends StatelessWidget {
@@ -61,18 +84,13 @@ class MovementTile extends StatelessWidget {
       MovementType.adjustment => context.colors.onSurfaceVariant,
     };
     final sign = effect > 0 ? '+' : '';
-    final other = otherAccount?.name;
-    final outgoing = movement.accountId == accountId;
-    final details = [
-      if (movement.type == MovementType.transfer && other != null)
-        if (outgoing)
-          l10n.movementTransferTo(other)
-        else
-          l10n.movementTransferFrom(other),
-      ?payee?.name,
-      ?movement.note,
-      if (movement.isPending) l10n.movementPending,
-    ];
+    final details = movementDetails(
+      context,
+      movement: movement,
+      accountId: accountId,
+      payee: payee,
+      otherAccount: otherAccount,
+    );
     final amount = MoneyFormatter.format(
       Money(effect, currency.code),
       currency.format,
@@ -86,13 +104,7 @@ class MovementTile extends StatelessWidget {
       visualDensity: dot ? VisualDensity.compact : null,
       minLeadingWidth: dot ? 16 : null,
       leading: dot
-          ? _Dot(
-              color: switch (movement.type) {
-                MovementType.income => tokens.incomeAccent,
-                MovementType.expense => tokens.expenseAccent,
-                _ => tokens.transfer,
-              },
-            )
+          ? MovementDot(type: movement.type)
           : isAdjustment
           ? SizedBox.square(
               dimension: 40,
@@ -125,13 +137,20 @@ class MovementTile extends StatelessWidget {
   }
 }
 
-class _Dot extends StatelessWidget {
-  const new({required this.color});
+/// A dot of the color of a movement's type, leading its row.
+class MovementDot extends StatelessWidget {
+  const new({required this.type, super.key});
 
-  final Color color;
+  final MovementType type;
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final color = switch (type) {
+      MovementType.income => tokens.incomeAccent,
+      MovementType.expense => tokens.expenseAccent,
+      _ => tokens.transfer,
+    };
     return SizedBox.square(
       dimension: 16,
       child: Center(

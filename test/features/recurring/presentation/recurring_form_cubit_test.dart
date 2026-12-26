@@ -14,7 +14,6 @@ import 'package:saisho_kakeibo/features/debts/domain/services/debt_status.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/get_debt_statuses.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
-import 'package:saisho_kakeibo/features/movements/domain/usecases/get_movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/get_payees.dart';
 import 'package:saisho_kakeibo/features/payees/domain/entities/payee.dart';
 import 'package:saisho_kakeibo/features/recurring/domain/entities/recurring_template.dart';
@@ -38,8 +37,6 @@ class _MockGetCurrencies extends Mock implements GetCurrencies;
 
 class _MockGetPayees extends Mock implements GetPayees;
 
-class _MockGetMovement extends Mock implements GetMovement;
-
 class _MockGetTemplate extends Mock implements GetRecurringTemplate;
 
 class _MockSave extends Mock implements SaveRecurringTemplate;
@@ -53,7 +50,6 @@ void main() {
   late _MockGetCategories getCategories;
   late _MockGetCurrencies getCurrencies;
   late _MockGetPayees getPayees;
-  late _MockGetMovement getMovement;
   late _MockGetTemplate getTemplate;
   late _MockSave save;
   late _MockDelete delete;
@@ -84,7 +80,6 @@ void main() {
     getCategories = _MockGetCategories();
     getCurrencies = _MockGetCurrencies();
     getPayees = _MockGetPayees();
-    getMovement = _MockGetMovement();
     getTemplate = _MockGetTemplate();
     save = _MockSave();
     delete = _MockDelete();
@@ -106,10 +101,6 @@ void main() {
     when(() => getTemplate(any())).thenAnswer(
       (_) async => Ok(template(payeeId: 4, amount: 44900, dueDay: 12)),
     );
-    when(() => getMovement(any())).thenAnswer(
-      (_) async =>
-          Ok(movement(id: 9, categoryId: 10, amount: 2500, payeeId: 4)),
-    );
     when(() => save(any())).thenAnswer((_) async => const Ok(1));
     when(() => delete(any())).thenAnswer((_) async => const Ok(null));
   });
@@ -119,7 +110,6 @@ void main() {
     getCategories: getCategories,
     getCurrencies: getCurrencies,
     getPayees: getPayees,
-    getMovement: getMovement,
     getTemplate: getTemplate,
     saveTemplate: save,
     deleteTemplate: delete,
@@ -158,10 +148,25 @@ void main() {
     );
 
     blocTest<RecurringFormCubit, RecurringFormState>(
-      'starts from a movement',
+      'a draft from a movement is given back, not saved',
       build: buildCubit,
-      act: (cubit) => cubit.load(fromMovementId: 9),
+      act: (cubit) async {
+        await cubit.load(
+          draft: SaveRecurringTemplateParams(
+            RecurringTemplate.from(
+              movement(id: 9, categoryId: 10, amount: 2500, payeeId: 4),
+            ),
+            payeeName: 'Netflix',
+          ),
+        );
+        cubit.dueDayChanged(3);
+        await cubit.submit();
+      },
       verify: (cubit) {
+        verifyNever(() => save(any()));
+        expect(cubit.state.status, RecurringFormStatus.saved);
+        expect(cubit.state.accepted?.template.dueDay, 3);
+        expect(cubit.state.accepted?.payeeName, 'Netflix');
         expect(cubit.state.isEditing, isFalse);
         expect(cubit.state.categoryId, 10);
         expect(cubit.state.amountText, '2.500');

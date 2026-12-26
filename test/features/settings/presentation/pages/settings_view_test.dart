@@ -293,7 +293,11 @@ void main() {
       await pumpView(tester);
 
       expect(find.text('Lulo'), findsOneWidget);
-      expect(find.text('Trip'), findsNothing);
+      // A pocket goes under its account, with its own switch.
+      expect(
+        tester.getTopLeft(find.text('Trip')).dx,
+        greaterThan(tester.getTopLeft(find.text('Lulo')).dx),
+      );
       expect(find.text('Old bank'), findsNothing);
 
       await tester.tap(find.text('Lulo'));

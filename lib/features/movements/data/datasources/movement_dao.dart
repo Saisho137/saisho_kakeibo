@@ -86,6 +86,30 @@ class MovementDao extends DatabaseAccessor<AppDatabase>
     readsFrom: {movements},
   ).map((row) => movements.map(row.data)).get();
 
+  /// Notes of the movements of [type], newest first, once for each payee
+  /// and category.
+  Future<List<({String note, int? payeeId, int? categoryId})>> noteUses(
+    String type,
+  ) =>
+      customSelect(
+            '''
+    SELECT note, payee_id, category_id FROM movements
+    WHERE type = ?1 AND note IS NOT NULL
+    GROUP BY note, payee_id, category_id
+    ORDER BY MAX(date) DESC, MAX(id) DESC
+    ''',
+            variables: [Variable.withString(type)],
+            readsFrom: {movements},
+          )
+          .map(
+            (row) => (
+              note: row.read<String>('note'),
+              payeeId: row.readNullable<int>('payee_id'),
+              categoryId: row.readNullable<int>('category_id'),
+            ),
+          )
+          .get();
+
   /// Inserts the movement when its id is absent, replaces it otherwise.
   /// A payee [payeeName] is found by [payeeKey] or created first.
   Future<int> save(

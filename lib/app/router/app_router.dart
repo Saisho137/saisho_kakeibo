@@ -16,6 +16,7 @@ import 'package:saisho_kakeibo/features/movements/presentation/pages/movement_fo
 import 'package:saisho_kakeibo/features/movements/presentation/pages/transfer_form_page.dart';
 import 'package:saisho_kakeibo/features/payees/presentation/pages/payee_detail_page.dart';
 import 'package:saisho_kakeibo/features/payees/presentation/pages/payees_page.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/usecases/save_recurring_template.dart';
 import 'package:saisho_kakeibo/features/recurring/presentation/pages/recurring_form_page.dart';
 import 'package:saisho_kakeibo/features/recurring/presentation/pages/recurring_page.dart';
 import 'package:saisho_kakeibo/features/settings/presentation/pages/currency_form_page.dart';
@@ -168,9 +169,10 @@ GoRouter createAppRouter() => GoRouter(
           path: 'new',
           name: 'newRecurring',
           builder: (context, state) => RecurringFormPage(
-            fromMovementId: int.tryParse(
-              state.uri.queryParameters['from'] ?? '',
-            ),
+            draft: switch (state.extra) {
+              final SaveRecurringTemplateParams draft => draft,
+              _ => null,
+            },
           ),
         ),
         GoRoute(

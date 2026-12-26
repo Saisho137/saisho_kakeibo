@@ -3,6 +3,7 @@ import 'package:saisho_kakeibo/core/error/result.dart';
 import 'package:saisho_kakeibo/features/movements/data/datasources/movement_dao.dart';
 import 'package:saisho_kakeibo/features/movements/data/models/movement_row_mapper.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/entities/note_use.dart';
 import 'package:saisho_kakeibo/features/movements/domain/repositories/movement_repository.dart';
 import 'package:saisho_kakeibo/features/payees/data/models/payee_row_mapper.dart';
 import 'package:saisho_kakeibo/features/payees/domain/entities/payee.dart';
@@ -62,6 +63,16 @@ class MovementRepositoryImpl implements MovementRepository {
                 .map((row) => row.toEntity())
                 .toList(),
       );
+
+  @override
+  Future<Result<List<NoteUse>>> getNoteUses(MovementType type) => guardDatabase(
+    () async => [
+      for (final (:note, :payeeId, :categoryId) in await _dao.noteUses(
+        type.name,
+      ))
+        NoteUse(note: note, payeeId: payeeId, categoryId: categoryId),
+    ],
+  );
 
   @override
   Future<Result<int>> save(Movement movement, {PayeeName? payee}) =>

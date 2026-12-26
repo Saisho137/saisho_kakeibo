@@ -91,9 +91,9 @@ abstract class HomeState with _$HomeState {
     );
   }
 
-  /// Movements of [period] in the active currency, newest first, each with
-  /// the account it is seen from: its own, or the receiver of a transfer
-  /// from another currency.
+  /// Movements of [period] in the active currency, in [MovementOrder], each
+  /// with the account it is seen from: its own, or the receiver of a
+  /// transfer from another currency.
   List<({Movement movement, int accountId})> historyOf(Period period) {
     final code = currencyCode;
     final accounts = this.accounts ?? const <Account>[];
@@ -104,7 +104,14 @@ abstract class HomeState with _$HomeState {
           (movement: m, accountId: m.accountId)
         else if (accounts.byId(m.toAccountId)?.currencyCode == code)
           (movement: m, accountId: m.toAccountId!),
-    ];
+    ]..sort(
+      (a, b) => MovementOrder.compare(
+        a.movement,
+        b.movement,
+        accountOfA: a.accountId,
+        accountOfB: b.accountId,
+      ),
+    );
   }
 
   /// [historyOf] grouped by day, newest day first.

@@ -479,8 +479,8 @@
   "@accountParentNone": {
     "description": "Note when there is no bank account for a pocket."
   },
-  "accountPocketFollowsParent": "A pocket uses the currency and the Balance setting of its parent account.",
-  "@accountPocketFollowsParent": {
+  "accountPocketCurrency": "A pocket uses the currency of its parent account.",
+  "@accountPocketCurrency": {
     "description": "Note under the pocket's parent field."
   },
   "accountCurrency": "Currency",
@@ -932,6 +932,14 @@
   "@movementDeleteMessage": {
     "description": "Message of the delete confirmation."
   },
+  "movementDeleteRecurringToo": "Delete its recurring movement too",
+  "@movementDeleteRecurringToo": {
+    "description": "Checkbox of the delete confirmation of a movement that repeats."
+  },
+  "movementDeleteRecurringTooHint": "Otherwise it comes back with the next period.",
+  "@movementDeleteRecurringTooHint": {
+    "description": "Hint of that checkbox."
+  },
   "movementNotFound": "This movement no longer exists.",
   "@movementNotFound": {
     "description": "Shown when the edited movement is missing."
@@ -1371,6 +1379,10 @@
   "@recurringFirstHint": {
     "description": "Note under a new template."
   },
+  "recurringDraftHint": "Saving it saves the movement too.",
+  "@recurringDraftHint": {
+    "description": "Note of a recurring form opened from a movement that is not saved yet."
+  },
   "recurringPaused": "Paused",
   "@recurringPaused": {
     "description": "Marks a paused template."
@@ -1394,6 +1406,10 @@
   "movementMakeRecurring": "Make recurring",
   "@movementMakeRecurring": {
     "description": "Creates a recurring template from a saved movement."
+  },
+  "movementEditRecurring": "Edit recurring",
+  "@movementEditRecurring": {
+    "description": "Tooltip of the form's repeat action when the movement already repeats."
   },
   "reminderChannelName": "Reminders",
   "@reminderChannelName": {
@@ -1977,9 +1993,9 @@
   "@movementEditIncomeTitle": {
     "description": "Title of the form of a stored income."
   },
-  "movementSaveRecurring": "Save and make recurring",
-  "@movementSaveRecurring": {
-    "description": "Tooltip of the form's repeat action: it saves the movement and opens its recurring template."
+  "movementMakeRecurring": "Make recurring",
+  "@movementMakeRecurring": {
+    "description": "Tooltip of the form's repeat action: it opens a recurring template started from the movement."
   },
   "movementChooseCategory": "Choose category",
   "@movementChooseCategory": {

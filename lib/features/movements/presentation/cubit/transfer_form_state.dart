@@ -36,11 +36,15 @@ abstract class TransferFormState with _$TransferFormState {
     /// Last failure of a save or delete, shown once by the UI.
     Failure? failure,
 
-    /// The transfer's id once saved.
-    int? savedId,
+    /// The template that repeats the transfer, when known (RF-06).
+    int? templateId,
 
-    /// Whether the save goes on to a recurring template (RF-06).
-    @Default(false) bool makeRecurring,
+    /// Asks the page to open a template's form on top; cleared once it
+    /// closes.
+    RecurringRequest? recurring,
+
+    /// Notes already written, to suggest them.
+    @Default(<NoteUse>[]) List<NoteUse> noteUses,
   }) = _TransferFormState;
 
   const new _();
@@ -98,4 +102,8 @@ abstract class TransferFormState with _$TransferFormState {
   ];
 
   Category? get category => categories.byId(categoryId);
+
+  /// Notes of the category to suggest for what is [typed].
+  List<String> noteOptions(String typed) =>
+      NoteSuggestions.of(noteUses, typed: typed, categoryId: categoryId);
 }

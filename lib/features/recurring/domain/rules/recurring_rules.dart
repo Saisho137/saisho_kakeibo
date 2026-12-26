@@ -52,6 +52,18 @@ abstract final class RecurringRules {
     hasPayee: hasPayee,
   );
 
+  /// Whether [template] repeats [movement]: the same type, category,
+  /// accounts, payee and note. The amount may have changed since.
+  static bool repeats(RecurringTemplate template, Movement movement) {
+    final note = movement.note?.trim() ?? '';
+    return template.type == movement.type &&
+        template.categoryId == movement.categoryId &&
+        template.accountId == movement.accountId &&
+        template.toAccountId == movement.toAccountId &&
+        template.payeeId == movement.payeeId &&
+        (template.note ?? '') == note;
+  }
+
   static bool isValidDueDay(int? day) =>
       day == null || (day >= minDueDay && day <= maxDueDay);
 

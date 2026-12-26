@@ -3,6 +3,7 @@ import 'package:saisho_kakeibo/core/database/app_database.dart';
 import 'package:saisho_kakeibo/features/recurring/data/repositories/recurring_repository_impl.dart';
 import 'package:saisho_kakeibo/features/recurring/domain/repositories/recurring_repository.dart';
 import 'package:saisho_kakeibo/features/recurring/domain/usecases/delete_recurring_template.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/usecases/find_movement_template.dart';
 import 'package:saisho_kakeibo/features/recurring/domain/usecases/get_recurring_template.dart';
 import 'package:saisho_kakeibo/features/recurring/domain/usecases/materialize_recurring.dart';
 import 'package:saisho_kakeibo/features/recurring/domain/usecases/save_recurring_template.dart';
@@ -19,6 +20,7 @@ void registerRecurringDependencies(GetIt getIt) {
     )
     ..registerFactory(() => WatchRecurringTemplates(getIt()))
     ..registerFactory(() => GetRecurringTemplate(getIt()))
+    ..registerFactory(() => FindMovementTemplate(getIt()))
     ..registerFactory(() => DeleteRecurringTemplate(getIt()))
     ..registerFactory(() => SetRecurringTemplateActive(getIt()))
     ..registerFactory(
@@ -54,7 +56,6 @@ void registerRecurringDependencies(GetIt getIt) {
         getCategories: getIt(),
         getCurrencies: getIt(),
         getPayees: getIt(),
-        getMovement: getIt(),
         getTemplate: getIt(),
         saveTemplate: getIt(),
         deleteTemplate: getIt(),

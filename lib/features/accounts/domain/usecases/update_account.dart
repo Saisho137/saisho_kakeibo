@@ -9,7 +9,7 @@ import 'package:saisho_kakeibo/features/accounts/domain/rules/account_rules.dart
 /// Saves the editable fields of an account (RF-15). The type never
 /// changes, the currency only while there are no movements, and the main
 /// mark only moves by marking another account. Pockets follow their
-/// parent's currency and Balance inclusion.
+/// parent's currency.
 class UpdateAccount implements UseCase<Future<Result<void>>, Account> {
   const new(this._repository);
 
@@ -65,10 +65,7 @@ class UpdateAccount implements UseCase<Future<Result<void>>, Account> {
     return await _repository.saveAll([
       updated,
       for (final pocket in pockets)
-        pocket.copyWith(
-          currencyCode: updated.currencyCode,
-          includeInBalance: updated.includeInBalance,
-        ),
+        pocket.copyWith(currencyCode: updated.currencyCode),
       if (updated.isMain && !original.isMain)
         for (final main in accounts.where((a) => a.isMain))
           main.copyWith(isMain: false),

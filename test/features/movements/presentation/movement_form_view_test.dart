@@ -14,17 +14,21 @@ import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart
 import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/services/debt_status.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/entities/note_use.dart';
 import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/category_grid_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/movement_form_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/pages/movement_form_page.dart';
 import 'package:saisho_kakeibo/features/payees/domain/entities/payee.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/entities/recurring_request.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/usecases/save_recurring_template.dart';
 
 import '../../../helpers/account_fixtures.dart';
 import '../../../helpers/category_fixtures.dart';
 import '../../../helpers/debt_fixtures.dart' as fixtures;
 import '../../../helpers/helpers.dart';
 import '../../../helpers/movement_fixtures.dart';
+import '../../../helpers/recurring_fixtures.dart';
 
 void main() {
   late MockMovementFormCubit cubit;
@@ -66,6 +70,7 @@ void main() {
     router = MockGoRouter();
     when(() => cubit.submit()).thenAnswer((_) async {});
     when(() => cubit.delete()).thenAnswer((_) async {});
+    when(() => cubit.repeats()).thenAnswer((_) async => false);
     when(() => cubit.dateChanged(any())).thenAnswer((_) async {});
     when(() => router.canPop()).thenReturn(true);
     grid = MockCategoryGridCubit();
@@ -273,54 +278,96 @@ void main() {
     verify(() => cubit.delete()).called(1);
   });
 
-  testWidgets('the repeat action saves it as recurring', (tester) async {
-    when(() => cubit.submit(makeRecurring: true)).thenAnswer((_) async {});
-    when(() => cubit.state).thenReturn(
-      ready.copyWith(
-        type: MovementType.income,
-        original: movement(id: 7, type: MovementType.income),
-      ),
-    );
-
-    await pumpView(tester);
-    expect(find.text('Income'), findsOneWidget);
-    await tester.tap(find.byTooltip('Save and make recurring'));
-    verify(() => cubit.submit(makeRecurring: true)).called(1);
-  });
-
-  testWidgets('a movement of a template has no repeat action', (tester) async {
-    when(() => cubit.state).thenReturn(
-      ready.copyWith(
-        original: movement(id: 7).copyWith(recurringTemplateId: 2),
-      ),
-    );
-
-    await pumpView(tester);
-    expect(find.byTooltip('Save and make recurring'), findsNothing);
-  });
-
-  testWidgets('saved as recurring, it opens the template and goes back', (
+  testWidgets('one that repeats offers deleting its recurring too', (
     tester,
   ) async {
-    when(() => router.push<Object?>(any())).thenAnswer((_) async => null);
+    when(() => cubit.repeats()).thenAnswer((_) async => true);
+    when(() => cubit.delete(alsoTemplate: true)).thenAnswer((_) async {});
+    when(() => cubit.state)
+        .thenReturn(ready.copyWith(original: movement(id: 7)));
+
+    await pumpView(tester);
+    await tester.tap(find.byTooltip('Delete movement'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete its recurring movement too'));
+    await tester.pump();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    verify(() => cubit.delete(alsoTemplate: true)).called(1);
+  });
+
+  testWidgets('the repeat action makes it recurring', (tester) async {
+    when(() => cubit.makeRecurring()).thenAnswer((_) async {});
+    when(() => cubit.state)
+        .thenReturn(ready.copyWith(original: movement(id: 7)));
+
+    await pumpView(tester);
+    await tester.tap(find.byTooltip('Make recurring'));
+    verify(() => cubit.makeRecurring()).called(1);
+  });
+
+  testWidgets('the repeat action of one that repeats edits it', (tester) async {
+    when(() => cubit.state).thenReturn(ready.copyWith(templateId: 2));
+
+    await pumpView(tester);
+    expect(find.byTooltip('Edit recurring'), findsOneWidget);
+    expect(find.byIcon(Icons.repeat_on_rounded), findsOneWidget);
+  });
+
+  testWidgets('the template opens on top and is given back', (tester) async {
+    final draft = SaveRecurringTemplateParams(template());
+    when(() => router.push<Object?>(any(), extra: any(named: 'extra')))
+        .thenAnswer((_) async => draft);
+    when(() => cubit.recurringClosed(any())).thenAnswer((_) async {});
+    when(() => cubit.isClosed).thenReturn(false);
     whenListen(
       cubit,
-      Stream.value(
-        ready.copyWith(
-          status: MovementFormStatus.saved,
-          makeRecurring: true,
-          savedId: 9,
-        ),
-      ),
-      initialState: ready.copyWith(type: MovementType.income),
+      Stream.value(ready.copyWith(recurring: DraftTemplate(draft))),
+      initialState: ready,
     );
 
     await pumpView(tester);
-    expect(find.text('New income'), findsOneWidget);
     await tester.pump();
 
-    verify(() => router.push<Object?>('/recurring/new?from=9')).called(1);
-    verify(() => router.pop<bool>(true)).called(1);
+    verify(() => router.push<Object?>('/recurring/new', extra: draft))
+        .called(1);
+    verify(() => cubit.recurringClosed(draft)).called(1);
+    verifyNever(() => router.pop<bool>(true));
+  });
+
+  testWidgets('a known template opens to edit', (tester) async {
+    when(() => router.push<Object?>(any())).thenAnswer((_) async => true);
+    when(() => cubit.recurringClosed(any())).thenAnswer((_) async {});
+    when(() => cubit.isClosed).thenReturn(false);
+    whenListen(
+      cubit,
+      Stream.value(ready.copyWith(recurring: const OpenTemplate(4))),
+      initialState: ready,
+    );
+
+    await pumpView(tester);
+    await tester.pump();
+
+    verify(() => router.push<Object?>('/recurring/4')).called(1);
+    verify(() => cubit.recurringClosed(null)).called(1);
+  });
+
+  testWidgets('suggests notes as soon as the field is tapped', (tester) async {
+    when(() => cubit.state).thenReturn(
+      ready.copyWith(
+        categoryId: 10,
+        noteUses: const [NoteUse(note: 'Airport', categoryId: 10)],
+      ),
+    );
+
+    await pumpView(tester);
+    await tester.tap(find.widgetWithText(TextFormField, 'Note'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Airport'));
+    await tester.pumpAndSettle();
+
+    verify(() => cubit.noteChanged('Airport')).called(1);
   });
 
   testWidgets('hides the keypad while the system keyboard is open', (

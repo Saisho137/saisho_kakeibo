@@ -6,10 +6,12 @@ import 'package:saisho_kakeibo/features/movements/domain/repositories/movement_r
 import 'package:saisho_kakeibo/features/movements/domain/usecases/adjust_account_balance.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/delete_movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/get_movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/usecases/get_note_uses.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/get_payee_suggestions.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/get_payees.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/prefill_movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/save_movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/usecases/save_recurring_movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/suggest_transfer_category.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/watch_account_movements.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/watch_movements.dart';
@@ -43,6 +45,14 @@ void registerMovementsDependencies(GetIt getIt) {
       () => AdjustAccountBalance(accounts: getIt(), movements: getIt()),
     )
     ..registerFactory(() => GetMovement(getIt()))
+    ..registerFactory(
+      () => SaveRecurringMovement(
+        saveMovement: getIt(),
+        saveTemplate: getIt(),
+        deleteTemplate: getIt(),
+      ),
+    )
+    ..registerFactory(() => GetNoteUses(getIt()))
     ..registerFactory(() => GetPayees(getIt()))
     ..registerFactory(() => GetPayeeSuggestions(getIt()))
     ..registerFactory(() => WatchMovements(getIt()))
@@ -67,6 +77,10 @@ void registerMovementsDependencies(GetIt getIt) {
         suggestPeriodStart: getIt(),
         saveMovement: getIt(),
         deleteMovement: getIt(),
+        saveRecurring: getIt(),
+        findTemplate: getIt(),
+        deleteTemplate: getIt(),
+        getNoteUses: getIt(),
         getDebts: getIt(),
         getPillars: getIt(),
       ),
@@ -83,6 +97,10 @@ void registerMovementsDependencies(GetIt getIt) {
         suggestCategory: getIt(),
         saveMovement: getIt(),
         deleteMovement: getIt(),
+        saveRecurring: getIt(),
+        findTemplate: getIt(),
+        deleteTemplate: getIt(),
+        getNoteUses: getIt(),
       ),
     )
     ..registerFactory(

@@ -63,6 +63,12 @@ class AccountLineCard extends StatelessWidget {
               radius: 14,
             ),
             title: pocket.account.name,
+            marker: pocket.account.includeInBalance
+                ? _Marker(
+                    Icons.radio_button_checked_rounded,
+                    l10n.accountInBalanceMarker,
+                  )
+                : null,
             subtitle: pocket.account.isArchived ? l10n.accountArchived : null,
             amount: _Amount(pocket.balance, format, warnIfNegative: true),
             onTap: () => onTap(pocket.account),
@@ -110,12 +116,14 @@ class _SubLine extends StatelessWidget {
     required this.leading,
     required this.title,
     required this.amount,
+    this.marker,
     this.subtitle,
     this.onTap,
   });
 
   final Widget leading;
   final String title;
+  final Widget? marker;
   final String? subtitle;
   final Widget amount;
   final VoidCallback? onTap;
@@ -130,7 +138,12 @@ class _SubLine extends StatelessWidget {
         right: AppSpacing.md,
       ),
       leading: leading,
-      title: Text(title),
+      title: Row(
+        children: [
+          Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
+          ?marker,
+        ],
+      ),
       subtitle: subtitle == null ? null : Text(subtitle),
       trailing: amount,
       onTap: onTap,

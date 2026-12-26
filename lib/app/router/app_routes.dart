@@ -48,10 +48,9 @@ abstract final class AppRoutes {
 
   static String editCategory(int id) => '/categories/$id';
 
-  /// A new template, or one started from the movement [fromMovementId].
-  static String newRecurring({int? fromMovementId}) => fromMovementId == null
-      ? '/recurring/new'
-      : '/recurring/new?from=$fromMovementId';
+  /// A new template. With a `SaveRecurringTemplateParams` as its extra it
+  /// starts from that one and returns it instead of saving it.
+  static const String newRecurring = '/recurring/new';
 
   static String editRecurring(int id) => '/recurring/$id';
 

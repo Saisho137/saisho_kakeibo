@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saisho_kakeibo/core/extensions/build_context_x.dart';
@@ -5,6 +6,7 @@ import 'package:saisho_kakeibo/core/theme/app_spacing.dart';
 import 'package:saisho_kakeibo/core/time/local_date.dart';
 import 'package:saisho_kakeibo/core/widgets/catalog_icon_avatar.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
+import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
 /// The movement's date above its amount, small and centered, with its
@@ -57,6 +59,46 @@ class DropdownFieldIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Transform.translate(offset: const Offset(0, 0.8), child: Icon(icon));
+}
+
+/// The note of an entry, autocompleted with the [options] for what is
+/// typed (RF-07), also before typing anything.
+class EntryNoteField extends StatelessWidget {
+  const new({
+    required this.note,
+    required this.options,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String note;
+  final List<String> Function(String typed) options;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Autocomplete<String>(
+      initialValue: TextEditingValue(text: note),
+      optionsBuilder: (value) => options(value.text),
+      onSelected: onChanged,
+      fieldViewBuilder: (context, controller, focusNode, onSubmitted) =>
+          TextFormField(
+            controller: controller,
+            focusNode: focusNode,
+            onChanged: onChanged,
+            // The keyboard's action keeps what was typed: a suggestion is
+            // only taken by tapping it.
+            textCapitalization: TextCapitalization.sentences,
+            inputFormatters: [
+              LengthLimitingTextInputFormatter(MovementRules.maxNoteLength),
+            ],
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.draw_outlined),
+              hintText: context.l10n.movementNote,
+            ),
+          ),
+    );
+  }
 }
 
 /// Lets the user pick one of [options]; the id, or `null` if dismissed.

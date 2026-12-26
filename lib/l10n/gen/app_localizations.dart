@@ -739,8 +739,8 @@ abstract class AppLocalizations {
   /// Note under the pocket's parent field.
   ///
   /// In en, this message translates to:
-  /// **'A pocket uses the currency and the Balance setting of its parent account.'**
-  String get accountPocketFollowsParent;
+  /// **'A pocket uses the currency of its parent account.'**
+  String get accountPocketCurrency;
 
   /// Account currency field.
   ///
@@ -1336,6 +1336,18 @@ abstract class AppLocalizations {
   /// **'This can\'t be undone.'**
   String get movementDeleteMessage;
 
+  /// Checkbox of the delete confirmation of a movement that repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete its recurring movement too'**
+  String get movementDeleteRecurringToo;
+
+  /// Hint of that checkbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Otherwise it comes back with the next period.'**
+  String get movementDeleteRecurringTooHint;
+
   /// Shown when the edited movement is missing.
   ///
   /// In en, this message translates to:
@@ -1918,6 +1930,12 @@ abstract class AppLocalizations {
   /// **'Its first pending movement comes with the next period.'**
   String get recurringFirstHint;
 
+  /// Note of a recurring form opened from a movement that is not saved yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving it saves the movement too.'**
+  String get recurringDraftHint;
+
   /// Marks a paused template.
   ///
   /// In en, this message translates to:
@@ -1948,11 +1966,17 @@ abstract class AppLocalizations {
   /// **'The movements it already created stay.'**
   String get recurringDeleteMessage;
 
-  /// Creates a recurring template from a saved movement.
+  /// Tooltip of the form's repeat action: it opens a recurring template started from the movement.
   ///
   /// In en, this message translates to:
   /// **'Make recurring'**
   String get movementMakeRecurring;
+
+  /// Tooltip of the form's repeat action when the movement already repeats.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit recurring'**
+  String get movementEditRecurring;
 
   /// Android notification channel of the reminders.
   ///
@@ -2625,12 +2649,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Income'**
   String get movementEditIncomeTitle;
-
-  /// Tooltip of the form's repeat action: it saves the movement and opens its recurring template.
-  ///
-  /// In en, this message translates to:
-  /// **'Save and make recurring'**
-  String get movementSaveRecurring;
 
   /// Category button of the form before a category is picked.
   ///

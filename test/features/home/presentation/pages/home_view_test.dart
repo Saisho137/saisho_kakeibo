@@ -27,6 +27,7 @@ import '../../../../helpers/category_fixtures.dart';
 import '../../../../helpers/debt_fixtures.dart';
 import '../../../../helpers/helpers.dart';
 import '../../../../helpers/movement_fixtures.dart';
+import '../../../../helpers/recurring_fixtures.dart';
 
 class _MockDelete extends Mock implements DeleteMovement;
 
@@ -35,6 +36,8 @@ void main() {
   late MockSettingsCubit settingsCubit;
   late MockGoRouter router;
   late _MockDelete delete;
+  late MockFindTemplate findTemplate;
+  late MockDeleteTemplate deleteTemplate;
   late HistorySelectionCubit selection;
 
   const cop = Currency(code: 'COP', symbol: r'$', format: CurrencyFormat.cop);
@@ -70,9 +73,18 @@ void main() {
 
   setUpAll(() => registerFallbackValue((AppSettings s) => s));
 
+  setUpAll(() => registerFallbackValue(movement()));
+
   setUp(() {
     delete = _MockDelete();
-    selection = HistorySelectionCubit(delete);
+    findTemplate = MockFindTemplate();
+    deleteTemplate = MockDeleteTemplate();
+    when(() => findTemplate(any())).thenAnswer((_) async => const Ok(null));
+    selection = HistorySelectionCubit(
+      deleteMovement: delete,
+      findTemplate: findTemplate,
+      deleteTemplate: deleteTemplate,
+    );
     homeCubit = MockHomeCubit();
     settingsCubit = MockSettingsCubit();
     router = MockGoRouter();
@@ -380,6 +392,27 @@ void main() {
       await tester.pumpAndSettle();
       expect(selection.state.selected, isNull);
       expect(find.byIcon(Icons.menu_rounded), findsOneWidget);
+    });
+
+    testWidgets('one that repeats offers deleting its recurring too', (
+      tester,
+    ) async {
+      when(() => findTemplate(any()))
+          .thenAnswer((_) async => Ok(template(id: 8)));
+      when(() => deleteTemplate(any())).thenAnswer((_) async => const Ok(null));
+      when(() => delete(any())).thenAnswer((_) async => const Ok(null));
+      selection.toggle(ready.movements![1]);
+      await pumpView(tester);
+
+      await tester.tap(find.byTooltip('Delete movement'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete its recurring movement too'));
+      await tester.pump();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+
+      verify(() => deleteTemplate(8)).called(1);
+      verify(() => delete(2)).called(1);
     });
 
     testWidgets('names what it deletes and says when it fails', (tester) async {

@@ -20,8 +20,8 @@ mixin _$Account {
  int get color; AccountType get type; String get currencyCode;/// Balance in the currency's minor unit when the account was created.
 /// Negative for a credit card that already had debt.
  int get openingBalance; LocalDate get openingDate;/// Database id; `0` for an account that is not stored yet.
- int get id;/// Whether the account adds to the main Balance. Pockets copy it from
-/// their parent.
+ int get id;/// Whether the account adds to the main Balance. A pocket has its own,
+/// apart from its parent's.
  bool get includeInBalance;/// The default bank account. There is always exactly one.
  bool get isMain;/// Parent bank account; only pockets have one.
  int? get parentAccountId;/// Credit card limit in minor units.
@@ -254,8 +254,8 @@ class _Account extends Account {
 @override final  LocalDate openingDate;
 /// Database id; `0` for an account that is not stored yet.
 @override@JsonKey() final  int id;
-/// Whether the account adds to the main Balance. Pockets copy it from
-/// their parent.
+/// Whether the account adds to the main Balance. A pocket has its own,
+/// apart from its parent's.
 @override@JsonKey() final  bool includeInBalance;
 /// The default bank account. There is always exactly one.
 @override@JsonKey() final  bool isMain;

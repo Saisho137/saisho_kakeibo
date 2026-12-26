@@ -106,6 +106,18 @@ void main() {
   Account updated() =>
       verify(() => updateAccount(captureAny())).captured.single as Account;
 
+  test('a new pocket starts in the Balance if its parent is in it', () async {
+    final bank = main.copyWith(id: 9, includeInBalance: true);
+    when(() => getAccounts(any())).thenAnswer((_) async => Ok([main, bank]));
+    final cubit = await loaded()
+      ..typeChanged(AccountType.pocket);
+    expect(cubit.state.includeInBalance, isFalse);
+    cubit.parentChanged(9);
+    expect(cubit.state.includeInBalance, isTrue);
+    cubit.includeInBalanceChanged(value: false);
+    expect(cubit.state.includeInBalance, isFalse);
+  });
+
   group('AccountFormCubit.load', () {
     test('starts a bank account in the main currency', () async {
       final state = (await loaded()).state;

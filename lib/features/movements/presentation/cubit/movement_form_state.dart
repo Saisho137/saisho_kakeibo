@@ -60,11 +60,18 @@ abstract class MovementFormState with _$MovementFormState {
     /// Last failure of a save or delete, shown once by the UI.
     Failure? failure,
 
-    /// The movement's id once saved.
-    int? savedId,
+    /// The template that repeats the movement, when known (RF-06).
+    int? templateId,
 
-    /// Whether the save goes on to a recurring template (RF-06).
+    /// Asks the page to open a template's form on top; cleared once it
+    /// closes.
+    RecurringRequest? recurring,
+
+    /// Whether [saveOnPick] goes on to make the movement recurring.
     @Default(false) bool makeRecurring,
+
+    /// Notes already written, to suggest them.
+    @Default(<NoteUse>[]) List<NoteUse> noteUses,
     @Default(EntryPanel.keypad) EntryPanel panel,
 
     /// Save was tapped without a category: picking one saves.
@@ -120,11 +127,14 @@ abstract class MovementFormState with _$MovementFormState {
 
   /// A loan received always creates its debt; it shows no picker.
   bool get alwaysNewDebt =>
-      !isEditing && category?.role == CategoryRole.loanReceived;
+      _hadNoDebt && category?.role == CategoryRole.loanReceived;
 
   /// A loan given may create its debt instead of adding to one.
   bool get mayCreateDebt =>
-      !isEditing && category?.role == CategoryRole.loanGiven;
+      _hadNoDebt && category?.role == CategoryRole.loanGiven;
+
+  /// A stored movement that already has its debt never creates another.
+  bool get _hadNoDebt => original?.debtId == null;
 
   /// The movement creates its debt: always for a loan received.
   bool get createsDebt => alwaysNewDebt || (mayCreateDebt && newDebt);
@@ -161,6 +171,22 @@ abstract class MovementFormState with _$MovementFormState {
     final id = debtId;
     return id == null ? null : ExistingDebt(id);
   }
+
+  /// The stored payee typed, or the debt's.
+  int? get payeeId {
+    if (!showsPayee) return debt?.debt.payeeId;
+    final key = TextNormalizer.key(payeeName ?? '');
+    return payees.where((p) => p.key == key).firstOrNull?.id;
+  }
+
+  /// Notes to suggest for what is [typed]: the payee's, then the
+  /// category's.
+  List<String> noteOptions(String typed) => NoteSuggestions.of(
+    noteUses,
+    typed: typed,
+    payeeId: payeeId,
+    categoryId: categoryId,
+  );
 
   /// Payee names that match what is typed (RF-07).
   List<String> payeeOptions(String typed) {

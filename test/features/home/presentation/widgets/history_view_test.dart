@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:saisho_kakeibo/core/error/result.dart';
 import 'package:saisho_kakeibo/core/money/currency.dart';
 import 'package:saisho_kakeibo/core/money/currency_format.dart';
 import 'package:saisho_kakeibo/core/settings/app_settings.dart';
@@ -27,6 +28,8 @@ void main() {
   late MockHomeCubit cubit;
   late MockGoRouter router;
   late _MockDelete delete;
+  late MockFindTemplate findTemplate;
+  late MockDeleteTemplate deleteTemplate;
   late HistorySelectionCubit selection;
 
   const cop = Currency(code: 'COP', symbol: r'$', format: CurrencyFormat.cop);
@@ -81,9 +84,18 @@ void main() {
     ],
   );
 
+  setUpAll(() => registerFallbackValue(movement()));
+
   setUp(() {
     delete = _MockDelete();
-    selection = HistorySelectionCubit(delete);
+    findTemplate = MockFindTemplate();
+    deleteTemplate = MockDeleteTemplate();
+    when(() => findTemplate(any())).thenAnswer((_) async => const Ok(null));
+    selection = HistorySelectionCubit(
+      deleteMovement: delete,
+      findTemplate: findTemplate,
+      deleteTemplate: deleteTemplate,
+    );
     cubit = MockHomeCubit();
     router = MockGoRouter();
     when(() => cubit.state).thenReturn(ready);
@@ -144,6 +156,38 @@ void main() {
       verify(() => router.push<Object?>('/accounts/2')).called(1);
     });
 
+    testWidgets('a day goes by type, each from the largest', (tester) async {
+      when(() => cubit.state).thenReturn(
+        ready.copyWith(
+          movements: [
+            movement(id: 1, categoryId: 10, amount: 5, date: today),
+            movement(id: 2, categoryId: 11, amount: 90, date: today),
+            movement(
+              id: 3,
+              type: MovementType.transfer,
+              categoryId: 13,
+              toAccountId: 2,
+              amount: 7,
+              date: today,
+            ),
+            movement(
+              id: 4,
+              type: MovementType.income,
+              categoryId: 12,
+              amount: 1,
+              date: today,
+            ),
+          ],
+        ),
+      );
+      await open(tester);
+
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(top('Salary'), lessThan(top('Savings')));
+      expect(top('Savings'), lessThan(top('Car')));
+      expect(top('Car'), lessThan(top('Food')));
+    });
+
     testWidgets('folds and unfolds a day', (tester) async {
       await open(tester);
 
@@ -166,8 +210,25 @@ void main() {
 
       await tester.tap(find.text('Food'));
       await tester.pumpAndSettle();
-      expect(find.text('COP -625'), findsOneWidget);
-      expect(find.text('COP -375'), findsNothing);
+      // Its movement in one line, without repeating the category.
+      expect(find.text('COP 625'), findsNWidgets(2));
+      expect(find.text('COP 375'), findsOneWidget);
+      expect(find.text('Food'), findsOneWidget);
+      expect(find.text('Uber'), findsOneWidget);
+      expect(
+        find.text(DateFormat.MMMd('en').format(today.toDateTime())),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Uber'));
+      verify(() => router.push<Object?>('/movements/1')).called(1);
+
+      await tester.longPress(find.text('Uber'));
+      await tester.pump();
+      expect(selection.state.selected?.id, 1);
+
+      await tester.tap(find.text('Food'));
+      await tester.pumpAndSettle();
+      expect(find.text('Uber'), findsNothing);
 
       await tester.tap(find.text('Transfers'));
       await tester.pumpAndSettle();

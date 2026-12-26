@@ -102,6 +102,9 @@ class BalanceGrip extends StatelessWidget {
   /// As wide as the history's switch, so the Balance stays centered.
   static const double width = kMinInteractiveDimension;
 
+  /// Of its lines, centered in [width].
+  static const double lineWidth = 28;
+
   @override
   Widget build(BuildContext context) {
     final color = context.tokens.brandLine;
@@ -112,6 +115,7 @@ class BalanceGrip extends StatelessWidget {
         children: [
           for (var i = 0; i < 3; i++)
             Container(
+              width: lineWidth,
               height: 2,
               margin: const EdgeInsets.symmetric(vertical: 3),
               color: color,

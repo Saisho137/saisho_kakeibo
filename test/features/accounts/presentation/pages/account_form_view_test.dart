@@ -195,9 +195,9 @@ void main() {
 
       await pumpView(tester);
       expect(find.text('Parent account'), findsOneWidget);
-      expect(find.text('Include in Balance'), findsNothing);
+      expect(find.text('Include in Balance'), findsOneWidget);
       expect(
-        find.textContaining('uses the currency and the Balance setting'),
+        find.textContaining('uses the currency of its parent'),
         findsOneWidget,
       );
 

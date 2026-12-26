@@ -19,9 +19,11 @@ import 'package:saisho_kakeibo/features/movements/presentation/cubit/category_gr
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/movement_form_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/widgets/amount_box.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/widgets/amount_keypad.dart';
+import 'package:saisho_kakeibo/features/movements/presentation/widgets/delete_movement_dialog.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/widgets/entry_category_grid.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/widgets/entry_parts.dart';
 import 'package:saisho_kakeibo/features/recurring/domain/rules/recurring_rules.dart';
+import 'package:saisho_kakeibo/features/recurring/presentation/open_recurring.dart';
 import 'package:saisho_kakeibo/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
@@ -92,23 +94,25 @@ class MovementFormView extends StatelessWidget {
         ),
         BlocListener<MovementFormCubit, MovementFormState>(
           listenWhen: (previous, current) => previous.status != current.status,
-          listener: (context, state) async {
+          listener: (context, state) {
             switch (state) {
-              // "Save and make recurring" opens the template's form on top
-              // and leaves once it closes (RF-06).
-              case MovementFormState(
-                status: MovementFormStatus.saved,
-                makeRecurring: true,
-                savedId: final id?,
-              ):
-                await context.push(AppRoutes.newRecurring(fromMovementId: id));
-                if (context.mounted) context.pop(true);
               case MovementFormState(
                 status: MovementFormStatus.saved || MovementFormStatus.deleted,
               ):
                 context.pop(true);
               case _:
             }
+          },
+        ),
+        // The template's form opens on top; back from it nothing is saved
+        // and this one is as it was (RF-06).
+        BlocListener<MovementFormCubit, MovementFormState>(
+          listenWhen: (previous, current) =>
+              previous.recurring == null && current.recurring != null,
+          listener: (context, state) async {
+            final cubit = context.read<MovementFormCubit>();
+            final accepted = await openRecurring(context, state.recurring!);
+            if (!cubit.isClosed) await cubit.recurringClosed(accepted);
           },
         ),
         BlocListener<MovementFormCubit, MovementFormState>(
@@ -132,19 +136,21 @@ class MovementFormView extends StatelessWidget {
                 (true, true) => l10n.movementEditIncomeTitle,
               }),
               actions: [
-                // A movement of a template is already recurring; loans
-                // never repeat.
+                // Loans never repeat.
                 if (state.status == MovementFormStatus.editing &&
-                    state.original?.recurringTemplateId == null &&
                     RecurringRules.allows(
                       state.category?.role ?? CategoryRole.custom,
                     ))
                   IconButton(
-                    tooltip: l10n.movementSaveRecurring,
-                    icon: const Icon(Icons.repeat_rounded),
-                    onPressed: () => context.read<MovementFormCubit>().submit(
-                      makeRecurring: true,
+                    tooltip: state.templateId == null
+                        ? l10n.movementMakeRecurring
+                        : l10n.movementEditRecurring,
+                    icon: Icon(
+                      state.templateId == null
+                          ? Icons.repeat_rounded
+                          : Icons.repeat_on_rounded,
                     ),
+                    onPressed: context.read<MovementFormCubit>().makeRecurring,
                   ),
                 if (state.isEditing) const _DeleteButton(),
               ],
@@ -321,17 +327,12 @@ class _Fields extends StatelessWidget {
                   state: state,
                 ),
               if (state.debtType != null) _DebtSection(state: state),
-              TextFormField(
-                initialValue: state.note,
+              // Rebuilt with the payee, whose notes it suggests.
+              EntryNoteField(
+                key: ValueKey(('note', state.payeeId, state.categoryId)),
+                note: state.note,
+                options: state.noteOptions,
                 onChanged: cubit.noteChanged,
-                textCapitalization: TextCapitalization.sentences,
-                inputFormatters: [
-                  LengthLimitingTextInputFormatter(MovementRules.maxNoteLength),
-                ],
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.draw_outlined),
-                  hintText: l10n.movementNote,
-                ),
               ),
               if (state.isSalary)
                 SwitchListTile(
@@ -420,24 +421,17 @@ class _DeleteButton extends StatelessWidget {
       icon: const Icon(Icons.delete_outline_rounded),
       onPressed: () async {
         final cubit = context.read<MovementFormCubit>();
-        final confirmed = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(l10n.movementDeleteTitle),
-            content: Text(l10n.movementDeleteMessage),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: Text(l10n.actionCancel),
-              ),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: Text(l10n.actionDelete),
-              ),
-            ],
-          ),
+        final repeats = await cubit.repeats();
+        if (!context.mounted) return;
+        final confirmed = await showDeleteMovementDialog(
+          context,
+          title: l10n.movementDeleteTitle,
+          message: l10n.movementDeleteMessage,
+          repeats: repeats,
         );
-        if (confirmed ?? false) await cubit.delete();
+        if (confirmed != null) {
+          await cubit.delete(alsoTemplate: confirmed.alsoTemplate);
+        }
       },
     );
   }

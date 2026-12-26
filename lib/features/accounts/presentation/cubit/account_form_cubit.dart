@@ -149,7 +149,15 @@ class AccountFormCubit extends Cubit<AccountFormState> {
     _change(state.copyWith(isMain: value));
   }
 
-  void parentChanged(int id) => _change(state.copyWith(parentAccountId: id));
+  /// A new pocket starts in the Balance if its parent is in it.
+  void parentChanged(int id) => _change(
+    state.copyWith(
+      parentAccountId: id,
+      includeInBalance: state.isEditing
+          ? state.includeInBalance
+          : state.accounts.byId(id)?.includeInBalance ?? false,
+    ),
+  );
 
   void creditLimitChanged(String text) =>
       _change(state.copyWith(creditLimitText: text));
@@ -200,12 +208,18 @@ class AccountFormCubit extends Cubit<AccountFormState> {
       emit(next.copyWith(errors: next.showErrors ? _read(next).$2 : const {}));
 
   /// Applies the defaults of [type] to a new account: icon and color until
-  /// the user picks one, and Balance inclusion (only cash by default).
+  /// the user picks one, and Balance inclusion (only cash by default, and
+  /// a pocket when its parent is).
   AccountFormState _withTypeDefaults(AccountFormState form, AccountType type) {
     final icon = IconCatalog.resolve(type.defaultIconKey);
     return form.copyWith(
       type: type,
-      includeInBalance: type == AccountType.cash,
+      includeInBalance: switch (type) {
+        AccountType.cash => true,
+        AccountType.pocket =>
+          form.accounts.byId(form.parentAccountId)?.includeInBalance ?? false,
+        _ => false,
+      },
       isMain: false,
       iconKey: form.iconChosen ? form.iconKey : icon.key,
       color: form.iconChosen ? form.color : icon.color.toARGB32(),

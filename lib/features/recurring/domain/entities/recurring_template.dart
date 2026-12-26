@@ -59,6 +59,20 @@ abstract class RecurringTemplate with _$RecurringTemplate {
     int? debtId,
   }) = _RecurringTemplate;
 
+  /// The template that repeats [movement] from now on.
+  factory from(Movement movement) => RecurringTemplate(
+    type: movement.type,
+    categoryId: movement.categoryId ?? 0,
+    accountId: movement.accountId,
+    toAccountId: movement.toAccountId,
+    amount: movement.amount,
+    toAmount: movement.toAmount,
+    payeeId: movement.payeeId,
+    note: movement.note,
+    debtId: movement.debtId,
+    createdOn: LocalDate.today(),
+  );
+
   const new _();
 
   /// The movement this template creates on [date], pending until reviewed.

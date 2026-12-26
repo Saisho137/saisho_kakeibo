@@ -9,6 +9,11 @@ abstract class RecurringFormState with _$RecurringFormState {
 
     /// The stored template when editing; `null` when creating.
     RecurringTemplate? original,
+
+    /// Started from a movement that is not saved yet: accepting it gives
+    /// [accepted] back to that movement's form, which saves both.
+    @Default(false) bool isDraft,
+    SaveRecurringTemplateParams? accepted,
     @Default(MovementType.expense) MovementType type,
     @Default(RecurringCadence.period) RecurringCadence cadence,
     int? categoryId,

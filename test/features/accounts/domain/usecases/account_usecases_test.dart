@@ -109,7 +109,7 @@ void main() {
       expect(alsoSave.single.isMain, isFalse);
     });
 
-    test('a pocket inherits from its parent and goes last', () async {
+    test('a pocket takes the currency of its parent and goes last', () async {
       await CreateAccount(repository)(
         account(
           id: 0,
@@ -128,7 +128,7 @@ void main() {
               ).captured.single
               as Account;
       expect(created.currencyCode, 'COP');
-      expect(created.includeInBalance, isTrue);
+      expect(created.includeInBalance, isFalse);
       expect(created.sortOrder, 0);
     });
 
@@ -157,15 +157,18 @@ void main() {
       expect(account.sortOrder, 1);
     });
 
-    test('pockets follow the currency and Balance of their parent', () async {
-      await UpdateAccount(repository)(
-        lulo.copyWith(currencyCode: 'USD', includeInBalance: true),
-      );
+    test(
+      'pockets follow the currency of their parent, not its Balance',
+      () async {
+        await UpdateAccount(repository)(
+          lulo.copyWith(currencyCode: 'USD', includeInBalance: true),
+        );
 
-      final pocketSaved = saved().singleWhere((a) => a.id == pocket.id);
-      expect(pocketSaved.currencyCode, 'USD');
-      expect(pocketSaved.includeInBalance, isTrue);
-    });
+        final pocketSaved = saved().singleWhere((a) => a.id == pocket.id);
+        expect(pocketSaved.currencyCode, 'USD');
+        expect(pocketSaved.includeInBalance, isFalse);
+      },
+    );
 
     test('marking a new main account unmarks the previous one', () async {
       await UpdateAccount(repository)(lulo.copyWith(isMain: true));

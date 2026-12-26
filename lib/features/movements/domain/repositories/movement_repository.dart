@@ -1,5 +1,6 @@
 import 'package:saisho_kakeibo/core/error/result.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/entities/note_use.dart';
 import 'package:saisho_kakeibo/features/payees/domain/entities/payee.dart';
 import 'package:saisho_kakeibo/features/payees/domain/rules/payee_rules.dart';
 
@@ -28,6 +29,10 @@ abstract interface class MovementRepository {
 
   /// Latest movement of [type] of every payee that has one.
   Future<Result<List<Movement>>> lastOfEachPayee(MovementType type);
+
+  /// Notes of the movements of [type], newest first, once for each payee
+  /// and category they were written for.
+  Future<Result<List<NoteUse>>> getNoteUses(MovementType type);
 
   /// Inserts or replaces [movement]. With a [payee], it is found by key or
   /// created, and set on the movement, in the same transaction. Returns the

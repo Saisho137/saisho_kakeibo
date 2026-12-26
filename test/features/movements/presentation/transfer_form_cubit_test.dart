@@ -12,17 +12,23 @@ import 'package:saisho_kakeibo/features/accounts/domain/usecases/get_accounts.da
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
 import 'package:saisho_kakeibo/features/categories/domain/usecases/get_categories.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/entities/note_use.dart';
 import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/delete_movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/get_movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/save_movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/usecases/save_recurring_movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/suggest_transfer_category.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/transfer_form_cubit.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/entities/recurring_request.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/usecases/save_recurring_template.dart';
 import 'package:saisho_kakeibo/features/settings/domain/usecases/get_currencies.dart';
 
 import '../../../helpers/account_fixtures.dart';
 import '../../../helpers/category_fixtures.dart';
+import '../../../helpers/helpers.dart';
 import '../../../helpers/movement_fixtures.dart';
+import '../../../helpers/recurring_fixtures.dart';
 
 class _MockGetAccounts extends Mock implements GetAccounts;
 
@@ -46,6 +52,10 @@ void main() {
   late _MockSuggest suggest;
   late _MockSave save;
   late _MockDelete delete;
+  late MockSaveRecurring saveRecurring;
+  late MockFindTemplate findTemplate;
+  late MockDeleteTemplate deleteTemplate;
+  late MockGetNoteUses getNoteUses;
 
   const cop = Currency(code: 'COP', symbol: r'$', format: CurrencyFormat.cop);
   const usd = Currency(code: 'USD', symbol: r'US$', format: CurrencyFormat.usd);
@@ -60,6 +70,14 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const NoParams());
+    registerFallbackValue(movement());
+    registerFallbackValue(MovementType.expense);
+    registerFallbackValue(
+      SaveRecurringMovementParams(
+        movement: SaveMovementParams(movement()),
+        template: SaveRecurringTemplateParams(template()),
+      ),
+    );
     registerFallbackValue(SuggestTransferCategoryParams(from: cash, to: bank));
     registerFallbackValue(SaveMovementParams(movement()));
   });
@@ -72,6 +90,20 @@ void main() {
     suggest = _MockSuggest();
     save = _MockSave();
     delete = _MockDelete();
+    saveRecurring = MockSaveRecurring();
+    findTemplate = MockFindTemplate();
+    deleteTemplate = MockDeleteTemplate();
+    getNoteUses = MockGetNoteUses();
+    when(() => saveRecurring(any())).thenAnswer((_) async => const Ok(1));
+    when(() => findTemplate(any())).thenAnswer((_) async => const Ok(null));
+    when(() => deleteTemplate(any())).thenAnswer((_) async => const Ok(null));
+    when(() => getNoteUses(any())).thenAnswer(
+      (_) async => const Ok([
+        NoteUse(note: 'Market', categoryId: 10),
+        NoteUse(note: 'Airport', payeeId: 5, categoryId: 10),
+        NoteUse(note: 'ATM', categoryId: 20),
+      ]),
+    );
     when(() => getAccounts(any()))
         .thenAnswer((_) async => Ok([cash, bank, wallet, fund, old]));
     when(() => getCategories(any()))
@@ -91,6 +123,10 @@ void main() {
     suggestCategory: suggest,
     saveMovement: save,
     deleteMovement: delete,
+    saveRecurring: saveRecurring,
+    findTemplate: findTemplate,
+    deleteTemplate: deleteTemplate,
+    getNoteUses: getNoteUses,
   );
 
   Future<TransferFormCubit> loaded({int? from, int? id}) async {
@@ -285,20 +321,114 @@ void main() {
       expect(transfer.categoryId, 20);
       expect(transfer.note, 'ATM');
       expect(cubit.state.status, TransferFormStatus.saved);
-      expect(cubit.state.savedId, 1);
-      expect(cubit.state.makeRecurring, isFalse);
     });
 
-    test('saves and asks for its recurring template', () async {
+    test('making it recurring saves nothing until accepted', () async {
       final cubit = await loaded();
       await cubit.toChanged(1);
       cubit.keyPressed(KeypadKey.d5);
 
-      await cubit.submit(makeRecurring: true);
+      await cubit.makeRecurring();
+      final request = cubit.state.recurring! as DraftTemplate;
+      expect(request.draft.template.amount, 5);
+      verifyNever(() => save(any()));
 
+      // Back from the template: still editing, with what was typed.
+      await cubit.recurringClosed(null);
+      expect(cubit.state.recurring, isNull);
+      expect(cubit.state.status, TransferFormStatus.editing);
+      expect(cubit.state.amount.raw, '5');
+      verifyNever(() => saveRecurring(any()));
+
+      await cubit.makeRecurring();
+      await cubit.recurringClosed(request.draft);
+      final params =
+          verify(() => saveRecurring(captureAny())).captured.single
+              as SaveRecurringMovementParams;
+      expect(params.template, request.draft);
+      expect(params.movement.movement.amount, 5);
       expect(cubit.state.status, TransferFormStatus.saved);
-      expect(cubit.state.savedId, 1);
-      expect(cubit.state.makeRecurring, isTrue);
+      verifyNever(() => save(any()));
+    });
+
+    test('one that already repeats opens its template', () async {
+      when(() => getMovement(7)).thenAnswer(
+        (_) async => Ok(
+          movement(
+            id: 7,
+            type: MovementType.transfer,
+            toAccountId: 2,
+            toAmount: 1000,
+            categoryId: 21,
+          ),
+        ),
+      );
+      when(() => findTemplate(any()))
+          .thenAnswer((_) async => Ok(template(id: 3)));
+      final cubit = await loaded(id: 7);
+
+      await cubit.makeRecurring();
+      expect((cubit.state.recurring! as OpenTemplate).templateId, 3);
+      await cubit.recurringClosed(null);
+      expect(cubit.state.templateId, 3);
+      await cubit.makeRecurring();
+      expect(cubit.state.recurring, isA<OpenTemplate>());
+
+      // Deleted from its own form, it is let go.
+      when(() => findTemplate(any())).thenAnswer((_) async => const Ok(null));
+      await cubit.recurringClosed(null);
+      expect(cubit.state.templateId, isNull);
+    });
+
+    test('making it recurring needs a valid one', () async {
+      final cubit = await loaded();
+      await cubit.makeRecurring();
+      expect(cubit.state.recurring, isNull);
+      expect(cubit.state.errors, contains(MovementError.invalidAmount));
+    });
+
+    test('a failed recurring save keeps editing', () async {
+      when(() => saveRecurring(any()))
+          .thenAnswer((_) async => const Err(DatabaseFailure('disk')));
+      final cubit = await loaded();
+      await cubit.toChanged(1);
+      cubit.keyPressed(KeypadKey.d5);
+
+      await cubit.recurringClosed(SaveRecurringTemplateParams(template()));
+
+      expect(cubit.state.status, TransferFormStatus.editing);
+      expect(cubit.state.failure, isA<DatabaseFailure>());
+    });
+
+    test('deletes its template too when asked', () async {
+      when(() => getMovement(7)).thenAnswer(
+        (_) async => Ok(
+          movement(
+            id: 7,
+            type: MovementType.transfer,
+            toAccountId: 2,
+            toAmount: 1000,
+            categoryId: 21,
+          ),
+        ),
+      );
+      final cubit = await loaded(id: 7);
+      expect(await cubit.repeats(), isFalse);
+      when(() => findTemplate(any()))
+          .thenAnswer((_) async => Ok(template(id: 3)));
+      expect(await cubit.repeats(), isTrue);
+
+      await cubit.delete(alsoTemplate: true);
+
+      verify(() => deleteTemplate(3)).called(1);
+      verify(() => delete(7)).called(1);
+      expect(cubit.state.status, TransferFormStatus.deleted);
+    });
+
+    test('suggests notes', () async {
+      final cubit = await loaded();
+      await cubit.toChanged(1);
+      expect(cubit.state.noteOptions(''), ['ATM']);
     });
 
     test('saves both amounts between currencies', () async {
