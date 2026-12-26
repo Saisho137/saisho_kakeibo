@@ -178,6 +178,7 @@ class _HistoryViewState extends State<HistoryView> {
       _ => context.l10n.homeExpenses,
     };
     final history = state.historyOf(period);
+    final allTime = state.allTimeOf(_type);
     final percents = roundPercents([for (final row in rows) row.share]);
     return [
       if (carried) _CarryOverTile(amount: carry.abs(), currency: currency),
@@ -198,6 +199,7 @@ class _HistoryViewState extends State<HistoryView> {
             '${percents[index]}%',
             typeName,
           ),
+          allTime: allTime[category.id],
         ),
       if (_type == MovementType.expense)
         ..._debtPaymentLine(context, state, period, currency),
@@ -238,6 +240,7 @@ class _HistoryViewState extends State<HistoryView> {
     Currency currency, {
     required int amount,
     required String share,
+    int? allTime,
     int? id,
   }) {
     final group = id ?? category.id;
@@ -255,9 +258,11 @@ class _HistoryViewState extends State<HistoryView> {
           () => expanded ? _expanded.remove(group) : _expanded.add(group),
         ),
       ),
-      if (expanded)
+      if (expanded) ...[
         for (final entry in entries)
           _tile(context, state, entry, currency, group: group),
+        if (allTime != null) _AllTimeLine(amount: allTime, currency: currency),
+      ],
     ];
   }
 
@@ -643,6 +648,45 @@ class _GroupedTile extends StatelessWidget {
       ),
     );
     return movement.isPending ? Opacity(opacity: 0.6, child: tile) : tile;
+  }
+}
+
+/// What a category adds up to since the first movement, closing the ones
+/// of the period.
+class _AllTimeLine extends StatelessWidget {
+  const new({required this.amount, required this.currency});
+
+  final int amount;
+  final Currency currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.textTheme.bodySmall?.copyWith(
+      color: context.colors.onSurfaceVariant,
+    );
+    return Padding(
+      // Under the dots and the amounts of the movements.
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl + AppSpacing.sm + AppSpacing.xs,
+        AppSpacing.xs,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
+      child: Row(
+        children: [
+          Expanded(child: Text(context.l10n.historyAllTime, style: muted)),
+          const SizedBox(width: AppSpacing.sm),
+          MoneyText(
+            amount: MoneyFormatter.format(
+              Money(amount, currency.code),
+              currency.format,
+            ),
+            code: currency.code,
+            style: muted,
+          ),
+        ],
+      ),
+    );
   }
 }
 

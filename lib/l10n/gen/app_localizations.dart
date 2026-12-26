@@ -1792,6 +1792,12 @@ abstract class AppLocalizations {
   /// **'{percent} of {type}'**
   String historyCategoryShare(String percent, String type);
 
+  /// Total of a category since the first movement, under its movements of the period.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get historyAllTime;
+
   /// Under the Debt payment line of the history by category, which adds nothing to the total.
   ///
   /// In en, this message translates to:

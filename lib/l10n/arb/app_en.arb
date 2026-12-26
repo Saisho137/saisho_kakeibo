@@ -1282,6 +1282,10 @@
       }
     }
   },
+  "historyAllTime": "All time",
+  "@historyAllTime": {
+    "description": "Total of a category since the first movement, under its movements of the period."
+  },
   "historyDebtPaymentsHint": "Already counted above",
   "@historyDebtPaymentsHint": {
     "description": "Under the Debt payment line of the history by category, which adds nothing to the total."

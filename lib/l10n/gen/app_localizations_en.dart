@@ -964,6 +964,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get historyAllTime => 'All time';
+
+  @override
   String get historyDebtPaymentsHint => 'Already counted above';
 
   @override

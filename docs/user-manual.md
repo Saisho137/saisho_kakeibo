@@ -74,7 +74,7 @@ The chart and the three numbers count every account of the currency, credit card
 Tap the Balance or drag it up to open the history of the period. Tap it again, drag it down or go back to close it. The **−**, **⇄** and **+** buttons keep working while it is open.
 
 - **By day:** each day with its number of movements and its net result. Tap a day to fold it.
-- **By category:** tap the icon to the right of the Balance to switch. You see expenses, income and transfers with the share of each category; tap a category to unfold its movements, newest first. If you paid debts in the period, **Debt payment** goes at the end with their total: those payments are already counted in the categories above.
+- **By category:** tap the icon to the right of the Balance to switch. You see expenses, income and transfers with the share of each category; tap a category to unfold its movements, newest first, and its total of **All time**, since your first movement. If you paid debts in the period, **Debt payment** goes at the end with their total: those payments are already counted in the categories above.
 - **Tap a movement** to edit it.
 - **Press and hold a movement** to select it, and delete it with the trash icon at the top.
 - **Dimmed movements** are pending: see [Recurring movements](#13-recurring-movements).

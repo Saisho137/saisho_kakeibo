@@ -210,8 +210,9 @@ void main() {
 
       await tester.tap(find.text('Food'));
       await tester.pumpAndSettle();
-      // Its movement in one line, without repeating the category.
-      expect(find.text('COP 625'), findsNWidgets(2));
+      // Its movement in one line, without repeating the category, and what
+      // it adds up to since the first one.
+      expect(find.text('COP 625'), findsNWidgets(3));
       expect(find.text('COP 375'), findsOneWidget);
       expect(find.text('Food'), findsOneWidget);
       expect(find.text('Uber'), findsOneWidget);
@@ -238,6 +239,26 @@ void main() {
       await tester.tap(find.text('Income'));
       await tester.pumpAndSettle();
       expect(find.text('No movements in this period.'), findsOneWidget);
+    });
+
+    testWidgets('an open category closes with its total of all time', (
+      tester,
+    ) async {
+      when(() => cubit.state).thenReturn(
+        ready.copyWith(
+          movements: [
+            movement(id: 1, categoryId: 10, amount: 625, date: today),
+            movement(id: 2, categoryId: 10, date: today.addDays(-400)),
+          ],
+        ),
+      );
+      await open(tester, categoryType: MovementType.expense);
+      expect(find.text('All time'), findsNothing);
+
+      await tester.tap(find.text('Food'));
+      await tester.pumpAndSettle();
+      expect(find.text('All time'), findsOneWidget);
+      expect(find.text('COP 1.625'), findsOneWidget);
     });
 
     testWidgets('debt payments show apart, adding nothing', (tester) async {
