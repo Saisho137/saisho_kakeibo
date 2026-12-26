@@ -326,7 +326,13 @@ class _Fields extends StatelessWidget {
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            // Clear of the amount box, which is heavy.
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.md,
+              0,
+            ),
             children: [
               // Rebuilt with the category, which may bring a payee.
               if (state.showsPayee)
@@ -335,6 +341,7 @@ class _Fields extends StatelessWidget {
                   state: state,
                 ),
               if (state.debtType != null) _DebtSection(state: state),
+              const SizedBox(height: AppSpacing.sm),
               // Rebuilt with the payee, whose notes it suggests.
               EntryNoteField(
                 key: ValueKey(('note', state.payeeId, state.categoryId)),
