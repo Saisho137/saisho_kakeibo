@@ -218,7 +218,7 @@ class _AccountForm extends StatelessWidget {
           FormNote(
             state.parentOptions.isEmpty
                 ? l10n.accountParentNone
-                : l10n.accountPocketFollowsParent,
+                : l10n.accountPocketCurrency,
           ),
         ] else ...[
           DropdownButtonFormField<String>(
@@ -311,13 +311,12 @@ class _AccountForm extends StatelessWidget {
             },
           ),
         ],
-        if (!state.isPocket)
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.accountIncludeInBalance),
-            value: state.includeInBalance,
-            onChanged: (value) => cubit.includeInBalanceChanged(value: value),
-          ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(l10n.accountIncludeInBalance),
+          value: state.includeInBalance,
+          onChanged: (value) => cubit.includeInBalanceChanged(value: value),
+        ),
         if (type == AccountType.bank)
           SwitchListTile(
             contentPadding: EdgeInsets.zero,

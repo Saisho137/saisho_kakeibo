@@ -25,7 +25,13 @@ void main() {
   final ready = RecurringState(
     status: RecurringStatus.success,
     templates: [
-      template(payeeId: 4, amount: 44900, dueDay: 12, remind: true),
+      template(
+        payeeId: 4,
+        note: 'Family plan',
+        amount: 44900,
+        dueDay: 12,
+        remind: true,
+      ),
       template(
         id: 2,
         type: MovementType.transfer,
@@ -69,22 +75,28 @@ void main() {
     testWidgets('lists the templates', (tester) async {
       await pumpView(tester);
 
-      expect(find.text('Netflix · Visa'), findsOneWidget);
-      expect(find.text('44.900 · 🔔 Day 12'), findsOneWidget);
-      expect(find.text('Savings'), findsOneWidget);
-      expect(find.text('300.000 · Visa → Pocket · Day 5'), findsOneWidget);
-      expect(find.text('1.000 · Paused'), findsOneWidget);
+      expect(find.text('Netflix · Family plan'), findsOneWidget);
+      expect(find.text('44.900 · Visa · 🔔 Day 12'), findsOneWidget);
+      expect(find.text('Visa → Pocket'), findsOneWidget);
+      expect(find.text('300.000 · Day 5'), findsOneWidget);
+      expect(find.text('1.000 · Visa · Paused'), findsOneWidget);
+
+      // Transfers before expenses, and each category once.
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(top('Transfers'), lessThan(top('Savings')));
+      expect(top('Savings'), lessThan(top('Expenses')));
+      expect(top('Expenses'), lessThan(top('Netflix · Family plan')));
     });
 
     testWidgets('opens, creates and pauses templates', (tester) async {
       await pumpView(tester);
 
-      await tester.tap(find.text('Netflix · Visa'));
+      await tester.tap(find.text('Netflix · Family plan'));
       verify(() => router.push<Object?>('/recurring/1')).called(1);
       await tester.tap(find.byTooltip('New recurring'));
       verify(() => router.push<Object?>('/recurring/new')).called(1);
       await tester.tap(find.byType(Switch).first);
-      verify(() => cubit.setActive(1, value: false)).called(1);
+      verify(() => cubit.setActive(2, value: false)).called(1);
     });
 
     testWidgets('shows loading, empty and failed states', (tester) async {

@@ -79,11 +79,22 @@ abstract class AccountDetailState with _$AccountDetailState {
     return max(0, periods.indexWhere((p) => p.contains(today)));
   }
 
-  /// Movements of [period] grouped by day, newest day first.
+  /// Movements of [period] grouped by day, in [MovementOrder].
   List<(LocalDate, List<Movement>)> daysIn(Period period) {
     final groups = <LocalDate, List<Movement>>{};
-    for (final movement in movements ?? const <Movement>[]) {
-      if (!period.contains(movement.date)) continue;
+    final inPeriod =
+        [
+          for (final m in movements ?? const <Movement>[])
+            if (period.contains(m.date)) m,
+        ]..sort(
+          (a, b) => MovementOrder.compare(
+            a,
+            b,
+            accountOfA: accountId,
+            accountOfB: accountId,
+          ),
+        );
+    for (final movement in inPeriod) {
       (groups[movement.date] ??= []).add(movement);
     }
     return [for (final MapEntry(:key, :value) in groups.entries) (key, value)];

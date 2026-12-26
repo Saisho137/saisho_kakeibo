@@ -8,6 +8,8 @@ import 'package:saisho_kakeibo/core/money/money.dart';
 import 'package:saisho_kakeibo/core/money/money_formatter.dart';
 import 'package:saisho_kakeibo/core/theme/app_spacing.dart';
 import 'package:saisho_kakeibo/core/widgets/catalog_icon_avatar.dart';
+import 'package:saisho_kakeibo/core/widgets/section_header.dart';
+import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/recurring/domain/entities/recurring_template.dart';
 import 'package:saisho_kakeibo/features/recurring/presentation/cubit/recurring_cubit.dart';
@@ -46,7 +48,7 @@ class RecurringView extends StatelessWidget {
             IconButton(
               tooltip: l10n.recurringNewTooltip,
               icon: const Icon(Icons.add_rounded),
-              onPressed: () => context.push(AppRoutes.newRecurring()),
+              onPressed: () => context.push(AppRoutes.newRecurring),
             ),
           ],
         ),
@@ -62,12 +64,22 @@ class RecurringView extends StatelessWidget {
             ),
             RecurringStatus.success => ListView(
               children: [
-                for (final template in state.templates!)
-                  _TemplateTile(
-                    key: ValueKey(template.id),
-                    template: template,
-                    state: state,
-                  ),
+                for (final (type, categories) in state.groups) ...[
+                  SectionHeader(switch (type) {
+                    MovementType.income => l10n.homeIncome,
+                    MovementType.transfer => l10n.homeTransfers,
+                    _ => l10n.homeExpenses,
+                  }),
+                  for (final (category, templates) in categories) ...[
+                    if (category != null) _CategoryLine(category),
+                    for (final template in templates)
+                      _TemplateTile(
+                        key: ValueKey(template.id),
+                        template: template,
+                        state: state,
+                      ),
+                  ],
+                ],
               ],
             ),
           },
@@ -75,6 +87,40 @@ class RecurringView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The category of the templates under it, which don't repeat it.
+class _CategoryLine extends StatelessWidget {
+  const new(this.category);
+
+  final Category category;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.md,
+      AppSpacing.sm,
+      AppSpacing.md,
+      0,
+    ),
+    child: Row(
+      children: [
+        CatalogIconAvatar(
+          iconKey: category.iconKey,
+          color: Color(category.color),
+          radius: 14,
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(
+            category.name,
+            overflow: TextOverflow.ellipsis,
+            style: context.textTheme.titleMedium,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _TemplateTile extends StatelessWidget {
@@ -86,11 +132,17 @@ class _TemplateTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final category = state.categoryOf(template);
     final account = state.accountOf(template.accountId);
     final toAccount = state.accountOf(template.toAccountId);
     final currency = state.currencyOf(template);
-    final name = state.payeeOf(template)?.name ?? category?.name ?? '';
+    final route = template.type == MovementType.transfer
+        ? '${account?.name} → ${toAccount?.name}'
+        : null;
+    // What tells it apart from the others of its category.
+    final names = [?state.payeeOf(template)?.name, ?template.note];
+    final title = names.isEmpty
+        ? route ?? state.categoryOf(template)?.name ?? ''
+        : names.join(' · ');
     final amount = currency == null
         ? ''
         : MoneyFormatter.format(
@@ -100,8 +152,7 @@ class _TemplateTile extends StatelessWidget {
     final dueDay = template.dueDay;
     final details = [
       amount,
-      if (template.type == MovementType.transfer)
-        '${account?.name} → ${toAccount?.name}',
+      if (route == null) ?account?.name else if (names.isNotEmpty) route,
       if (dueDay != null && template.remind)
         '🔔 ${l10n.recurringDueDayValue(dueDay)}'
       else if (dueDay != null)
@@ -110,16 +161,11 @@ class _TemplateTile extends StatelessWidget {
     ];
     final tile = ListTile(
       onTap: () => context.push(AppRoutes.editRecurring(template.id)),
-      leading: CatalogIconAvatar(
-        iconKey: category?.iconKey ?? '',
-        color: Color(category?.color ?? context.tokens.neutral.toARGB32()),
+      contentPadding: const EdgeInsets.only(
+        left: AppSpacing.xl + AppSpacing.lg - AppSpacing.xs,
+        right: AppSpacing.md,
       ),
-      title: Text(
-        template.type == MovementType.transfer
-            ? name
-            : '$name · ${account?.name ?? ''}',
-        overflow: TextOverflow.ellipsis,
-      ),
+      title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text(details.join(' · '), overflow: TextOverflow.ellipsis),
       trailing: Tooltip(
         message: l10n.recurringActiveTooltip,

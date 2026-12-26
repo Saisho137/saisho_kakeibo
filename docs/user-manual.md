@@ -74,7 +74,7 @@ The chart and the three numbers count every account of the currency, credit card
 Tap the Balance or drag it up to open the history of the period. Tap it again, drag it down or go back to close it. The **−**, **⇄** and **+** buttons keep working while it is open.
 
 - **By day:** each day with its number of movements and its net result. Tap a day to fold it.
-- **By category:** tap the icon to the right of the Balance to switch. You see expenses, income and transfers with the share of each category; tap a category to see its movements.
+- **By category:** tap the icon to the right of the Balance to switch. You see expenses, income and transfers with the share of each category; tap a category to unfold its movements, newest first.
 - **Tap a movement** to edit it.
 - **Press and hold a movement** to select it, and delete it with the trash icon at the top.
 - **Dimmed movements** are pending: see [Recurring movements](#13-recurring-movements).
@@ -108,7 +108,7 @@ You can also start with the amount: tap the amount box, type it, tap **Save** an
 | **Date** | Today by default. Tap it to change it |
 | **Account** | The left side of the amount box. Tap it to pick another account. Pockets appear under their bank |
 | **Entity** | Optional. Where or with whom: a shop, a toll, a friend. Type a new one and it is created |
-| **Note** | Optional, up to 200 characters |
+| **Note** | Optional, up to 200 characters. It suggests the notes you used with that entity and that category |
 | **Category** | The button at the bottom. Tap it to change it |
 | **Starts period** | Only for **Salary**. See [Periods](#14-periods) |
 
@@ -123,7 +123,7 @@ Type `117000 + 24500` and you see the result below. It multiplies and divides be
 
 ### Edit or delete
 
-Tap the movement in the history. Change what you need and tap **Save**, or use the trash icon to delete it.
+Tap the movement in the history. Change what you need and tap **Save**, or use the trash icon to delete it. An expense can also become a loan: change its category to **Loan given** and pick or create its debt.
 
 ## 5. Transfers
 
@@ -212,7 +212,7 @@ A pocket sets money aside inside a bank account, for an emergency fund or a trip
 
 The pocket appears under its bank account, next to **Free**: the money of the account that isn't in any pocket. The bank account shows the sum of both.
 
-A pocket always uses the currency and the **Include in Balance** setting of its parent account.
+A pocket always uses the currency of its parent account. It has its own **Include in Balance** switch, so you can keep an emergency fund out of the Balance and its bank account in it. A new pocket starts like its parent.
 
 ### Use a pocket
 
@@ -372,7 +372,7 @@ For what repeats: rent, subscriptions, the mortgage, your monthly savings. Kakei
 
 ### Create one
 
-1. Open **⋮** → **Recurring** and tap **+**. You can also record the movement as usual and tap **Save and make recurring** at the top: it saves the movement and opens a new recurring one with its data already filled in.
+1. Open **⋮** → **Recurring** and tap **+**. You can also record the movement as usual and tap **Make recurring** at the top: it opens a new recurring one with its data already filled in, and saving it saves both. If you go back, nothing is saved and you return to your movement. When the movement already repeats, the icon opens its recurring one instead of creating another.
 2. Pick the type, the category, the account and the amount.
 3. Choose when it creates its pending movement:
    - **Each period:** when a salary begins a period. For what you pay every time you are paid.
@@ -398,7 +398,7 @@ Pending movements appear dimmed in the history.
 
 ### Pause, edit or delete
 
-In **Recurring**, use the switch to pause one, or tap it to edit or delete it. The movements it already created stay. It also stops when its account is archived.
+**Recurring** lists them by type and category. Use the switch to pause one, or tap it to edit or delete it. The movements it already created stay. When you delete a movement that repeats, Kakeibo offers to delete its recurring one too. It also stops when its account is archived.
 
 ## 14. Periods
 
