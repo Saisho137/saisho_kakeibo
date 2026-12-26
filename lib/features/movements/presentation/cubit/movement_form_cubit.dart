@@ -23,14 +23,23 @@ import 'package:saisho_kakeibo/features/debts/domain/usecases/get_debt_statuses.
 import 'package:saisho_kakeibo/features/movements/domain/entities/debt_choice.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement_draft.dart';
+import 'package:saisho_kakeibo/features/movements/domain/entities/note_use.dart';
 import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
+import 'package:saisho_kakeibo/features/movements/domain/services/note_suggestions.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/delete_movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/get_movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/usecases/get_note_uses.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/get_payees.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/prefill_movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/save_movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/usecases/save_recurring_movement.dart';
 import 'package:saisho_kakeibo/features/payees/domain/entities/payee.dart';
 import 'package:saisho_kakeibo/features/periods/domain/usecases/suggest_period_start.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/entities/recurring_request.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/entities/recurring_template.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/usecases/delete_recurring_template.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/usecases/find_movement_template.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/usecases/save_recurring_template.dart';
 import 'package:saisho_kakeibo/features/settings/domain/usecases/get_currencies.dart';
 
 part 'movement_form_cubit.freezed.dart';
@@ -48,6 +57,10 @@ class MovementFormCubit extends Cubit<MovementFormState> {
     required this._suggestPeriodStart,
     required this._saveMovement,
     required this._deleteMovement,
+    required this._saveRecurring,
+    required this._findTemplate,
+    required this._deleteTemplate,
+    required this._getNoteUses,
     required this._getDebts,
     required this._getPillars,
   }) : super(const MovementFormState());
@@ -61,6 +74,10 @@ class MovementFormCubit extends Cubit<MovementFormState> {
   final SuggestPeriodStart _suggestPeriodStart;
   final SaveMovement _saveMovement;
   final DeleteMovement _deleteMovement;
+  final SaveRecurringMovement _saveRecurring;
+  final FindMovementTemplate _findTemplate;
+  final DeleteRecurringTemplate _deleteTemplate;
+  final GetNoteUses _getNoteUses;
   final GetDebtStatuses _getDebts;
   final GetPillars _getPillars;
 
@@ -139,7 +156,9 @@ class MovementFormCubit extends Cubit<MovementFormState> {
         startsPeriod: movement.startsPeriod,
         isPending: movement.isPending,
         debtId: movement.debtId,
-        debtTouched: true,
+        debtTouched: movement.debtId != null,
+        templateId: movement.recurringTemplateId,
+        noteUses: await _notesOf(movement.type),
       );
       emit(
         next.copyWith(
@@ -168,6 +187,7 @@ class MovementFormCubit extends Cubit<MovementFormState> {
         date: LocalDate.today(),
         debtId: paid?.debt.id,
         debtTouched: paid != null,
+        noteUses: await _notesOf(type),
       ),
     );
     final amount = draft?.amount ?? paid?.debt.installment;
@@ -186,6 +206,13 @@ class MovementFormCubit extends Cubit<MovementFormState> {
     );
     await _suggestStart();
   }
+
+  /// Without them the form only suggests no notes.
+  Future<List<NoteUse>> _notesOf(MovementType type) async =>
+      switch (await _getNoteUses(type)) {
+        Ok(:final value) => value,
+        Err() => const [],
+      };
 
   /// A digit replaces a prefilled amount; an operator or `=` keeps it.
   void keyPressed(KeypadKey key) {
@@ -220,6 +247,7 @@ class MovementFormCubit extends Cubit<MovementFormState> {
   /// saves, unless the category still asks for something (a debt).
   Future<void> categoryPicked(int id) async {
     final saving = state.saveOnPick;
+    final recurring = state.makeRecurring;
     MovementDraft? draft;
     if (!state.isEditing) {
       final drafted = await _prefill(
@@ -229,9 +257,16 @@ class MovementFormCubit extends Cubit<MovementFormState> {
     }
     categoryChanged(id);
     _applyDraft(draft, payee: false);
-    emit(state.copyWith(panel: EntryPanel.keypad, saveOnPick: false));
+    emit(
+      state.copyWith(
+        panel: EntryPanel.keypad,
+        saveOnPick: false,
+        makeRecurring: false,
+      ),
+    );
     await _suggestStart();
-    if (saving && _read(state).$2.isEmpty) await submit();
+    if (!saving || _read(state).$2.isNotEmpty) return;
+    await (recurring ? makeRecurring() : submit());
   }
 
   /// A payee found in the grid's search: its last category, account and
@@ -368,7 +403,7 @@ class MovementFormCubit extends Cubit<MovementFormState> {
   /// payee, or creates one; a payment picks the debt of its payee (the debt
   /// itself, RF-09), or the single open one.
   static MovementFormState _withDebtDefaults(MovementFormState form) {
-    if (form.debtTouched || form.isEditing) return form;
+    if (form.debtTouched || form.original?.debtId != null) return form;
     final role = form.category?.role;
     final key = TextNormalizer.key(form.payeeName ?? '');
     final payee = form.payees.where((p) => p.key == key).firstOrNull;
@@ -400,56 +435,100 @@ class MovementFormCubit extends Cubit<MovementFormState> {
       _change(state.copyWith(startsPeriod: value, startsPeriodTouched: true));
 
   /// Validates and saves. A pending movement is confirmed by saving it.
-  /// [makeRecurring] asks the page to start a template from it once saved
-  /// (RF-06).
-  Future<void> submit({bool makeRecurring = false}) async {
+  Future<void> submit() async {
     // Without a category, Save brings the grid up: picking one saves.
-    if (!state.isEditing && state.categoryId == null) {
-      emit(
-        state.copyWith(
-          panel: EntryPanel.categories,
-          saveOnPick: true,
-          makeRecurring: makeRecurring,
-        ),
-      );
-      return;
-    }
-    final (movement, errors) = _read(state);
-    if (movement == null || errors.isNotEmpty) {
-      emit(state.copyWith(errors: errors, showErrors: true));
-      return;
-    }
-    emit(
-      state.copyWith(
-        status: MovementFormStatus.saving,
-        errors: {},
-        makeRecurring: makeRecurring || state.makeRecurring,
-      ),
-    );
-    final result = await _saveMovement(
-      SaveMovementParams(
-        movement,
-        payeeName: state.showsPayee ? state.payeeName : null,
-        debt: state.debtChoice,
-      ),
-    );
-    emit(switch (result) {
-      Ok(:final value) => state.copyWith(
-        status: MovementFormStatus.saved,
-        savedId: value,
-      ),
-      Err(:final failure) => state.copyWith(
-        status: MovementFormStatus.editing,
-        failure: failure,
-      ),
-    });
+    if (_waitsForCategory(makeRecurring: false)) return;
+    final movement = _readOrShowErrors();
+    if (movement == null) return;
+    emit(state.copyWith(status: MovementFormStatus.saving, errors: {}));
+    _saved(await _saveMovement(_paramsOf(movement)));
   }
 
-  Future<void> delete() async {
+  /// Asks the page for the template that repeats the movement (RF-06): the
+  /// one it already has, or a new one started from it. Nothing is saved
+  /// until that one is accepted.
+  Future<void> makeRecurring() async {
+    if (_waitsForCategory(makeRecurring: true)) return;
+    if (state.templateId case final id?) {
+      emit(state.copyWith(recurring: OpenTemplate(id)));
+      return;
+    }
+    final movement = _readOrShowErrors();
+    if (movement == null) return;
+    // A payee typed for the first time (0) repeats nothing yet.
+    final typed = (state.payeeName ?? '').trim().isNotEmpty;
+    final seen = movement.copyWith(
+      payeeId: state.payeeId ?? (state.showsPayee && typed ? 0 : null),
+    );
+    final known = await _templateOf(state.original) ?? await _templateOf(seen);
+    emit(
+      known == null
+          ? state.copyWith(
+              recurring: DraftTemplate(
+                SaveRecurringTemplateParams(
+                  RecurringTemplate.from(seen.copyWith(payeeId: state.payeeId)),
+                  payeeName: state.showsPayee ? state.payeeName : null,
+                ),
+              ),
+            )
+          : state.copyWith(templateId: known, recurring: OpenTemplate(known)),
+    );
+  }
+
+  /// The template's form closed: with a [template] accepted, both are
+  /// saved; without one, the user is back on this form, where a template
+  /// deleted meanwhile is let go.
+  Future<void> recurringClosed(SaveRecurringTemplateParams? template) async {
+    emit(state.copyWith(recurring: null));
+    if (template == null) {
+      final id = state.templateId;
+      if (id == null) return;
+      final movement = _read(state).$1 ?? state.original;
+      final found = movement == null
+          ? null
+          : await _templateOf(movement.copyWith(recurringTemplateId: id));
+      if (found == null) {
+        emit(
+          state.copyWith(
+            templateId: null,
+            original: state.original?.copyWith(recurringTemplateId: null),
+          ),
+        );
+      }
+      return;
+    }
+    final movement = _readOrShowErrors();
+    if (movement == null) return;
+    emit(state.copyWith(status: MovementFormStatus.saving, errors: {}));
+    _saved(
+      await _saveRecurring(
+        SaveRecurringMovementParams(
+          movement: _paramsOf(movement),
+          template: template,
+        ),
+      ),
+    );
+  }
+
+  /// Whether the stored movement repeats, to offer deleting its template
+  /// with it.
+  Future<bool> repeats() async {
+    final id = await _templateOf(state.original);
+    emit(state.copyWith(templateId: id));
+    return id != null;
+  }
+
+  /// Deletes the movement and, with [alsoTemplate], what repeats it.
+  Future<void> delete({bool alsoTemplate = false}) async {
     final id = state.original?.id;
     if (id == null) return;
     emit(state.copyWith(status: MovementFormStatus.saving));
-    emit(switch (await _deleteMovement(id)) {
+    final templateId = state.templateId;
+    var result = alsoTemplate && templateId != null
+        ? await _deleteTemplate(templateId)
+        : const Ok<void>(null);
+    if (result is Ok) result = await _deleteMovement(id);
+    emit(switch (result) {
       Ok() => state.copyWith(status: MovementFormStatus.deleted),
       Err(:final failure) => state.copyWith(
         status: MovementFormStatus.editing,
@@ -457,6 +536,47 @@ class MovementFormCubit extends Cubit<MovementFormState> {
       ),
     });
   }
+
+  Future<int?> _templateOf(Movement? movement) async {
+    if (movement == null) return null;
+    return switch (await _findTemplate(movement)) {
+      Ok(:final value) => value?.id,
+      Err() => null,
+    };
+  }
+
+  bool _waitsForCategory({required bool makeRecurring}) {
+    if (state.isEditing || state.categoryId != null) return false;
+    emit(
+      state.copyWith(
+        panel: EntryPanel.categories,
+        saveOnPick: true,
+        makeRecurring: makeRecurring,
+      ),
+    );
+    return true;
+  }
+
+  Movement? _readOrShowErrors() {
+    final (movement, errors) = _read(state);
+    if (movement != null && errors.isEmpty) return movement;
+    emit(state.copyWith(errors: errors, showErrors: true));
+    return null;
+  }
+
+  SaveMovementParams _paramsOf(Movement movement) => SaveMovementParams(
+    movement,
+    payeeName: state.showsPayee ? state.payeeName : null,
+    debt: state.debtChoice,
+  );
+
+  void _saved(Result<int> result) => emit(switch (result) {
+    Ok() => state.copyWith(status: MovementFormStatus.saved),
+    Err(:final failure) => state.copyWith(
+      status: MovementFormStatus.editing,
+      failure: failure,
+    ),
+  });
 
   /// Checks "Starts period" on a new salary when N days have passed since
   /// the last period start (RF-05).
@@ -495,6 +615,8 @@ class MovementFormCubit extends Cubit<MovementFormState> {
               note: form.note,
               startsPeriod: form.isSalary && form.startsPeriod,
               isPending: false,
+              recurringTemplateId: form.templateId,
+              debtId: form.debtType == null ? null : form.debtId,
             );
     final errors = MovementRules.validate(
       MovementRules.normalize(movement),

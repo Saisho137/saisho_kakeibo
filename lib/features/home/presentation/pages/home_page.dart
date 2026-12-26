@@ -17,6 +17,7 @@ import 'package:saisho_kakeibo/features/home/presentation/widgets/navigation_men
 import 'package:saisho_kakeibo/features/home/presentation/widgets/period_totals_view.dart';
 import 'package:saisho_kakeibo/features/home/presentation/widgets/quick_menu.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
+import 'package:saisho_kakeibo/features/movements/presentation/widgets/delete_movement_dialog.dart';
 import 'package:saisho_kakeibo/features/periods/domain/entities/period.dart';
 import 'package:saisho_kakeibo/features/periods/presentation/widgets/period_page_view.dart';
 import 'package:saisho_kakeibo/features/tutorial/presentation/widgets/home_tutorial.dart';
@@ -223,24 +224,18 @@ class _DeleteSelectedButton extends StatelessWidget {
       icon: const Icon(Icons.delete_outline_rounded),
       onPressed: () async {
         final selection = context.read<HistorySelectionCubit>();
-        final confirmed = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(title),
-            content: Text(message),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: Text(l10n.actionCancel),
-              ),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: Text(l10n.actionDelete),
-              ),
-            ],
-          ),
+        final templateId = await selection.templateOfSelected();
+        if (!context.mounted) return;
+        final confirmed = await showDeleteMovementDialog(
+          context,
+          title: title,
+          message: message,
+          repeats: templateId != null,
         );
-        if (confirmed ?? false) await selection.deleteSelected();
+        if (confirmed == null) return;
+        await selection.deleteSelected(
+          templateId: confirmed.alsoTemplate ? templateId : null,
+        );
       },
     );
   }

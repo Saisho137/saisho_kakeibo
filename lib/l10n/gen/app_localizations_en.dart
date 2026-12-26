@@ -363,8 +363,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Create a bank account first: pockets live inside one.';
 
   @override
-  String get accountPocketFollowsParent =>
-      'A pocket uses the currency and the Balance setting of its parent account.';
+  String get accountPocketCurrency =>
+      'A pocket uses the currency of its parent account.';
 
   @override
   String get accountCurrency => 'Currency';
@@ -709,6 +709,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get movementDeleteMessage => 'This can\'t be undone.';
 
   @override
+  String get movementDeleteRecurringToo => 'Delete its recurring movement too';
+
+  @override
+  String get movementDeleteRecurringTooHint =>
+      'Otherwise it comes back with the next period.';
+
+  @override
   String get movementNotFound => 'This movement no longer exists.';
 
   @override
@@ -1032,6 +1039,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Its first pending movement comes with the next period.';
 
   @override
+  String get recurringDraftHint => 'Saving it saves the movement too.';
+
+  @override
   String get recurringPaused => 'Paused';
 
   @override
@@ -1048,6 +1058,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movementMakeRecurring => 'Make recurring';
+
+  @override
+  String get movementEditRecurring => 'Edit recurring';
 
   @override
   String get reminderChannelName => 'Reminders';
@@ -1444,9 +1457,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get movementEditIncomeTitle => 'Income';
-
-  @override
-  String get movementSaveRecurring => 'Save and make recurring';
 
   @override
   String get movementChooseCategory => 'Choose category';
