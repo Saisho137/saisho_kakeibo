@@ -2,7 +2,7 @@ part of 'debts_cubit.dart';
 
 enum DebtsStatus { loading, success, failure }
 
-/// A debt with what is pending on it.
+/// A debt with where it stands.
 typedef DebtLine = ({Debt debt, DebtStatus status});
 
 @freezed
@@ -51,7 +51,7 @@ abstract class DebtsState with _$DebtsState {
         (debt: debt, status: DebtStatus.of(debt, movements ?? const [])),
   ];
 
-  /// Debts of [type] still pending, in the shown currency.
+  /// Debts of [type] still open, in the shown currency.
   List<DebtLine> active(DebtType type) => [
     for (final line in _lines(type))
       if (!line.status.isPaidOff) line,
@@ -62,9 +62,14 @@ abstract class DebtsState with _$DebtsState {
       if (line.status.isPaidOff) line,
   ];
 
-  /// What is left on the active debts of [type].
-  int totalPending(DebtType type) =>
-      active(type).fold(0, (sum, line) => sum + line.status.pending);
+  /// What was paid on the active debts I owe.
+  int get totalPaid =>
+      active(DebtType.iOwe).fold(0, (sum, line) => sum + line.status.paid);
+
+  /// What is left on the active debts owed to me.
+  int get totalPending =>
+      active(DebtType.owedToMe)
+          .fold(0, (sum, line) => sum + line.status.pending);
 
   /// Active credit cards of the shown currency with their balance (RF-09:
   /// they are accounts, shown here read only).

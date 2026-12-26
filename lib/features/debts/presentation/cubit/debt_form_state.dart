@@ -18,8 +18,12 @@ abstract class DebtFormState with _$DebtFormState {
     /// A debt with movements keeps its currency.
     @Default(false) bool currencyLocked,
 
-    /// The pending amount when it was registered.
+    /// The pending amount when it was registered; the amount of the loan
+    /// for a debt I owe.
     @Default('') String pendingText,
+
+    /// What was paid on a debt I owe before registering it.
+    @Default('') String openingPaidText,
     @Default('') String installmentText,
     int? dueDay,
     LocalDate? dueDate,

@@ -458,8 +458,8 @@ class _DebtSection extends StatelessWidget {
     final cubit = context.read<MovementFormCubit>();
     final errors = state.showErrors ? state.errors : const <MovementError>{};
     final missing = errors.contains(MovementError.missingDebt);
-    String left(int pending) => MoneyFormatter.format(
-      Money(pending, state.currency?.code ?? ''),
+    String money(int amount) => MoneyFormatter.format(
+      Money(amount, state.currency?.code ?? ''),
       state.format,
     );
     final picker = state.alwaysNewDebt
@@ -474,17 +474,22 @@ class _DebtSection extends StatelessWidget {
                   DropdownMenuItem(
                     value: line.debt.id,
                     child: Text(
-                      l10n.movementDebtOption(
-                        line.debt.name,
-                        left(line.status.pending),
-                      ),
+                      line.debt.iOwe
+                          ? l10n.movementDebtOptionPaid(
+                              line.debt.name,
+                              money(line.status.paid),
+                            )
+                          : l10n.movementDebtOption(
+                              line.debt.name,
+                              money(line.status.pending),
+                            ),
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 if (state.mayCreateDebt)
                   DropdownMenuItem(child: Text(l10n.movementNewDebt)),
               ],
-              // Beside its buttons only the name fits: what is left goes
+              // Beside its buttons only the name fits: what was paid goes
               // under it.
               selectedItemBuilder: state.payingDebt
                   ? (_) => [
@@ -499,8 +504,8 @@ class _DebtSection extends StatelessWidget {
                     ? l10n.movementNoDebts
                     : l10n.movementDebt,
                 helperText: switch (state.debt) {
-                  final line? when state.payingDebt => l10n.debtsLeft(
-                    left(line.status.pending),
+                  final line? when state.payingDebt => l10n.debtsPaid(
+                    money(line.status.paid),
                   ),
                   _ => null,
                 },

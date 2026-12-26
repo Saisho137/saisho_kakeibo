@@ -1354,7 +1354,7 @@
   "@recurringPaysDebt": {
     "description": "Switch of a recurring expense that pays a debt."
   },
-  "recurringPaysDebtHint": "It lowers the debt, and stops when it is paid off.",
+  "recurringPaysDebtHint": "It adds to what you have paid, and stops once the debt is paid off.",
   "@recurringPaysDebtHint": {
     "description": "Hint of that switch."
   },
@@ -1480,11 +1480,37 @@
   },
   "debtsTotalPending": "Total pending",
   "@debtsTotalPending": {
-    "description": "Sum of what is left on the active debts."
+    "description": "Sum of what is left on the active debts owed to me."
+  },
+  "debtsTotalPaid": "Total paid",
+  "@debtsTotalPaid": {
+    "description": "Sum of what was paid on the active debts I owe."
   },
   "debtsLeft": "{amount} left",
   "@debtsLeft": {
-    "description": "What is left on a debt.",
+    "description": "What is left on a debt owed to me.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtsPaid": "{amount} paid",
+  "@debtsPaid": {
+    "description": "What was paid on a debt I owe.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtsPaidCaption": "paid",
+  "@debtsPaidCaption": {
+    "description": "Under the amount paid on a debt I owe, in the list."
+  },
+  "debtsLoan": "loan {amount}",
+  "@debtsLoan": {
+    "description": "Amount of the loan of a debt I owe, only for reference.",
     "placeholders": {
       "amount": {
         "type": "String"
@@ -1543,15 +1569,36 @@
       }
     }
   },
+  "debtPaidSoFar": "Paid so far",
+  "@debtPaidSoFar": {
+    "description": "Under everything paid on a debt I owe."
+  },
+  "debtPaidBefore": "{amount} before Kakeibo",
+  "@debtPaidBefore": {
+    "description": "Part of what was paid that came before the debt was registered.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "debtMarkPaidOff": "Mark as paid off",
+  "@debtMarkPaidOff": {
+    "description": "Closes a debt I owe."
+  },
+  "debtReopen": "Reopen",
+  "@debtReopen": {
+    "description": "Opens again a debt marked as paid off."
+  },
   "debtPaidOffLabel": "Paid off",
   "@debtPaidOffLabel": {
-    "description": "Marks a settled debt."
+    "description": "Marks a settled or closed debt."
   },
   "debtEditPending": "Edit pending",
   "@debtEditPending": {
     "description": "Action that corrects what is pending without moving money."
   },
-  "debtEditPendingHint": "What is pending now, as the bank reports it. No money moves.",
+  "debtEditPendingHint": "What is pending now. No money moves.",
   "@debtEditPendingHint": {
     "description": "Explains Edit pending."
   },
@@ -1619,11 +1666,27 @@
   },
   "debtPendingAmount": "Pending amount",
   "@debtPendingAmount": {
-    "description": "Label of the pending amount when registering."
+    "description": "Label of the pending amount when registering a debt owed to me."
   },
-  "debtPendingHint": "What is left according to the bank, or what was agreed.",
+  "debtPendingHint": "What is left to collect.",
   "@debtPendingHint": {
     "description": "Explains the pending amount."
+  },
+  "debtLoanAmount": "Loan amount (optional)",
+  "@debtLoanAmount": {
+    "description": "Label of the amount of the loan of a debt I owe."
+  },
+  "debtLoanAmountHint": "Only for reference: payments don't lower it.",
+  "@debtLoanAmountHint": {
+    "description": "Explains the loan amount."
+  },
+  "debtOpeningPaid": "Already paid (optional)",
+  "@debtOpeningPaid": {
+    "description": "Label of what was paid on a debt before registering it."
+  },
+  "debtOpeningPaidHint": "What you paid before using Kakeibo: the count starts here.",
+  "@debtOpeningPaidHint": {
+    "description": "Explains the already paid amount."
   },
   "debtInstallment": "Installment (optional)",
   "@debtInstallment": {
@@ -1668,7 +1731,7 @@
   },
   "debtErrorPending": "Enter a valid amount.",
   "@debtErrorPending": {
-    "description": "Invalid pending amount."
+    "description": "Invalid pending, loan or already paid amount."
   },
   "debtErrorInstallment": "Enter an installment above zero.",
   "@debtErrorInstallment": {
@@ -1696,12 +1759,24 @@
   },
   "movementDebtOption": "{name} · {pending} left",
   "@movementDebtOption": {
-    "description": "A debt in the picker.",
+    "description": "A debt owed to me in the picker.",
     "placeholders": {
       "name": {
         "type": "String"
       },
       "pending": {
+        "type": "String"
+      }
+    }
+  },
+  "movementDebtOptionPaid": "{name} · {paid} paid",
+  "@movementDebtOptionPaid": {
+    "description": "A debt I owe in the picker.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "paid": {
         "type": "String"
       }
     }
@@ -1722,13 +1797,13 @@
   "@movementDebtName": {
     "description": "Label of the name of the debt a loan creates."
   },
-  "movementDebtPending": "Pending amount",
+  "movementDebtPending": "Loan amount",
   "@movementDebtPending": {
-    "description": "What a received loan leaves to pay."
+    "description": "Amount of the loan of a received loan."
   },
-  "movementDebtPendingHint": "What you owe in total; the amount received when empty.",
+  "movementDebtPendingHint": "The whole loan; the amount received when empty.",
   "@movementDebtPendingHint": {
-    "description": "Explains the pending of a loan received."
+    "description": "Explains the loan amount of a loan received."
   },
   "debtPay": "Pay",
   "@debtPay": {
@@ -2149,7 +2224,7 @@
   "@tutorialDebtsTitle": {
     "description": "Tutorial step: title."
   },
-  "tutorialDebtsBody": "Keep your loans here and see what is left to pay or collect. A debt never changes your Balance; its payments do.",
+  "tutorialDebtsBody": "Keep your loans here: see how much you have paid and what others owe you. A debt never changes your Balance; its payments do.",
   "@tutorialDebtsBody": {
     "description": "Tutorial step: text. Keep it to two short sentences."
   },

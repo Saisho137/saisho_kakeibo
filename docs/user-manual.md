@@ -310,9 +310,12 @@ Three details about pillars:
 
 ## 12. Debts
 
-Open **⋮** → **Debts**. **I owe** has what you must pay and **Owed to me** what others must pay you. Each tab shows its **Total pending**.
+Open **⋮** → **Debts**. **I owe** has what you must pay and **Owed to me** what others must pay you.
 
-Debts never change your Balance: they only tell you what is pending. What changes the Balance is the money you receive, lend, pay or collect.
+- **I owe** counts what you **have paid**, not what is left. In a bank loan a good part of each installment is interest and insurance, so subtracting it from the loan would give a wrong balance: your bank has the real one. Here you see how much of your money each loan has taken. The tab shows the **Total paid**.
+- **Owed to me** goes down with each payment you collect, until nothing is left. The tab shows the **Total pending**.
+
+Debts never change your Balance. What changes the Balance is the money you receive, lend, pay or collect.
 
 ### Which way to create it
 
@@ -327,7 +330,7 @@ Debts never change your Balance: they only tell you what is pending. What change
 1. On the Home, tap **+** and pick **Loan received**.
 2. Type the amount that reaches your account.
 3. Type the **Debt name**, for example the bank or the person.
-4. If you will pay back more than you received, type the total in **Pending amount**. If you leave it empty, it is the amount received.
+4. If you will pay back more than you received, type the total in **Loan amount**. If you leave it empty, it is the amount received.
 5. Tap **Save**. The debt appears in **I owe**.
 
 ### You lend money
@@ -340,9 +343,9 @@ Debts never change your Balance: they only tell you what is pending. What change
 
 1. In **Debts**, pick the tab and tap **+**.
 2. Type the **Name**. You will find the debt by this name when paying.
-3. Pick the **Currency** and type the **Pending amount**: what is left today.
-4. If you owe it, you can add the **Installment** (it fills in the amount when you pay) and the **Due day**.
-5. If it is owed to you, you can set a **Due date**.
+3. Pick the **Currency**.
+4. If you owe it, everything else is optional: the **Loan amount**, only for reference; what you had **Already paid** before using Kakeibo, so the count starts there; the **Installment**, which fills in the amount when you pay; and the **Due day**.
+5. If it is owed to you, type the **Pending amount**: what is left today. You can add the **Installment** and a **Due date**.
 6. Tap **Save**. No money moves.
 
 ### Pay or collect
@@ -352,15 +355,19 @@ Open the debt and tap **Pay** or **Collect**. You can also:
 - Record an expense, tap **Debt payment**, the first box of the grid, and pick the debt. Or record an income in **Loan repaid**.
 - Search for the debt by its name when recording the movement.
 
-When nothing is pending, the debt moves to **Paid off**. If you pay more than was pending, it shows as a negative amount in red.
+- When you finish paying a debt you owe, open it and tap **Mark as paid off**. It moves to **Paid off** and asks for no more payments. **Reopen** brings it back.
+- A debt owed to you moves to **Paid off** on its own when nothing is pending. If you collect more than was pending, it shows as a negative amount in red.
 
-When you pay a debt, Kakeibo also asks what the payment is for, such as Car or Property. The expense counts once, in that category, and lowers the debt. Next time it suggests the category of the last payment. If an expense is not a debt payment after all, tap the **✕** beside the debt.
+When you pay a debt, Kakeibo also asks what the payment is for, such as Car or Property. The expense counts once, in that category, and adds to what you have paid. Next time it suggests the category of the last payment. If an expense is not a debt payment after all, tap the **✕** beside the debt.
 
 You can only pay a debt from accounts in its own currency.
 
-### Interest
+### Correct an amount
 
-Kakeibo doesn't calculate interest. When your bank reports a different balance, open the debt, tap **Edit pending** and type what is pending now. No money moves.
+- **I owe:** open the debt, tap the pencil and change **Already paid**.
+- **Owed to me:** open the debt, tap **Edit pending** and type what is pending now.
+
+No money moves in either case.
 
 ### Delete a debt
 
@@ -382,7 +389,7 @@ For what repeats: rent, subscriptions, the mortgage, your monthly savings. Kakei
 
 The first pending movement comes with the **next** period, not the current one. If you still have to pay it in this period, record it by hand.
 
-Loans received and loans given can't be recurring. Debt payments can: turn on **Pays a debt** and pick it. It stops on its own when the debt is paid off.
+Loans received and loans given can't be recurring. Debt payments can: turn on **Pays a debt** and pick it. It stops on its own once the debt is paid off.
 
 ### Confirm the pending ones
 

@@ -17,8 +17,10 @@ mixin _$DebtFormState {
 
  DebtFormStatus get status;/// The stored debt when editing; `null` when creating.
  Debt? get original; DebtType get type; String get name; String get iconKey; int get color; String get currencyCode;/// A debt with movements keeps its currency.
- bool get currencyLocked;/// The pending amount when it was registered.
- String get pendingText; String get installmentText; int? get dueDay; LocalDate? get dueDate; List<Currency> get currencies; Set<DebtError> get errors; bool get showErrors;/// Last failure of a save, shown once by the UI.
+ bool get currencyLocked;/// The pending amount when it was registered; the amount of the loan
+/// for a debt I owe.
+ String get pendingText;/// What was paid on a debt I owe before registering it.
+ String get openingPaidText; String get installmentText; int? get dueDay; LocalDate? get dueDate; List<Currency> get currencies; Set<DebtError> get errors; bool get showErrors;/// Last failure of a save, shown once by the UI.
  Failure? get failure;
 /// Create a copy of DebtFormState
 /// with the given fields replaced by the non-null parameter values.
@@ -31,20 +33,20 @@ $DebtFormStateCopyWith<DebtFormState> get copyWith => _$DebtFormStateCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as DebtFormState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DebtFormState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.original, _this.original) || other.original == _this.original)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.iconKey, _this.iconKey) || other.iconKey == _this.iconKey)&&(identical(other.color, _this.color) || other.color == _this.color)&&(identical(other.currencyCode, _this.currencyCode) || other.currencyCode == _this.currencyCode)&&(identical(other.currencyLocked, _this.currencyLocked) || other.currencyLocked == _this.currencyLocked)&&(identical(other.pendingText, _this.pendingText) || other.pendingText == _this.pendingText)&&(identical(other.installmentText, _this.installmentText) || other.installmentText == _this.installmentText)&&(identical(other.dueDay, _this.dueDay) || other.dueDay == _this.dueDay)&&(identical(other.dueDate, _this.dueDate) || other.dueDate == _this.dueDate)&&const DeepCollectionEquality().equals(other.currencies, _this.currencies)&&const DeepCollectionEquality().equals(other.errors, _this.errors)&&(identical(other.showErrors, _this.showErrors) || other.showErrors == _this.showErrors)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DebtFormState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.original, _this.original) || other.original == _this.original)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.iconKey, _this.iconKey) || other.iconKey == _this.iconKey)&&(identical(other.color, _this.color) || other.color == _this.color)&&(identical(other.currencyCode, _this.currencyCode) || other.currencyCode == _this.currencyCode)&&(identical(other.currencyLocked, _this.currencyLocked) || other.currencyLocked == _this.currencyLocked)&&(identical(other.pendingText, _this.pendingText) || other.pendingText == _this.pendingText)&&(identical(other.openingPaidText, _this.openingPaidText) || other.openingPaidText == _this.openingPaidText)&&(identical(other.installmentText, _this.installmentText) || other.installmentText == _this.installmentText)&&(identical(other.dueDay, _this.dueDay) || other.dueDay == _this.dueDay)&&(identical(other.dueDate, _this.dueDate) || other.dueDate == _this.dueDate)&&const DeepCollectionEquality().equals(other.currencies, _this.currencies)&&const DeepCollectionEquality().equals(other.errors, _this.errors)&&(identical(other.showErrors, _this.showErrors) || other.showErrors == _this.showErrors)&&(identical(other.failure, _this.failure) || other.failure == _this.failure));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DebtFormState;
-  return Object.hash(runtimeType,_this.status,_this.original,_this.type,_this.name,_this.iconKey,_this.color,_this.currencyCode,_this.currencyLocked,_this.pendingText,_this.installmentText,_this.dueDay,_this.dueDate,const DeepCollectionEquality().hash(_this.currencies),const DeepCollectionEquality().hash(_this.errors),_this.showErrors,_this.failure);
+  return Object.hash(runtimeType,_this.status,_this.original,_this.type,_this.name,_this.iconKey,_this.color,_this.currencyCode,_this.currencyLocked,_this.pendingText,_this.openingPaidText,_this.installmentText,_this.dueDay,_this.dueDate,const DeepCollectionEquality().hash(_this.currencies),const DeepCollectionEquality().hash(_this.errors),_this.showErrors,_this.failure);
 }
 
 @override
 String toString() {
   final _this = this as DebtFormState;
-  return 'DebtFormState(status: ${_this.status}, original: ${_this.original}, type: ${_this.type}, name: ${_this.name}, iconKey: ${_this.iconKey}, color: ${_this.color}, currencyCode: ${_this.currencyCode}, currencyLocked: ${_this.currencyLocked}, pendingText: ${_this.pendingText}, installmentText: ${_this.installmentText}, dueDay: ${_this.dueDay}, dueDate: ${_this.dueDate}, currencies: ${_this.currencies}, errors: ${_this.errors}, showErrors: ${_this.showErrors}, failure: ${_this.failure})';
+  return 'DebtFormState(status: ${_this.status}, original: ${_this.original}, type: ${_this.type}, name: ${_this.name}, iconKey: ${_this.iconKey}, color: ${_this.color}, currencyCode: ${_this.currencyCode}, currencyLocked: ${_this.currencyLocked}, pendingText: ${_this.pendingText}, openingPaidText: ${_this.openingPaidText}, installmentText: ${_this.installmentText}, dueDay: ${_this.dueDay}, dueDate: ${_this.dueDate}, currencies: ${_this.currencies}, errors: ${_this.errors}, showErrors: ${_this.showErrors}, failure: ${_this.failure})';
 }
 
 
@@ -55,7 +57,7 @@ abstract mixin class $DebtFormStateCopyWith<$Res>  {
   factory $DebtFormStateCopyWith(DebtFormState value, $Res Function(DebtFormState) _then) = _$DebtFormStateCopyWithImpl;
 @useResult
 $Res call({
- DebtFormStatus status, Debt? original, DebtType type, String name, String iconKey, int color, String currencyCode, bool currencyLocked, String pendingText, String installmentText, int? dueDay, LocalDate? dueDate, List<Currency> currencies, Set<DebtError> errors, bool showErrors, Failure? failure
+ DebtFormStatus status, Debt? original, DebtType type, String name, String iconKey, int color, String currencyCode, bool currencyLocked, String pendingText, String openingPaidText, String installmentText, int? dueDay, LocalDate? dueDate, List<Currency> currencies, Set<DebtError> errors, bool showErrors, Failure? failure
 });
 
 
@@ -72,7 +74,7 @@ class _$DebtFormStateCopyWithImpl<$Res>
 
 /// Create a copy of DebtFormState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? original = freezed,Object? type = null,Object? name = null,Object? iconKey = null,Object? color = null,Object? currencyCode = null,Object? currencyLocked = null,Object? pendingText = null,Object? installmentText = null,Object? dueDay = freezed,Object? dueDate = freezed,Object? currencies = null,Object? errors = null,Object? showErrors = null,Object? failure = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? original = freezed,Object? type = null,Object? name = null,Object? iconKey = null,Object? color = null,Object? currencyCode = null,Object? currencyLocked = null,Object? pendingText = null,Object? openingPaidText = null,Object? installmentText = null,Object? dueDay = freezed,Object? dueDate = freezed,Object? currencies = null,Object? errors = null,Object? showErrors = null,Object? failure = freezed,}) {
   return _then(DebtFormState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as DebtFormStatus,original: freezed == original ? _self.original : original // ignore: cast_nullable_to_non_nullable
@@ -83,6 +85,7 @@ as String,color: null == color ? _self.color : color // ignore: cast_nullable_to
 as int,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
 as String,currencyLocked: null == currencyLocked ? _self.currencyLocked : currencyLocked // ignore: cast_nullable_to_non_nullable
 as bool,pendingText: null == pendingText ? _self.pendingText : pendingText // ignore: cast_nullable_to_non_nullable
+as String,openingPaidText: null == openingPaidText ? _self.openingPaidText : openingPaidText // ignore: cast_nullable_to_non_nullable
 as String,installmentText: null == installmentText ? _self.installmentText : installmentText // ignore: cast_nullable_to_non_nullable
 as String,dueDay: freezed == dueDay ? _self.dueDay : dueDay // ignore: cast_nullable_to_non_nullable
 as int?,dueDate: freezed == dueDate ? _self.dueDate : dueDate // ignore: cast_nullable_to_non_nullable
@@ -187,10 +190,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DebtFormStatus status,  Debt? original,  DebtType type,  String name,  String iconKey,  int color,  String currencyCode,  bool currencyLocked,  String pendingText,  String installmentText,  int? dueDay,  LocalDate? dueDate,  List<Currency> currencies,  Set<DebtError> errors,  bool showErrors,  Failure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DebtFormStatus status,  Debt? original,  DebtType type,  String name,  String iconKey,  int color,  String currencyCode,  bool currencyLocked,  String pendingText,  String openingPaidText,  String installmentText,  int? dueDay,  LocalDate? dueDate,  List<Currency> currencies,  Set<DebtError> errors,  bool showErrors,  Failure? failure)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DebtFormState() when $default != null:
-return $default(_that.status,_that.original,_that.type,_that.name,_that.iconKey,_that.color,_that.currencyCode,_that.currencyLocked,_that.pendingText,_that.installmentText,_that.dueDay,_that.dueDate,_that.currencies,_that.errors,_that.showErrors,_that.failure);case _:
+return $default(_that.status,_that.original,_that.type,_that.name,_that.iconKey,_that.color,_that.currencyCode,_that.currencyLocked,_that.pendingText,_that.openingPaidText,_that.installmentText,_that.dueDay,_that.dueDate,_that.currencies,_that.errors,_that.showErrors,_that.failure);case _:
   return orElse();
 
 }
@@ -208,10 +211,10 @@ return $default(_that.status,_that.original,_that.type,_that.name,_that.iconKey,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DebtFormStatus status,  Debt? original,  DebtType type,  String name,  String iconKey,  int color,  String currencyCode,  bool currencyLocked,  String pendingText,  String installmentText,  int? dueDay,  LocalDate? dueDate,  List<Currency> currencies,  Set<DebtError> errors,  bool showErrors,  Failure? failure)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DebtFormStatus status,  Debt? original,  DebtType type,  String name,  String iconKey,  int color,  String currencyCode,  bool currencyLocked,  String pendingText,  String openingPaidText,  String installmentText,  int? dueDay,  LocalDate? dueDate,  List<Currency> currencies,  Set<DebtError> errors,  bool showErrors,  Failure? failure)  $default,) {final _that = this;
 switch (_that) {
 case _DebtFormState():
-return $default(_that.status,_that.original,_that.type,_that.name,_that.iconKey,_that.color,_that.currencyCode,_that.currencyLocked,_that.pendingText,_that.installmentText,_that.dueDay,_that.dueDate,_that.currencies,_that.errors,_that.showErrors,_that.failure);case _:
+return $default(_that.status,_that.original,_that.type,_that.name,_that.iconKey,_that.color,_that.currencyCode,_that.currencyLocked,_that.pendingText,_that.openingPaidText,_that.installmentText,_that.dueDay,_that.dueDate,_that.currencies,_that.errors,_that.showErrors,_that.failure);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -228,10 +231,10 @@ return $default(_that.status,_that.original,_that.type,_that.name,_that.iconKey,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DebtFormStatus status,  Debt? original,  DebtType type,  String name,  String iconKey,  int color,  String currencyCode,  bool currencyLocked,  String pendingText,  String installmentText,  int? dueDay,  LocalDate? dueDate,  List<Currency> currencies,  Set<DebtError> errors,  bool showErrors,  Failure? failure)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DebtFormStatus status,  Debt? original,  DebtType type,  String name,  String iconKey,  int color,  String currencyCode,  bool currencyLocked,  String pendingText,  String openingPaidText,  String installmentText,  int? dueDay,  LocalDate? dueDate,  List<Currency> currencies,  Set<DebtError> errors,  bool showErrors,  Failure? failure)?  $default,) {final _that = this;
 switch (_that) {
 case _DebtFormState() when $default != null:
-return $default(_that.status,_that.original,_that.type,_that.name,_that.iconKey,_that.color,_that.currencyCode,_that.currencyLocked,_that.pendingText,_that.installmentText,_that.dueDay,_that.dueDate,_that.currencies,_that.errors,_that.showErrors,_that.failure);case _:
+return $default(_that.status,_that.original,_that.type,_that.name,_that.iconKey,_that.color,_that.currencyCode,_that.currencyLocked,_that.pendingText,_that.openingPaidText,_that.installmentText,_that.dueDay,_that.dueDate,_that.currencies,_that.errors,_that.showErrors,_that.failure);case _:
   return null;
 
 }
@@ -243,7 +246,7 @@ return $default(_that.status,_that.original,_that.type,_that.name,_that.iconKey,
 
 
 class _DebtFormState extends DebtFormState {
-  const _DebtFormState({this.status = DebtFormStatus.loading, this.original, this.type = DebtType.iOwe, this.name = '', this.iconKey = '', this.color = 0, this.currencyCode = '', this.currencyLocked = false, this.pendingText = '', this.installmentText = '', this.dueDay, this.dueDate,  List<Currency> currencies = const <Currency>[],  Set<DebtError> errors = const <DebtError>{}, this.showErrors = false, this.failure}): _currencies = currencies,_errors = errors,super._();
+  const _DebtFormState({this.status = DebtFormStatus.loading, this.original, this.type = DebtType.iOwe, this.name = '', this.iconKey = '', this.color = 0, this.currencyCode = '', this.currencyLocked = false, this.pendingText = '', this.openingPaidText = '', this.installmentText = '', this.dueDay, this.dueDate,  List<Currency> currencies = const <Currency>[],  Set<DebtError> errors = const <DebtError>{}, this.showErrors = false, this.failure}): _currencies = currencies,_errors = errors,super._();
   
 
 @override@JsonKey() final  DebtFormStatus status;
@@ -256,8 +259,11 @@ class _DebtFormState extends DebtFormState {
 @override@JsonKey() final  String currencyCode;
 /// A debt with movements keeps its currency.
 @override@JsonKey() final  bool currencyLocked;
-/// The pending amount when it was registered.
+/// The pending amount when it was registered; the amount of the loan
+/// for a debt I owe.
 @override@JsonKey() final  String pendingText;
+/// What was paid on a debt I owe before registering it.
+@override@JsonKey() final  String openingPaidText;
 @override@JsonKey() final  String installmentText;
 @override final  int? dueDay;
 @override final  LocalDate? dueDate;
@@ -289,18 +295,18 @@ _$DebtFormStateCopyWith<_DebtFormState> get copyWith => __$DebtFormStateCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DebtFormState&&(identical(other.status, status) || other.status == status)&&(identical(other.original, original) || other.original == original)&&(identical(other.type, type) || other.type == type)&&(identical(other.name, name) || other.name == name)&&(identical(other.iconKey, iconKey) || other.iconKey == iconKey)&&(identical(other.color, color) || other.color == color)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.currencyLocked, currencyLocked) || other.currencyLocked == currencyLocked)&&(identical(other.pendingText, pendingText) || other.pendingText == pendingText)&&(identical(other.installmentText, installmentText) || other.installmentText == installmentText)&&(identical(other.dueDay, dueDay) || other.dueDay == dueDay)&&(identical(other.dueDate, dueDate) || other.dueDate == dueDate)&&const DeepCollectionEquality().equals(other.currencies, _currencies)&&const DeepCollectionEquality().equals(other.errors, _errors)&&(identical(other.showErrors, showErrors) || other.showErrors == showErrors)&&(identical(other.failure, failure) || other.failure == failure));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DebtFormState&&(identical(other.status, status) || other.status == status)&&(identical(other.original, original) || other.original == original)&&(identical(other.type, type) || other.type == type)&&(identical(other.name, name) || other.name == name)&&(identical(other.iconKey, iconKey) || other.iconKey == iconKey)&&(identical(other.color, color) || other.color == color)&&(identical(other.currencyCode, currencyCode) || other.currencyCode == currencyCode)&&(identical(other.currencyLocked, currencyLocked) || other.currencyLocked == currencyLocked)&&(identical(other.pendingText, pendingText) || other.pendingText == pendingText)&&(identical(other.openingPaidText, openingPaidText) || other.openingPaidText == openingPaidText)&&(identical(other.installmentText, installmentText) || other.installmentText == installmentText)&&(identical(other.dueDay, dueDay) || other.dueDay == dueDay)&&(identical(other.dueDate, dueDate) || other.dueDate == dueDate)&&const DeepCollectionEquality().equals(other.currencies, _currencies)&&const DeepCollectionEquality().equals(other.errors, _errors)&&(identical(other.showErrors, showErrors) || other.showErrors == showErrors)&&(identical(other.failure, failure) || other.failure == failure));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,original,type,name,iconKey,color,currencyCode,currencyLocked,pendingText,installmentText,dueDay,dueDate,const DeepCollectionEquality().hash(_currencies),const DeepCollectionEquality().hash(_errors),showErrors,failure);
+    return Object.hash(runtimeType,status,original,type,name,iconKey,color,currencyCode,currencyLocked,pendingText,openingPaidText,installmentText,dueDay,dueDate,const DeepCollectionEquality().hash(_currencies),const DeepCollectionEquality().hash(_errors),showErrors,failure);
 }
 
 @override
 String toString() {
-    return 'DebtFormState(status: $status, original: $original, type: $type, name: $name, iconKey: $iconKey, color: $color, currencyCode: $currencyCode, currencyLocked: $currencyLocked, pendingText: $pendingText, installmentText: $installmentText, dueDay: $dueDay, dueDate: $dueDate, currencies: $currencies, errors: $errors, showErrors: $showErrors, failure: $failure)';
+    return 'DebtFormState(status: $status, original: $original, type: $type, name: $name, iconKey: $iconKey, color: $color, currencyCode: $currencyCode, currencyLocked: $currencyLocked, pendingText: $pendingText, openingPaidText: $openingPaidText, installmentText: $installmentText, dueDay: $dueDay, dueDate: $dueDate, currencies: $currencies, errors: $errors, showErrors: $showErrors, failure: $failure)';
 }
 
 
@@ -311,7 +317,7 @@ abstract mixin class _$DebtFormStateCopyWith<$Res> implements $DebtFormStateCopy
   factory _$DebtFormStateCopyWith(_DebtFormState value, $Res Function(_DebtFormState) _then) = __$DebtFormStateCopyWithImpl;
 @override @useResult
 $Res call({
- DebtFormStatus status, Debt? original, DebtType type, String name, String iconKey, int color, String currencyCode, bool currencyLocked, String pendingText, String installmentText, int? dueDay, LocalDate? dueDate, List<Currency> currencies, Set<DebtError> errors, bool showErrors, Failure? failure
+ DebtFormStatus status, Debt? original, DebtType type, String name, String iconKey, int color, String currencyCode, bool currencyLocked, String pendingText, String openingPaidText, String installmentText, int? dueDay, LocalDate? dueDate, List<Currency> currencies, Set<DebtError> errors, bool showErrors, Failure? failure
 });
 
 
@@ -328,7 +334,7 @@ class __$DebtFormStateCopyWithImpl<$Res>
 
 /// Create a copy of DebtFormState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? original = freezed,Object? type = null,Object? name = null,Object? iconKey = null,Object? color = null,Object? currencyCode = null,Object? currencyLocked = null,Object? pendingText = null,Object? installmentText = null,Object? dueDay = freezed,Object? dueDate = freezed,Object? currencies = null,Object? errors = null,Object? showErrors = null,Object? failure = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? original = freezed,Object? type = null,Object? name = null,Object? iconKey = null,Object? color = null,Object? currencyCode = null,Object? currencyLocked = null,Object? pendingText = null,Object? openingPaidText = null,Object? installmentText = null,Object? dueDay = freezed,Object? dueDate = freezed,Object? currencies = null,Object? errors = null,Object? showErrors = null,Object? failure = freezed,}) {
   return _then(_DebtFormState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as DebtFormStatus,original: freezed == original ? _self.original : original // ignore: cast_nullable_to_non_nullable
@@ -339,6 +345,7 @@ as String,color: null == color ? _self.color : color // ignore: cast_nullable_to
 as int,currencyCode: null == currencyCode ? _self.currencyCode : currencyCode // ignore: cast_nullable_to_non_nullable
 as String,currencyLocked: null == currencyLocked ? _self.currencyLocked : currencyLocked // ignore: cast_nullable_to_non_nullable
 as bool,pendingText: null == pendingText ? _self.pendingText : pendingText // ignore: cast_nullable_to_non_nullable
+as String,openingPaidText: null == openingPaidText ? _self.openingPaidText : openingPaidText // ignore: cast_nullable_to_non_nullable
 as String,installmentText: null == installmentText ? _self.installmentText : installmentText // ignore: cast_nullable_to_non_nullable
 as String,dueDay: freezed == dueDay ? _self.dueDay : dueDay // ignore: cast_nullable_to_non_nullable
 as int?,dueDate: freezed == dueDate ? _self.dueDate : dueDate // ignore: cast_nullable_to_non_nullable

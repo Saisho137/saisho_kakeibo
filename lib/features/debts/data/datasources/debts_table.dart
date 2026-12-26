@@ -38,4 +38,9 @@ class Debts extends Table {
   TextColumn get dueDate => text().map(const LocalDateConverter()).nullable()();
 
   TextColumn get createdOn => text().map(const LocalDateConverter())();
+
+  IntColumn get openingPaid => integer().withDefault(const Constant(0))();
+
+  TextColumn get closedOn =>
+      text().map(const LocalDateConverter()).nullable()();
 }

@@ -34,8 +34,13 @@ void main() {
     Payee(id: 1, name: 'Bancolombia', key: 'bancolombia'),
     Payee(id: 2, name: 'Ana', key: 'ana'),
   ];
-  final mortgage = debt(dueDay: 5);
-  final old = debt(id: 2, name: 'Old loan', initialPending: 100);
+  final mortgage = debt(dueDay: 5, openingPaid: 4000000);
+  final old = debt(
+    id: 2,
+    name: 'Old loan',
+    initialPending: 0,
+    closedOn: LocalDate(2026, 6, 1),
+  );
   final lent = debt(
     id: 3,
     type: DebtType.owedToMe,
@@ -99,11 +104,13 @@ void main() {
     testWidgets('lists what I owe, the cards and the paid off', (tester) async {
       await pumpView(tester);
 
-      expect(find.text('750.000'), findsOneWidget);
+      expect(find.text('Total paid'), findsOneWidget);
       expect(find.text('Mortgage'), findsOneWidget);
-      expect(find.text('750.000 left'), findsOneWidget);
-      expect(find.text('25%'), findsOneWidget);
-      expect(find.text('due day 5'), findsOneWidget);
+      // The total and the debt itself.
+      expect(find.text('4.250.000'), findsNWidgets(2));
+      expect(find.text('paid'), findsOneWidget);
+      expect(find.text('loan 1.000.000 · due day 5'), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsNothing);
       expect(find.text('Visa'), findsOneWidget);
       expect(find.text('-1.200.000'), findsOneWidget);
       expect(find.text('due day 15'), findsOneWidget);
@@ -111,7 +118,8 @@ void main() {
 
       await tester.tap(find.text('Paid off (1)'));
       await tester.pumpAndSettle();
-      expect(find.text('Paid off'), findsOneWidget);
+      expect(find.text('Old loan'), findsOneWidget);
+      expect(find.text('300'), findsOneWidget);
 
       await tester.tap(find.text('Mortgage'));
       verify(() => router.push<Object?>('/debts/1')).called(1);
@@ -126,7 +134,10 @@ void main() {
       await tester.tap(find.text('Owed to me'));
       await tester.pumpAndSettle();
 
+      expect(find.text('Total pending'), findsOneWidget);
       expect(find.text('Loan to Ana'), findsOneWidget);
+      expect(find.text('200.000 left'), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
       expect(find.textContaining('due Jun 1, 2026'), findsOneWidget);
       await tester.tap(find.byTooltip('New debt'));
       verify(() => router.push<Object?>('/debts/new?type=owedToMe')).called(1);
@@ -188,6 +199,8 @@ void main() {
       cubit = MockDebtDetailCubit();
       when(() => cubit.state).thenReturn(ready);
       when(() => cubit.editPending(any())).thenAnswer((_) async {});
+      when(() => cubit.closedChanged(closed: any(named: 'closed')))
+          .thenAnswer((_) async {});
       when(() => cubit.delete()).thenAnswer((_) async {});
     });
 
@@ -199,12 +212,17 @@ void main() {
       ),
     );
 
-    testWidgets('shows what is pending and the payments', (tester) async {
+    testWidgets('shows what was paid and the payments', (tester) async {
       await pumpView(tester);
 
-      expect(find.text('750.000 COP'), findsOneWidget);
-      expect(find.text('Registered with 1.000.000'), findsOneWidget);
-      expect(find.text('due day 5'), findsOneWidget);
+      expect(find.text('4.250.000 COP'), findsOneWidget);
+      expect(find.text('Paid so far'), findsOneWidget);
+      expect(
+        find.text('loan 1.000.000 · 4.000.000 before Kakeibo · due day 5'),
+        findsOneWidget,
+      );
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.text('Edit pending'), findsNothing);
       expect(find.text('Today'), findsOneWidget);
       expect(find.text('COP -250.000'), findsOneWidget);
       expect(find.byTooltip('Delete debt'), findsNothing);
@@ -215,8 +233,33 @@ void main() {
       verify(() => router.push<Object?>('/debts/1/edit')).called(1);
     });
 
-    testWidgets('edits the pending amount', (tester) async {
+    testWidgets('marks a debt I owe as paid off and reopens it', (
+      tester,
+    ) async {
       await pumpView(tester);
+      await tester.tap(find.text('Mark as paid off'));
+      verify(() => cubit.closedChanged(closed: true)).called(1);
+
+      when(() => cubit.state).thenReturn(
+        ready.copyWith(
+          debts: [mortgage.copyWith(closedOn: LocalDate(2026, 6, 1))],
+        ),
+      );
+      await tester.pumpWidget(const SizedBox());
+      await pumpView(tester);
+      expect(find.text('Paid off'), findsOneWidget);
+      expect(find.text('Pay'), findsNothing);
+      await tester.tap(find.text('Reopen'));
+      verify(() => cubit.closedChanged(closed: false)).called(1);
+    });
+
+    testWidgets('edits the pending amount', (tester) async {
+      when(() => cubit.state).thenReturn(
+        ready.copyWith(debtId: 3, debts: [lent], movements: const []),
+      );
+      await pumpView(tester);
+      expect(find.text('Registered with 200.000'), findsOneWidget);
+      expect(find.text('Mark as paid off'), findsNothing);
       await tester.tap(find.text('Edit pending'));
       await tester.pumpAndSettle();
 
@@ -240,8 +283,9 @@ void main() {
     testWidgets('an unused debt is deleted after confirming', (tester) async {
       when(() => cubit.state).thenReturn(
         ready.copyWith(
+          debtId: 3,
           movements: const [],
-          debts: [mortgage.copyWith(adjustment: -1100000)],
+          debts: [lent.copyWith(adjustment: -300000)],
         ),
       );
       await pumpView(tester);
@@ -384,6 +428,8 @@ void main() {
       verify(() => cubit.pendingChanged('100')).called(1);
       await tester.enterText(find.byKey(const ValueKey('installment')), '5');
       verify(() => cubit.installmentChanged('5')).called(1);
+      await tester.enterText(find.byKey(const ValueKey('openingPaid')), '7');
+      verify(() => cubit.openingPaidChanged('7')).called(1);
 
       expect(find.text('Pillar'), findsNothing);
 

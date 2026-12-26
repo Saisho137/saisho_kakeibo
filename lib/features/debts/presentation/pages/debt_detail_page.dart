@@ -22,7 +22,8 @@ import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart'
 import 'package:saisho_kakeibo/features/periods/presentation/widgets/day_label.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
-/// A debt with what is pending, its details and its movements (RF-09).
+/// A debt with what was paid or is pending, its details and its movements
+/// (RF-09).
 class DebtDetailPage extends StatelessWidget {
   const new({required this.id, super.key});
 
@@ -152,6 +153,9 @@ class _Detail extends StatelessWidget {
     final dueDay = debt.dueDay;
     final dueDate = debt.dueDate;
     final details = [
+      if (debt.iOwe && debt.initialPending > 0)
+        l10n.debtsLoan(_money(debt.initialPending)),
+      if (debt.openingPaid > 0) l10n.debtPaidBefore(_money(debt.openingPaid)),
       if (dueDay != null) l10n.debtsDueDay(dueDay),
       if (dueDate != null)
         l10n.debtsDueDate(
@@ -175,7 +179,8 @@ class _Detail extends StatelessWidget {
             radius: 24,
           ),
           title: Text(
-            '${_money(status.pending)} ${currency.code}',
+            '${_money(debt.iOwe ? status.paid : status.pending)} '
+            '${currency.code}',
             style: context.textTheme.headlineSmall?.copyWith(
               color: status.pending < 0 ? context.tokens.expense : null,
             ),
@@ -183,6 +188,8 @@ class _Detail extends StatelessWidget {
           subtitle: Text(
             status.isPaidOff
                 ? l10n.debtPaidOffLabel
+                : debt.iOwe
+                ? l10n.debtPaidSoFar
                 : l10n.debtInitial(_money(debt.initialPending)),
           ),
         ),
@@ -191,51 +198,73 @@ class _Detail extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             child: Text(details.join(' · ')),
           ),
-        Padding(
-          padding: const EdgeInsets.all(AppSpacing.md),
-          child: Row(
-            children: [
-              Expanded(child: LinearProgressIndicator(value: status.progress)),
-              const SizedBox(width: AppSpacing.sm),
-              Text('${(status.progress * 100).round()}%'),
-            ],
+        if (debt.iOwe)
+          const SizedBox(height: AppSpacing.md)
+        else
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                Expanded(
+                  child: LinearProgressIndicator(value: status.progress),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Text('${(status.progress * 100).round()}%'),
+              ],
+            ),
           ),
-        ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
           child: Wrap(
             spacing: AppSpacing.sm,
             runSpacing: AppSpacing.sm,
             children: [
-              FilledButton.icon(
-                icon: Icon(
-                  debt.iOwe ? Icons.payments_rounded : Icons.savings_rounded,
-                ),
-                label: Text(debt.iOwe ? l10n.debtPay : l10n.debtCollect),
-                // "Pay" opens the payment with this debt and its
-                // installment (RF-09).
-                onPressed: () => context.push(
-                  AppRoutes.newMovement(
-                    debt.iOwe ? MovementType.expense : MovementType.income,
-                    debtId: debt.id,
+              // A debt marked as paid off takes no payments until reopened.
+              if (!debt.iOwe || !status.isPaidOff)
+                FilledButton.icon(
+                  icon: Icon(
+                    debt.iOwe ? Icons.payments_rounded : Icons.savings_rounded,
+                  ),
+                  label: Text(debt.iOwe ? l10n.debtPay : l10n.debtCollect),
+                  // "Pay" opens the payment with this debt and its
+                  // installment (RF-09).
+                  onPressed: () => context.push(
+                    AppRoutes.newMovement(
+                      debt.iOwe ? MovementType.expense : MovementType.income,
+                      debtId: debt.id,
+                    ),
                   ),
                 ),
-              ),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.tune_rounded),
-                label: Text(l10n.debtEditPending),
-                onPressed: () async {
-                  final cubit = context.read<DebtDetailCubit>();
-                  final pending = await showDialog<int>(
-                    context: context,
-                    builder: (_) => _EditPendingDialog(
-                      currency: currency,
-                      current: status.pending,
-                    ),
-                  );
-                  if (pending != null) await cubit.editPending(pending);
-                },
-              ),
+              if (debt.iOwe)
+                OutlinedButton.icon(
+                  icon: Icon(
+                    status.isPaidOff
+                        ? Icons.replay_rounded
+                        : Icons.check_circle_outline_rounded,
+                  ),
+                  label: Text(
+                    status.isPaidOff ? l10n.debtReopen : l10n.debtMarkPaidOff,
+                  ),
+                  onPressed: () => context
+                      .read<DebtDetailCubit>()
+                      .closedChanged(closed: !status.isPaidOff),
+                )
+              else
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.tune_rounded),
+                  label: Text(l10n.debtEditPending),
+                  onPressed: () async {
+                    final cubit = context.read<DebtDetailCubit>();
+                    final pending = await showDialog<int>(
+                      context: context,
+                      builder: (_) => _EditPendingDialog(
+                        currency: currency,
+                        current: status.pending,
+                      ),
+                    );
+                    if (pending != null) await cubit.editPending(pending);
+                  },
+                ),
             ],
           ),
         ),
