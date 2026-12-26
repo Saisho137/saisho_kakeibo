@@ -368,6 +368,13 @@ void main() {
         expect(const HomeState().historyOf(period), isEmpty);
       });
 
+      test('adds up each category since the first movement', () {
+        // The 1.000 of January too; the 7 are of a USD account.
+        expect(state.allTimeOf(MovementType.expense), {10: 1700, 11: 300});
+        expect(state.allTimeOf(MovementType.income), isEmpty);
+        expect(const HomeState().allTimeOf(MovementType.expense), isEmpty);
+      });
+
       test('ranks the categories of a type with their share', () {
         final expenses = state.categoriesOf(period, MovementType.expense);
         expect(expenses.map((c) => c.category), [food, rent]);

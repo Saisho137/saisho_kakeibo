@@ -83,11 +83,15 @@ abstract class HomeState with _$HomeState {
   }
 
   /// Movements of [period] that the quick menu's filter keeps (RF-17).
-  Iterable<Movement> _shownIn(Period period) {
+  Iterable<Movement> _shownIn(Period period) =>
+      _shown.where((m) => period.contains(m.date));
+
+  /// Every movement the Balance filter keeps.
+  Iterable<Movement> get _shown {
     final filter = settings?.balanceFilter ?? BalanceFilter.both;
     final accounts = this.accounts ?? const <Account>[];
     return (movements ?? const <Movement>[]).where(
-      (m) => period.contains(m.date) && filter.keepsMovement(m, accounts),
+      (m) => filter.keepsMovement(m, accounts),
     );
   }
 
@@ -146,6 +150,19 @@ abstract class HomeState with _$HomeState {
             when DebtRules.typeFor(role) == null)
           entry,
   ];
+
+  /// What each category of [type] adds up to since the first movement, by
+  /// category id, counted as [categoriesOf] does.
+  Map<int, int> allTimeOf(MovementType type) => {
+    if (currencyCode case final code?)
+      for (final (:categoryId, :amount) in PeriodTotals.byCategory(
+        _shown,
+        accounts ?? const [],
+        currencyCode: code,
+        type: type,
+      ))
+        categoryId: amount,
+  };
 
   /// Categories of [type] in [period] by amount, largest first, with their
   /// share of the type's total (RF-14).
