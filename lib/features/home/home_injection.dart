@@ -18,5 +18,11 @@ void registerHomeDependencies(GetIt getIt) {
       watchDebts: getIt(),
     ),
   );
-  getIt.registerFactory(() => HistorySelectionCubit(getIt()));
+  getIt.registerFactory(
+    () => HistorySelectionCubit(
+      deleteMovement: getIt(),
+      findTemplate: getIt(),
+      deleteTemplate: getIt(),
+    ),
+  );
 }

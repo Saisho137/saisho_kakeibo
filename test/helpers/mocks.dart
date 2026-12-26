@@ -12,12 +12,16 @@ import 'package:saisho_kakeibo/features/debts/presentation/cubit/debt_form_cubit
 import 'package:saisho_kakeibo/features/debts/presentation/cubit/debts_cubit.dart';
 import 'package:saisho_kakeibo/features/home/presentation/cubit/history_selection_cubit.dart';
 import 'package:saisho_kakeibo/features/home/presentation/cubit/home_cubit.dart';
+import 'package:saisho_kakeibo/features/movements/domain/usecases/get_note_uses.dart';
+import 'package:saisho_kakeibo/features/movements/domain/usecases/save_recurring_movement.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/category_grid_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/movement_form_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/transfer_form_cubit.dart';
 import 'package:saisho_kakeibo/features/payees/presentation/cubit/payee_detail_cubit.dart';
 import 'package:saisho_kakeibo/features/payees/presentation/cubit/payees_cubit.dart';
 import 'package:saisho_kakeibo/features/periods/presentation/cubit/period_starts_cubit.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/usecases/delete_recurring_template.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/usecases/find_movement_template.dart';
 import 'package:saisho_kakeibo/features/recurring/presentation/cubit/recurring_cubit.dart';
 import 'package:saisho_kakeibo/features/recurring/presentation/cubit/recurring_form_cubit.dart';
 import 'package:saisho_kakeibo/features/settings/presentation/cubit/currencies_cubit.dart';
@@ -25,6 +29,14 @@ import 'package:saisho_kakeibo/features/settings/presentation/cubit/currency_for
 import 'package:saisho_kakeibo/features/settings/presentation/cubit/settings_cubit.dart';
 
 class MockGoRouter extends Mock implements GoRouter;
+
+class MockFindTemplate extends Mock implements FindMovementTemplate;
+
+class MockDeleteTemplate extends Mock implements DeleteRecurringTemplate;
+
+class MockSaveRecurring extends Mock implements SaveRecurringMovement;
+
+class MockGetNoteUses extends Mock implements GetNoteUses;
 
 class MockSettingsCubit extends MockCubit<SettingsState>
     implements SettingsCubit;

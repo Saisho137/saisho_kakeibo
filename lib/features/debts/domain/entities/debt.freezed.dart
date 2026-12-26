@@ -19,7 +19,8 @@ mixin _$Debt {
  int get color;/// The creditor or the debtor.
  int get payeeId; String get currencyCode;/// What was pending when the debt was registered, in the minor unit of
 /// [currencyCode]: what the bank reports or what was agreed.
- int get initialPending; LocalDate get createdOn; int get id;/// Pillar its payments inherit; only debts I owe have one (RF-02).
+ int get initialPending; LocalDate get createdOn; int get id;/// Pillar of its payments recorded in the Debt payment category, from
+/// before payments had a category of their own; new debts have none.
  int? get pillarId;/// Prefills the amount of a payment.
  int? get installment;/// Day of the month a debt I owe is due, for its reminder.
  int? get dueDay;/// The single date a debt owed to me is due, for its reminder.
@@ -250,7 +251,8 @@ class _Debt extends Debt {
 @override final  int initialPending;
 @override final  LocalDate createdOn;
 @override@JsonKey() final  int id;
-/// Pillar its payments inherit; only debts I owe have one (RF-02).
+/// Pillar of its payments recorded in the Debt payment category, from
+/// before payments had a category of their own; new debts have none.
 @override final  int? pillarId;
 /// Prefills the amount of a payment.
 @override final  int? installment;

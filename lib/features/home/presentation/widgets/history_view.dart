@@ -17,6 +17,7 @@ import 'package:saisho_kakeibo/core/widgets/money_text.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/entities/accounts_x.dart';
 import 'package:saisho_kakeibo/features/accounts/presentation/widgets/movement_tile.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/categories_x.dart';
+import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
 import 'package:saisho_kakeibo/features/home/presentation/cubit/history_selection_cubit.dart';
 import 'package:saisho_kakeibo/features/home/presentation/cubit/home_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
@@ -52,6 +53,12 @@ class _HistoryViewState extends State<HistoryView> {
 
   /// Days folded in the view by day.
   final Set<LocalDate> _collapsed = {};
+
+  /// Categories unfolded in the view by category, and [_debtPayments].
+  final Set<int> _expanded = {};
+
+  /// Stands for the Debt payments line among the categories' ids.
+  static const int _debtPayments = -1;
 
   @override
   Widget build(BuildContext context) {
@@ -139,8 +146,7 @@ class _HistoryViewState extends State<HistoryView> {
           ),
         ),
         if (!_collapsed.contains(day)) ...[
-          for (final entry in entries)
-            _tile(context, state, entry, currency, dot: true),
+          for (final entry in entries) _tile(context, state, entry, currency),
           if (carry != 0 && day == start)
             _CarryOverTile(amount: carry, currency: currency, compact: true),
         ],
@@ -172,35 +178,91 @@ class _HistoryViewState extends State<HistoryView> {
       _ => context.l10n.homeExpenses,
     };
     final history = state.historyOf(period);
+    final allTime = state.allTimeOf(_type);
     final percents = roundPercents([for (final row in rows) row.share]);
     return [
       if (carried) _CarryOverTile(amount: carry.abs(), currency: currency),
       for (final (index, (:category, :amount, share: _)) in rows.indexed)
-        ExpansionTile(
-          key: ValueKey(category.id),
-          leading: CatalogIconAvatar(
-            iconKey: category.iconKey,
-            color: Color(category.color),
-          ),
-          title: Text(category.name, overflow: TextOverflow.ellipsis),
-          subtitle: Text(
-            context.l10n.historyCategoryShare('${percents[index]}%', typeName),
-          ),
-          trailing: MoneyText(
-            amount: MoneyFormatter.format(
-              Money(amount, currency.code),
-              currency.format,
-            ),
-            code: currency.code,
-            style: context.textTheme.titleSmall,
-          ),
-          children: [
+        ..._group(
+          context,
+          state,
+          category,
+          [
             for (final entry in history)
               if (entry.movement.categoryId == category.id &&
                   entry.movement.type == _type)
-                _tile(context, state, entry, currency),
+                entry,
           ],
+          currency,
+          amount: amount,
+          share: context.l10n.historyCategoryShare(
+            '${percents[index]}%',
+            typeName,
+          ),
+          allTime: allTime[category.id],
         ),
+      if (_type == MovementType.expense)
+        ..._debtPaymentLine(context, state, period, currency),
+    ];
+  }
+
+  /// What the period's expenses paid to debts, which the categories above
+  /// already hold: it adds nothing to them (RF-09).
+  List<Widget> _debtPaymentLine(
+    BuildContext context,
+    HomeState state,
+    Period period,
+    Currency currency,
+  ) {
+    final payments = state.debtPaymentsOf(period);
+    final category = state.categories?.byRole(CategoryRole.debtPayment);
+    if (payments.isEmpty || category == null) return const [];
+    return [
+      const Divider(),
+      ..._group(
+        context,
+        state,
+        category,
+        payments,
+        currency,
+        id: _debtPayments,
+        amount: payments.fold(0, (sum, e) => sum + e.movement.amount),
+        share: context.l10n.historyDebtPaymentsHint,
+      ),
+    ];
+  }
+
+  List<Widget> _group(
+    BuildContext context,
+    HomeState state,
+    Category category,
+    List<({Movement movement, int accountId})> entries,
+    Currency currency, {
+    required int amount,
+    required String share,
+    int? allTime,
+    int? id,
+  }) {
+    final group = id ?? category.id;
+    final expanded = _expanded.contains(group);
+    return [
+      _CategoryHeader(
+        key: ValueKey(('category', group)),
+        category: category,
+        count: entries.length,
+        share: share,
+        amount: amount,
+        currency: currency,
+        expanded: expanded,
+        onTap: () => setState(
+          () => expanded ? _expanded.remove(group) : _expanded.add(group),
+        ),
+      ),
+      if (expanded) ...[
+        for (final entry in entries)
+          _tile(context, state, entry, currency, group: group),
+        if (allTime != null) _AllTimeLine(amount: allTime, currency: currency),
+      ],
     ];
   }
 
@@ -214,7 +276,7 @@ class _HistoryViewState extends State<HistoryView> {
     HomeState state,
     ({Movement movement, int accountId}) entry,
     Currency currency, {
-    bool dot = false,
+    int? group,
   }) {
     final (:movement, :accountId) = entry;
     final accounts = state.accounts ?? const [];
@@ -222,34 +284,59 @@ class _HistoryViewState extends State<HistoryView> {
     final selecting = context.select<HistorySelectionCubit, Movement?>(
       (cubit) => cubit.state.selected,
     );
-    return MovementTile(
-      key: ValueKey(movement.id),
-      movement: movement,
-      accountId: accountId,
-      currency: currency,
-      dot: dot,
-      category: state.categories?.byId(movement.categoryId),
-      payee: state.payeeOf(movement),
-      otherAccount: accounts.byId(
-        movement.accountId == accountId
-            ? movement.toAccountId
-            : movement.accountId,
-      ),
-      selected: selecting?.id == movement.id,
-      // Held down, it is selected for the bar's trash;
-      // while one is, a tap selects instead of opening.
-      onLongPress: () => selection.toggle(movement),
-      onTap: selecting != null
-          ? () => selection.toggle(movement)
-          : () => unawaited(
-              context.push(switch (movement.type) {
-                MovementType.income ||
-                MovementType.expense => AppRoutes.editMovement(movement.id),
-                MovementType.transfer => AppRoutes.editTransfer(movement.id),
-                MovementType.adjustment => AppRoutes.accountDetail(accountId),
-              }),
-            ),
+    final payee = state.payeeOf(movement);
+    final otherAccount = accounts.byId(
+      movement.accountId == accountId
+          ? movement.toAccountId
+          : movement.accountId,
     );
+    // Held down, it is selected for the bar's trash; while one is, a tap
+    // selects instead of opening.
+    void onLongPress() => selection.toggle(movement);
+    void onTap() {
+      if (selecting != null) return selection.toggle(movement);
+      unawaited(
+        context.push(switch (movement.type) {
+          MovementType.income ||
+          MovementType.expense => AppRoutes.editMovement(movement.id),
+          MovementType.transfer => AppRoutes.editTransfer(movement.id),
+          MovementType.adjustment => AppRoutes.accountDetail(accountId),
+        }),
+      );
+    }
+
+    return group != null
+        ? _GroupedTile(
+            key: ValueKey((group, movement.id)),
+            movement: movement,
+            details: movementDetails(
+              context,
+              movement: movement,
+              accountId: accountId,
+              payee: payee,
+              otherAccount: otherAccount,
+            ),
+            amount: accountId == movement.accountId
+                ? movement.amount
+                : movement.toAmount ?? movement.amount,
+            currency: currency,
+            selected: selecting?.id == movement.id,
+            onLongPress: onLongPress,
+            onTap: onTap,
+          )
+        : MovementTile(
+            key: ValueKey(movement.id),
+            movement: movement,
+            accountId: accountId,
+            currency: currency,
+            dot: true,
+            category: state.categories?.byId(movement.categoryId),
+            payee: payee,
+            otherAccount: otherAccount,
+            selected: selecting?.id == movement.id,
+            onLongPress: onLongPress,
+            onTap: onTap,
+          );
   }
 }
 
@@ -326,30 +413,7 @@ class _DayHeader extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
-                      Semantics(
-                        label: l10n.historyDayMovements(count),
-                        excludeSemantics: true,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: tokens.brand,
-                            borderRadius: BorderRadius.circular(
-                              tokens.radiusSmall,
-                            ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.sm,
-                              vertical: 2,
-                            ),
-                            child: Text(
-                              '$count',
-                              style: textTheme.labelMedium?.copyWith(
-                                color: tokens.onBrand,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+                      _CountBadge(count),
                     ],
                   ),
                 ),
@@ -368,6 +432,259 @@ class _DayHeader extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// How many movements a day or a category has.
+class _CountBadge extends StatelessWidget {
+  const new(this.count);
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Semantics(
+      label: context.l10n.historyDayMovements(count),
+      excludeSemantics: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: tokens.brand,
+          borderRadius: BorderRadius.circular(tokens.radiusSmall),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: 2,
+          ),
+          child: Text(
+            '$count',
+            style: context.textTheme.labelMedium?.copyWith(
+              color: tokens.onBrand,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A category of the history: its icon, how many movements it has, its
+/// share and its total. Tapping it folds or unfolds its movements.
+class _CategoryHeader extends StatelessWidget {
+  const new({
+    required this.category,
+    required this.count,
+    required this.share,
+    required this.amount,
+    required this.currency,
+    required this.expanded,
+    required this.onTap,
+    super.key,
+  });
+
+  final Category category;
+  final int count;
+  final String share;
+  final int amount;
+  final Currency currency;
+  final bool expanded;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = context.textTheme;
+    final muted = context.colors.onSurfaceVariant;
+    return Semantics(
+      button: true,
+      expanded: expanded,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.sm,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            AppSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                expanded
+                    ? Icons.expand_less_rounded
+                    : Icons.expand_more_rounded,
+                color: muted,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              CatalogIconAvatar(
+                iconKey: category.iconKey,
+                color: Color(category.color),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            category.name,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.titleMedium,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        _CountBadge(count),
+                      ],
+                    ),
+                    Text(
+                      share,
+                      style: textTheme.bodySmall?.copyWith(color: muted),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              MoneyText(
+                amount: MoneyFormatter.format(
+                  Money(amount, currency.code),
+                  currency.format,
+                ),
+                code: currency.code,
+                style: textTheme.titleSmall,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A movement inside its category, which it doesn't repeat: indented, in
+/// one line, a dot of its type, its day, what tells it apart and its
+/// amount under the category's total.
+class _GroupedTile extends StatelessWidget {
+  const new({
+    required this.movement,
+    required this.details,
+    required this.amount,
+    required this.currency,
+    required this.selected,
+    required this.onTap,
+    required this.onLongPress,
+    super.key,
+  });
+
+  final Movement movement;
+  final List<String> details;
+  final int amount;
+  final Currency currency;
+  final bool selected;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = context.textTheme;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final tile = Material(
+      color: selected
+          ? context.tokens.brand.withValues(alpha: 0.3)
+          : Colors.transparent,
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: InkWell(
+          onTap: onTap,
+          onLongPress: onLongPress,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: kMinInteractiveDimension,
+            ),
+            child: Padding(
+              // Its dot falls under the category's icon.
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl + AppSpacing.sm + AppSpacing.xs,
+                AppSpacing.xs,
+                AppSpacing.lg,
+                AppSpacing.xs,
+              ),
+              child: Row(
+                children: [
+                  MovementDot(type: movement.type),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    DateFormat.MMMd(locale).format(movement.date.toDateTime()),
+                    style: textTheme.bodySmall?.copyWith(
+                      color: context.colors.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      details.join(' · '),
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodyMedium,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  MoneyText(
+                    amount: MoneyFormatter.format(
+                      Money(amount, currency.code),
+                      currency.format,
+                    ),
+                    code: currency.code,
+                    style: textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return movement.isPending ? Opacity(opacity: 0.6, child: tile) : tile;
+  }
+}
+
+/// What a category adds up to since the first movement, closing the ones
+/// of the period.
+class _AllTimeLine extends StatelessWidget {
+  const new({required this.amount, required this.currency});
+
+  final int amount;
+  final Currency currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final muted = context.textTheme.bodySmall?.copyWith(
+      color: context.colors.onSurfaceVariant,
+    );
+    return Padding(
+      // Under the dots and the amounts of the movements.
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl + AppSpacing.sm + AppSpacing.xs,
+        AppSpacing.xs,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
+      child: Row(
+        children: [
+          Expanded(child: Text(context.l10n.historyAllTime, style: muted)),
+          const SizedBox(width: AppSpacing.sm),
+          MoneyText(
+            amount: MoneyFormatter.format(
+              Money(amount, currency.code),
+              currency.format,
+            ),
+            code: currency.code,
+            style: muted,
+          ),
+        ],
       ),
     );
   }

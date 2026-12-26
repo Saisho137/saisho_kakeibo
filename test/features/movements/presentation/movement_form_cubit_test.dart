@@ -10,28 +10,33 @@ import 'package:saisho_kakeibo/core/usecase/usecase.dart';
 import 'package:saisho_kakeibo/features/accounts/domain/usecases/get_accounts.dart';
 import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart';
 import 'package:saisho_kakeibo/features/categories/domain/usecases/get_categories.dart';
-import 'package:saisho_kakeibo/features/categories/domain/usecases/get_pillars.dart';
 import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/services/debt_status.dart';
 import 'package:saisho_kakeibo/features/debts/domain/usecases/get_debt_statuses.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/debt_choice.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement_draft.dart';
+import 'package:saisho_kakeibo/features/movements/domain/entities/note_use.dart';
 import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/delete_movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/get_movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/get_payees.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/prefill_movement.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/save_movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/usecases/save_recurring_movement.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/movement_form_cubit.dart';
 import 'package:saisho_kakeibo/features/payees/domain/entities/payee.dart';
 import 'package:saisho_kakeibo/features/periods/domain/usecases/suggest_period_start.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/entities/recurring_request.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/usecases/save_recurring_template.dart';
 import 'package:saisho_kakeibo/features/settings/domain/usecases/get_currencies.dart';
 
 import '../../../helpers/account_fixtures.dart';
 import '../../../helpers/category_fixtures.dart';
 import '../../../helpers/debt_fixtures.dart' as fixtures;
+import '../../../helpers/helpers.dart';
 import '../../../helpers/movement_fixtures.dart';
+import '../../../helpers/recurring_fixtures.dart';
 
 class _MockGetAccounts extends Mock implements GetAccounts;
 
@@ -53,11 +58,8 @@ class _MockDelete extends Mock implements DeleteMovement;
 
 class _MockGetDebts extends Mock implements GetDebtStatuses;
 
-class _MockGetPillars extends Mock implements GetPillars;
-
 void main() {
   late _MockGetDebts getDebts;
-  late _MockGetPillars getPillars;
   late _MockGetAccounts getAccounts;
   late _MockGetCategories getCategories;
   late _MockGetCurrencies getCurrencies;
@@ -67,6 +69,10 @@ void main() {
   late _MockSuggest suggest;
   late _MockSave save;
   late _MockDelete delete;
+  late MockSaveRecurring saveRecurring;
+  late MockFindTemplate findTemplate;
+  late MockDeleteTemplate deleteTemplate;
+  late MockGetNoteUses getNoteUses;
 
   const cop = Currency(code: 'COP', symbol: r'$', format: CurrencyFormat.cop);
   const usd = Currency(code: 'USD', symbol: r'US$', format: CurrencyFormat.usd);
@@ -101,6 +107,14 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(const NoParams());
+    registerFallbackValue(movement());
+    registerFallbackValue(MovementType.expense);
+    registerFallbackValue(
+      SaveRecurringMovementParams(
+        movement: SaveMovementParams(movement()),
+        template: SaveRecurringTemplateParams(template()),
+      ),
+    );
     registerFallbackValue(
       const PrefillMovementParams(type: MovementType.expense),
     );
@@ -120,15 +134,27 @@ void main() {
     suggest = _MockSuggest();
     save = _MockSave();
     delete = _MockDelete();
+    saveRecurring = MockSaveRecurring();
+    findTemplate = MockFindTemplate();
+    deleteTemplate = MockDeleteTemplate();
+    getNoteUses = MockGetNoteUses();
+    when(() => saveRecurring(any())).thenAnswer((_) async => const Ok(1));
+    when(() => findTemplate(any())).thenAnswer((_) async => const Ok(null));
+    when(() => deleteTemplate(any())).thenAnswer((_) async => const Ok(null));
+    when(() => getNoteUses(any())).thenAnswer(
+      (_) async => const Ok([
+        NoteUse(note: 'Market', categoryId: 10),
+        NoteUse(note: 'Airport', payeeId: 5, categoryId: 10),
+        NoteUse(note: 'ATM', categoryId: 20),
+      ]),
+    );
     getDebts = _MockGetDebts();
-    getPillars = _MockGetPillars();
     when(() => getDebts(any())).thenAnswer(
       (_) async => Ok([
         for (final d in [mortgage, anaLoan, settled])
           (debt: d, status: DebtStatus.of(d, const [])),
       ]),
     );
-    when(() => getPillars(any())).thenAnswer((_) async => const Ok(pillars));
     when(() => getAccounts(any()))
         .thenAnswer((_) async => Ok([bank, wallet, old]));
     when(() => getCategories(any())).thenAnswer(
@@ -155,8 +181,11 @@ void main() {
     suggestPeriodStart: suggest,
     saveMovement: save,
     deleteMovement: delete,
+    saveRecurring: saveRecurring,
+    findTemplate: findTemplate,
+    deleteTemplate: deleteTemplate,
+    getNoteUses: getNoteUses,
     getDebts: getDebts,
-    getPillars: getPillars,
   );
 
   Future<MovementFormCubit> loaded({
@@ -188,7 +217,7 @@ void main() {
       expect(state.amount.isEmpty, isTrue);
       expect(state.isSalary, isFalse);
       expect(state.accountOptions, [bank, wallet]);
-      expect(state.categoryOptions, [food, debt, loanGiven]);
+      expect(state.categoryOptions, [food, loanGiven]);
       verifyNever(() => suggest(any()));
     });
 
@@ -374,19 +403,96 @@ void main() {
       expect(params.movement.note, 'Taxi');
       expect(params.movement.type, MovementType.expense);
       expect(cubit.state.status, MovementFormStatus.saved);
-      expect(cubit.state.savedId, 1);
-      expect(cubit.state.makeRecurring, isFalse);
     });
 
-    test('saves and asks for its recurring template', () async {
+    test('making it recurring saves nothing until accepted', () async {
       final cubit = await loaded();
       typeAll(cubit, [KeypadKey.d8]);
 
-      await cubit.submit(makeRecurring: true);
+      await cubit.makeRecurring();
+      final request = cubit.state.recurring! as DraftTemplate;
+      expect(request.draft.template.amount, 8);
+      verifyNever(() => save(any()));
 
+      // Back from the template: still editing, with what was typed.
+      await cubit.recurringClosed(null);
+      expect(cubit.state.recurring, isNull);
+      expect(cubit.state.status, MovementFormStatus.editing);
+      expect(cubit.state.amount.raw, '8');
+      verifyNever(() => saveRecurring(any()));
+
+      await cubit.makeRecurring();
+      await cubit.recurringClosed(request.draft);
+      final params =
+          verify(() => saveRecurring(captureAny())).captured.single
+              as SaveRecurringMovementParams;
+      expect(params.template, request.draft);
+      expect(params.movement.movement.amount, 8);
       expect(cubit.state.status, MovementFormStatus.saved);
-      expect(cubit.state.savedId, 1);
-      expect(cubit.state.makeRecurring, isTrue);
+      verifyNever(() => save(any()));
+    });
+
+    test('one that already repeats opens its template', () async {
+      when(() => getMovement(7))
+          .thenAnswer((_) async => Ok(movement(id: 7, categoryId: 10)));
+      when(() => findTemplate(any()))
+          .thenAnswer((_) async => Ok(template(id: 3)));
+      final cubit = await loaded(id: 7);
+
+      await cubit.makeRecurring();
+      expect((cubit.state.recurring! as OpenTemplate).templateId, 3);
+      await cubit.recurringClosed(null);
+      expect(cubit.state.templateId, 3);
+      await cubit.makeRecurring();
+      expect(cubit.state.recurring, isA<OpenTemplate>());
+
+      // Deleted from its own form, it is let go.
+      when(() => findTemplate(any())).thenAnswer((_) async => const Ok(null));
+      await cubit.recurringClosed(null);
+      expect(cubit.state.templateId, isNull);
+    });
+
+    test('making it recurring needs a valid one', () async {
+      final cubit = await loaded();
+      await cubit.makeRecurring();
+      expect(cubit.state.recurring, isNull);
+      expect(cubit.state.errors, contains(MovementError.invalidAmount));
+    });
+
+    test('a failed recurring save keeps editing', () async {
+      when(() => saveRecurring(any()))
+          .thenAnswer((_) async => const Err(DatabaseFailure('disk')));
+      final cubit = await loaded();
+      typeAll(cubit, [KeypadKey.d8]);
+
+      await cubit.recurringClosed(SaveRecurringTemplateParams(template()));
+
+      expect(cubit.state.status, MovementFormStatus.editing);
+      expect(cubit.state.failure, isA<DatabaseFailure>());
+    });
+
+    test('deletes its template too when asked', () async {
+      when(() => getMovement(7))
+          .thenAnswer((_) async => Ok(movement(id: 7, categoryId: 10)));
+      final cubit = await loaded(id: 7);
+      expect(await cubit.repeats(), isFalse);
+      when(() => findTemplate(any()))
+          .thenAnswer((_) async => Ok(template(id: 3)));
+      expect(await cubit.repeats(), isTrue);
+
+      await cubit.delete(alsoTemplate: true);
+
+      verify(() => deleteTemplate(3)).called(1);
+      verify(() => delete(7)).called(1);
+      expect(cubit.state.status, MovementFormStatus.deleted);
+    });
+
+    test('suggests notes', () async {
+      final cubit = await loaded();
+      expect(cubit.state.noteOptions(''), ['Market', 'Airport']);
+      cubit.payeeChanged('Uber');
+      expect(cubit.state.noteOptions(''), ['Airport', 'Market']);
+      expect(cubit.state.noteOptions('mar'), ['Market']);
     });
 
     test('confirms a pending movement', () async {
@@ -453,19 +559,189 @@ void main() {
       });
     });
 
+    test('a stored expense can become a loan with its new debt', () async {
+      when(() => getMovement(7)).thenAnswer(
+        (_) async => Ok(movement(id: 7, categoryId: 10, amount: 900)),
+      );
+      final cubit = await loaded(id: 7);
+
+      await cubit.categoryPicked(14);
+      expect(cubit.state.mayCreateDebt, isTrue);
+      cubit
+        ..payeeChanged('Leo')
+        ..debtChanged(null);
+      await cubit.submit();
+
+      final params = saved();
+      expect(params.movement.id, 7);
+      expect(params.payeeName, 'Leo');
+      expect(params.debt, isA<NewDebt>());
+    });
+
     test('Pay starts the payment of a debt with its installment', () async {
       final cubit = build();
-      await cubit.load(categoryId: 12, debtId: 1);
+      await cubit.load(debtId: 1);
 
       final state = cubit.state;
       expect(state.debt?.debt, mortgage);
       expect(state.showsPayee, isFalse);
       expect(state.debtOptions.map((d) => d.debt), [mortgage]);
       expect(state.amount.evaluate(state.format), 1500000);
+      expect(state.panel, EntryPanel.keypad);
+
+      // Never paid before: Save asks what the payment is for.
       await cubit.submit();
+      expect(cubit.state.panel, EntryPanel.categories);
+      await cubit.categoryPicked(10);
       final params = saved();
+      expect(params.movement.categoryId, 10);
       expect(params.debt, const ExistingDebt(1));
       expect(params.payeeName, isNull);
+    });
+
+    /// The mortgage, last paid as [categoryId].
+    void paidAs(int categoryId) => when(() => getDebts(any())).thenAnswer(
+      (_) async => Ok([
+        for (final d in [mortgage, fixtures.debt(id: 4, name: 'Car')])
+          (
+            debt: d,
+            status: DebtStatus.of(d, [
+              movement(
+                id: 20,
+                categoryId: 12,
+                date: movementDay.addDays(9),
+              ).copyWith(debtId: 1),
+              movement(id: 21, categoryId: categoryId).copyWith(debtId: 1),
+            ]),
+          ),
+      ]),
+    );
+
+    test('a debt remembers what it was last paid as', () async {
+      paidAs(10);
+      final cubit = build();
+      await cubit.load(debtId: 1);
+      expect(cubit.state.category, food);
+      expect(cubit.state.panel, EntryPanel.keypad);
+
+      await cubit.submit();
+      expect(saved().movement.categoryId, 10);
+
+      // Also from a chart section of the old Debt payment category.
+      final old = build();
+      await old.load(categoryId: 12, debtId: 1);
+      expect(old.state.category, food);
+    });
+
+    test('Debt payment asks for the debt and then the category', () async {
+      paidAs(10);
+      final cubit = await loaded(categoryId: null);
+
+      cubit.debtPaymentPicked();
+      expect(cubit.state.payingDebt, isTrue);
+      expect(cubit.state.showsPayee, isFalse);
+      expect(cubit.state.debtId, isNull);
+      expect(cubit.state.debtOptions, hasLength(2));
+
+      cubit.debtChanged(1);
+      expect(cubit.state.category, food);
+      expect(cubit.state.amount.evaluate(cubit.state.format), 1500000);
+    });
+
+    test('a category picked by hand stays with another debt', () async {
+      paidAs(14);
+      final cubit = await loaded();
+      await cubit.categoryPicked(10);
+
+      cubit
+        ..debtPaymentPicked()
+        ..debtChanged(4)
+        ..debtChanged(1);
+
+      expect(cubit.state.category, food);
+    });
+
+    test('a loan is not what a payment is for', () async {
+      final cubit = await loaded(categoryId: 14)
+        ..debtPaymentPicked();
+      expect(cubit.state.category, isNull);
+      // The only open debt.
+      expect(cubit.state.debtId, 1);
+    });
+
+    test('leaving the debt payment goes back to the entity', () async {
+      final cubit = await loaded()
+        ..debtPaymentPicked()
+        ..debtPaymentLeft();
+      expect(cubit.state.payingDebt, isFalse);
+      expect(cubit.state.showsPayee, isTrue);
+      expect(cubit.state.category, food);
+      expect(cubit.state.debtChoice, isNull);
+    });
+
+    test('a debt added from the form is picked', () async {
+      final cubit = await loaded()
+        ..debtPaymentPicked();
+      final fresh = fixtures.debt(id: 9, name: 'New', installment: 70);
+      when(() => getDebts(any())).thenAnswer(
+        (_) async => Ok([
+          for (final d in [mortgage, fresh])
+            (debt: d, status: DebtStatus.of(d, const [])),
+        ]),
+      );
+      await cubit.debtAdded();
+      expect(cubit.state.debtId, 9);
+
+      when(() => getDebts(any()))
+          .thenAnswer((_) async => const Err(DatabaseFailure('disk')));
+      await cubit.debtAdded();
+      expect(cubit.state.debtId, 9);
+    });
+
+    test('a stored expense can become a payment, and back', () async {
+      when(() => getMovement(7)).thenAnswer(
+        (_) async => Ok(movement(id: 7, categoryId: 10, amount: 900)),
+      );
+      final cubit = await loaded(id: 7)
+        ..debtPaymentPicked();
+      expect(cubit.state.amount.evaluate(cubit.state.format), 900);
+      await cubit.submit();
+      final params = saved();
+      expect(params.movement.categoryId, 10);
+      expect(params.debt, const ExistingDebt(1));
+
+      when(() => getMovement(7)).thenAnswer(
+        (_) async => Ok(movement(id: 7, categoryId: 10).copyWith(debtId: 1)),
+      );
+      final paid = await loaded(id: 7);
+      expect(paid.state.payingDebt, isTrue);
+      expect(paid.state.debtId, 1);
+      paid.debtPaymentLeft();
+      await paid.submit();
+      expect(saved().debt, isNull);
+    });
+
+    test('an income collects the debt found in the search', () async {
+      final repaid = category(
+        id: 16,
+        type: CategoryType.income,
+        role: CategoryRole.loanRepaid,
+      );
+      final cubit = await loaded(type: MovementType.income, categoryId: 11)
+        ..debtPicked(2);
+      expect(cubit.state.debtId, isNull);
+
+      when(() => getCategories(any()))
+          .thenAnswer((_) async => Ok([salary, repaid]));
+      final able = await loaded(type: MovementType.income, categoryId: 11)
+        ..debtPicked(2);
+      expect(able.state.category, repaid);
+      expect(able.state.debtId, 2);
+
+      final collect = build();
+      await collect.load(type: MovementType.income, debtId: 2);
+      expect(collect.state.category, repaid);
+      expect(collect.state.debtId, 2);
     });
 
     test('a single open debt is picked; none asks for one', () async {
@@ -487,27 +763,20 @@ void main() {
       expect(cubit.state.amountSelected, isTrue);
     });
 
-    test('a loan received creates its debt and needs a pillar', () async {
+    test('a loan received creates its debt and needs its name', () async {
       final cubit = await loaded(type: MovementType.income, categoryId: 13);
       expect(cubit.state.alwaysNewDebt, isTrue);
       expect(cubit.state.showsPayee, isTrue);
       cubit.keyPressed(KeypadKey.d5);
       await cubit.submit();
-      expect(
-        cubit.state.errors,
-        containsAll([
-          MovementError.missingDebt,
-          MovementError.missingDebtPillar,
-        ]),
-      );
+      expect(cubit.state.errors, containsAll([MovementError.missingDebt]));
 
       cubit
         ..payeeChanged('Car loan')
-        ..debtPillarChanged(1)
         ..debtPendingChanged('7');
       await cubit.submit();
       final params = saved();
-      expect(params.debt, const NewDebt(pillarId: 1, initialPending: 7));
+      expect(params.debt, const NewDebt(initialPending: 7));
       expect(params.payeeName, 'Car loan');
     });
 
@@ -636,7 +905,7 @@ void main() {
       cubit.showKeypad();
       typeAll(cubit, [KeypadKey.d8, KeypadKey.triple0]);
 
-      await cubit.submit(makeRecurring: true);
+      await cubit.submit();
       expect(cubit.state.panel, EntryPanel.categories);
       expect(cubit.state.saveOnPick, isTrue);
       verifyNever(() => save(any()));
@@ -644,7 +913,21 @@ void main() {
       await cubit.categoryPicked(10);
       expect(saved().movement.amount, 8000);
       expect(cubit.state.status, MovementFormStatus.saved);
-      expect(cubit.state.makeRecurring, isTrue);
+    });
+
+    test('recurring without a category goes on after the pick', () async {
+      history();
+      final cubit = await loaded(categoryId: null);
+      cubit.showKeypad();
+      typeAll(cubit, [KeypadKey.d8]);
+
+      await cubit.makeRecurring();
+      expect(cubit.state.panel, EntryPanel.categories);
+      await cubit.categoryPicked(10);
+
+      expect(cubit.state.recurring, isA<DraftTemplate>());
+      expect(cubit.state.makeRecurring, isFalse);
+      verifyNever(() => save(any()));
     });
 
     test('a pick that still asks for something does not save', () async {
@@ -665,7 +948,7 @@ void main() {
 
     test('back to the keypad forgets the waiting Save', () async {
       final cubit = await loaded(categoryId: null);
-      await cubit.submit(makeRecurring: true);
+      await cubit.makeRecurring();
 
       cubit.showKeypad();
       expect(cubit.state.saveOnPick, isFalse);
@@ -691,10 +974,12 @@ void main() {
     test('a debt of the search starts its payment', () async {
       final cubit = await loaded(categoryId: null);
 
-      cubit.debtPicked(categoryId: 12, debtId: mortgage.id);
+      cubit.debtPicked(mortgage.id);
 
       expect(cubit.state.panel, EntryPanel.keypad);
-      expect(cubit.state.category, debt);
+      expect(cubit.state.payingDebt, isTrue);
+      // One already picked stays as what the payment is for.
+      expect(cubit.state.category, food);
       expect(cubit.state.debtId, mortgage.id);
       expect(cubit.state.amount.evaluate(cubit.state.format), 1500000);
     });
@@ -719,9 +1004,9 @@ void main() {
       final cubit = await loaded(id: 7);
       clearInteractions(prefill);
 
-      await cubit.categoryPicked(12);
+      await cubit.categoryPicked(14);
 
-      expect(cubit.state.category, debt);
+      expect(cubit.state.category, loanGiven);
       verifyNever(() => prefill(any()));
     });
   });

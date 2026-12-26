@@ -6,17 +6,31 @@ import 'package:saisho_kakeibo/core/error/result.dart';
 import 'package:saisho_kakeibo/features/home/presentation/cubit/history_selection_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/domain/usecases/delete_movement.dart';
 
+import '../../../../helpers/helpers.dart';
 import '../../../../helpers/movement_fixtures.dart';
+import '../../../../helpers/recurring_fixtures.dart';
 
 class _MockDelete extends Mock implements DeleteMovement;
 
 void main() {
   late _MockDelete delete;
+  late MockFindTemplate findTemplate;
+  late MockDeleteTemplate deleteTemplate;
   final held = movement(id: 3);
 
-  setUp(() => delete = _MockDelete());
+  setUpAll(() => registerFallbackValue(movement()));
 
-  HistorySelectionCubit build() => HistorySelectionCubit(delete);
+  setUp(() {
+    delete = _MockDelete();
+    findTemplate = MockFindTemplate();
+    deleteTemplate = MockDeleteTemplate();
+  });
+
+  HistorySelectionCubit build() => HistorySelectionCubit(
+    deleteMovement: delete,
+    findTemplate: findTemplate,
+    deleteTemplate: deleteTemplate,
+  );
 
   group('HistorySelectionCubit', () {
     blocTest<HistorySelectionCubit, HistorySelectionState>(
@@ -56,6 +70,36 @@ void main() {
       ],
       verify: (_) => verify(() => delete(3)).called(1),
     );
+
+    test('knows its template and deletes it with the movement', () async {
+      when(() => findTemplate(any()))
+          .thenAnswer((_) async => Ok(template(id: 8)));
+      when(() => deleteTemplate(8)).thenAnswer((_) async => const Ok(null));
+      when(() => delete(3)).thenAnswer((_) async => const Ok(null));
+      final cubit = build();
+      expect(await cubit.templateOfSelected(), isNull);
+      cubit.toggle(held);
+
+      expect(await cubit.templateOfSelected(), 8);
+      await cubit.deleteSelected(templateId: 8);
+
+      verify(() => deleteTemplate(8)).called(1);
+      verify(() => delete(3)).called(1);
+    });
+
+    test('a template that fails to go keeps the movement', () async {
+      when(() => findTemplate(any()))
+          .thenAnswer((_) async => const Err(DatabaseFailure('x')));
+      when(() => deleteTemplate(8))
+          .thenAnswer((_) async => const Err(DatabaseFailure('x')));
+      final cubit = build()..toggle(held);
+
+      expect(await cubit.templateOfSelected(), isNull);
+      await cubit.deleteSelected(templateId: 8);
+
+      verifyNever(() => delete(any()));
+      expect(cubit.state.selected, held);
+    });
 
     blocTest<HistorySelectionCubit, HistorySelectionState>(
       'keeps it held when deleting fails',

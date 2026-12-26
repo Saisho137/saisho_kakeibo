@@ -17,23 +17,25 @@ import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart'
 import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
 import 'package:saisho_kakeibo/features/recurring/domain/entities/recurring_template.dart';
 import 'package:saisho_kakeibo/features/recurring/domain/rules/recurring_rules.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/usecases/save_recurring_template.dart';
 import 'package:saisho_kakeibo/features/recurring/presentation/cubit/recurring_form_cubit.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
-/// Creates or edits a recurring template (RF-06); [fromMovementId] starts
-/// it from a saved movement ("Make recurring"). It pops once saved.
+/// Creates or edits a recurring template (RF-06). It pops once saved. A
+/// [draft] comes from a movement being recorded ("Make recurring"): it is
+/// popped once accepted, for that movement's form to save both.
 class RecurringFormPage extends StatelessWidget {
-  const new({this.id, this.fromMovementId, super.key});
+  const new({this.id, this.draft, super.key});
 
   final int? id;
-  final int? fromMovementId;
+  final SaveRecurringTemplateParams? draft;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) {
         final cubit = getIt<RecurringFormCubit>();
-        unawaited(cubit.load(id: id, fromMovementId: fromMovementId));
+        unawaited(cubit.load(id: id, draft: draft));
         return cubit;
       },
       child: const RecurringFormView(),
@@ -54,7 +56,7 @@ class RecurringFormView extends StatelessWidget {
           listener: (context, state) {
             if (state.status
                 case RecurringFormStatus.saved || RecurringFormStatus.deleted) {
-              context.pop(true);
+              context.pop<Object?>(state.accepted ?? true);
             }
           },
         ),
@@ -248,6 +250,14 @@ class _Form extends StatelessWidget {
             ),
             onChanged: cubit.toAmountChanged,
           ),
+        if (state.type == MovementType.expense)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.recurringPaysDebt),
+            subtitle: Text(l10n.recurringPaysDebtHint),
+            value: state.payingDebt,
+            onChanged: (value) => cubit.payingDebtChanged(value: value),
+          ),
         if (state.debtType != null)
           UnfocusOnPointer(
             child: DropdownButtonFormField<int>(
@@ -269,7 +279,9 @@ class _Form extends StatelessWidget {
               ],
               onChanged: cubit.debtChanged,
               decoration: InputDecoration(
-                labelText: l10n.movementDebt,
+                labelText: state.debtOptions.isEmpty
+                    ? l10n.movementNoDebts
+                    : l10n.movementDebt,
                 errorText: errors.contains(MovementError.missingDebt)
                     ? l10n.movementErrorDebt
                     : null,
@@ -356,6 +368,7 @@ class _Form extends StatelessWidget {
               : (value) => cubit.remindChanged(value: value),
         ),
         if (!state.isEditing) FormNote(l10n.recurringFirstHint),
+        if (state.isDraft) FormNote(l10n.recurringDraftHint),
         const SizedBox(height: AppSpacing.md),
         FilledButton(
           onPressed: state.status == RecurringFormStatus.saving

@@ -36,9 +36,15 @@ abstract class MovementFormState with _$MovementFormState {
     @Default(<Currency>[]) List<Currency> currencies,
     @Default(<Payee>[]) List<Payee> payees,
 
-    /// Every debt with its status, and the pillars a new debt can take.
+    /// Every debt with its status.
     @Default(<DebtWithStatus>[]) List<DebtWithStatus> debts,
-    @Default(<Pillar>[]) List<Pillar> pillars,
+
+    /// The expense pays a debt I owe (the grid's Debt payment, RF-09): it
+    /// asks for the debt instead of the payee, and for its own category.
+    @Default(false) bool payingDebt,
+
+    /// Whether the user picked the category; then the debt no longer does.
+    @Default(false) bool categoryTouched,
 
     /// The debt picked; `null` with [newDebt] or before picking.
     int? debtId,
@@ -49,9 +55,6 @@ abstract class MovementFormState with _$MovementFormState {
     /// Whether the user picked the debt; then the payee no longer does.
     @Default(false) bool debtTouched,
 
-    /// Pillar of the debt a loan received creates.
-    int? debtPillarId,
-
     /// What a loan received leaves pending; the amount when empty.
     @Default('') String debtPendingText,
     @Default(<MovementError>{}) Set<MovementError> errors,
@@ -60,11 +63,18 @@ abstract class MovementFormState with _$MovementFormState {
     /// Last failure of a save or delete, shown once by the UI.
     Failure? failure,
 
-    /// The movement's id once saved.
-    int? savedId,
+    /// The template that repeats the movement, when known (RF-06).
+    int? templateId,
 
-    /// Whether the save goes on to a recurring template (RF-06).
+    /// Asks the page to open a template's form on top; cleared once it
+    /// closes.
+    RecurringRequest? recurring,
+
+    /// Whether [saveOnPick] goes on to make the movement recurring.
     @Default(false) bool makeRecurring,
+
+    /// Notes already written, to suggest them.
+    @Default(<NoteUse>[]) List<NoteUse> noteUses,
     @Default(EntryPanel.keypad) EntryPanel panel,
 
     /// Save was tapped without a category: picking one saves.
@@ -99,32 +109,35 @@ abstract class MovementFormState with _$MovementFormState {
       if (!a.isArchived || a.id == original?.accountId) a,
   ];
 
-  /// Active categories of the movement's type, plus the stored one.
+  /// Active categories of the movement's type, plus the stored one. Debt
+  /// payment is not one of them but a way to record an expense.
   List<Category> get categoryOptions {
     final categoryType = type == MovementType.income
         ? CategoryType.income
         : CategoryType.expense;
     return [
       for (final c in categories)
-        if (c.type == categoryType && !c.isArchived ||
+        if (c.type == categoryType &&
+                !c.isArchived &&
+                c.role != CategoryRole.debtPayment ||
             c.id == original?.categoryId)
           c,
     ];
   }
 
-  /// Type of the debt the category works with, if any (RF-09).
-  DebtType? get debtType {
-    final role = category?.role;
-    return role == null ? null : DebtRules.typeFor(role);
-  }
+  /// Type of the debt the movement works with, if any (RF-09).
+  DebtType? get debtType => DebtRules.typeOf(category, paysDebt: payingDebt);
 
   /// A loan received always creates its debt; it shows no picker.
   bool get alwaysNewDebt =>
-      !isEditing && category?.role == CategoryRole.loanReceived;
+      _hadNoDebt && category?.role == CategoryRole.loanReceived;
 
   /// A loan given may create its debt instead of adding to one.
   bool get mayCreateDebt =>
-      !isEditing && category?.role == CategoryRole.loanGiven;
+      _hadNoDebt && category?.role == CategoryRole.loanGiven;
+
+  /// A stored movement that already has its debt never creates another.
+  bool get _hadNoDebt => original?.debtId == null;
 
   /// The movement creates its debt: always for a loan received.
   bool get createsDebt => alwaysNewDebt || (mayCreateDebt && newDebt);
@@ -156,11 +169,27 @@ abstract class MovementFormState with _$MovementFormState {
       final pending = debtPendingText.trim().isEmpty
           ? null
           : AmountParser.parse(debtPendingText, format);
-      return NewDebt(pillarId: debtPillarId, initialPending: pending);
+      return NewDebt(initialPending: pending);
     }
     final id = debtId;
     return id == null ? null : ExistingDebt(id);
   }
+
+  /// The stored payee typed, or the debt's.
+  int? get payeeId {
+    if (!showsPayee) return debt?.debt.payeeId;
+    final key = TextNormalizer.key(payeeName ?? '');
+    return payees.where((p) => p.key == key).firstOrNull?.id;
+  }
+
+  /// Notes to suggest for what is [typed]: the payee's, then the
+  /// category's.
+  List<String> noteOptions(String typed) => NoteSuggestions.of(
+    noteUses,
+    typed: typed,
+    payeeId: payeeId,
+    categoryId: categoryId,
+  );
 
   /// Payee names that match what is typed (RF-07).
   List<String> payeeOptions(String typed) {

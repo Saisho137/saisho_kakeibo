@@ -15,7 +15,6 @@ abstract class DebtsState with _$DebtsState {
     List<Movement>? movements,
     List<Account>? accounts,
     Map<int, int>? balances,
-    List<Pillar>? pillars,
     @Default(<Currency>[]) List<Currency> currencies,
     AppSettings? settings,
 
@@ -76,7 +75,4 @@ abstract class DebtsState with _$DebtsState {
           a.currencyCode == currencyCode)
         (a, balances?[a.id] ?? a.openingBalance),
   ];
-
-  Pillar? pillarOf(Debt debt) =>
-      pillars?.where((p) => p.id == debt.pillarId).firstOrNull;
 }

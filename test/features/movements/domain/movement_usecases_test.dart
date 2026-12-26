@@ -212,11 +212,12 @@ void main() {
     );
     final loanGiven = category(id: 21, role: CategoryRole.loanGiven);
     final payment = category(id: 22, role: CategoryRole.debtPayment);
+    final car = category(id: 23);
 
     setUp(() {
-      when(
-        () => categories.getCategories(),
-      ).thenAnswer((_) async => Ok([food, loanReceived, loanGiven, payment]));
+      when(() => categories.getCategories()).thenAnswer(
+        (_) async => Ok([food, loanReceived, loanGiven, payment, car]),
+      );
       when(() => debts.saveDebt(any(), payee: any(named: 'payee')))
           .thenAnswer((_) async => const Ok(30));
       when(() => debts.deleteDebt(any()))
@@ -235,7 +236,7 @@ void main() {
         SaveMovementParams(
           movement(type: MovementType.income, categoryId: 20, amount: 5000),
           payeeName: 'davivienda',
-          debt: const NewDebt(pillarId: 1, initialPending: 6000),
+          debt: const NewDebt(initialPending: 6000),
         ),
       );
 
@@ -249,7 +250,7 @@ void main() {
       expect(created.name, 'Davivienda');
       expect(created.initialPending, 6000);
       expect(created.iconKey, 'request_quote');
-      expect(created.pillarId, 1);
+      expect(created.pillarId, isNull);
       expect(saved().debtId, 30);
     });
 
@@ -288,16 +289,37 @@ void main() {
       expect(captured.last, isNull);
     });
 
+    test('an expense of its own category pays a debt', () async {
+      await save()(
+        SaveMovementParams(
+          movement(categoryId: 23),
+          debt: const ExistingDebt(1),
+        ),
+      );
+      final m = saved();
+      expect(m.categoryId, 23);
+      expect(m.debtId, 1);
+      expect(m.payeeId, debt().payeeId);
+
+      // Only what I owe is paid with an expense.
+      when(() => debts.findDebt(any()))
+          .thenAnswer((_) async => Ok(debt(type: DebtType.owedToMe)));
+      expect(
+        await save()(
+          SaveMovementParams(
+            movement(categoryId: 23),
+            debt: const ExistingDebt(1),
+          ),
+        ),
+        isValidationError(),
+      );
+    });
+
     test('a debt category needs a debt that fits', () async {
       for (final params in [
         SaveMovementParams(movement(categoryId: 22)),
         SaveMovementParams(movement(categoryId: 22), debt: const NewDebt()),
         SaveMovementParams(movement(categoryId: 21), debt: const NewDebt()),
-        SaveMovementParams(
-          movement(type: MovementType.income, categoryId: 20),
-          payeeName: 'Bank',
-          debt: const NewDebt(),
-        ),
       ]) {
         expect(await save()(params), isValidationError());
       }
@@ -353,10 +375,13 @@ void main() {
     test('debt choices compare by value', () {
       expect(const ExistingDebt(1), const ExistingDebt(1));
       expect(const ExistingDebt(1).hashCode, const ExistingDebt(1).hashCode);
-      expect(const NewDebt(pillarId: 1), const NewDebt(pillarId: 1));
       expect(
-        const NewDebt(pillarId: 1).hashCode,
-        const NewDebt(pillarId: 1).hashCode,
+        const NewDebt(initialPending: 1),
+        const NewDebt(initialPending: 1),
+      );
+      expect(
+        const NewDebt(initialPending: 1).hashCode,
+        const NewDebt(initialPending: 1).hashCode,
       );
     });
   });

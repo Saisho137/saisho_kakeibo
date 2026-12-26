@@ -357,14 +357,22 @@ void main() {
 
       test("lists the currency's movements from their account", () {
         final history = state.historyOf(period);
-        expect(history.map((e) => e.movement.id), [1, 2, 3, 4, 5]);
+        // By day and, inside each one, incomes, transfers and expenses.
+        expect(history.map((e) => e.movement.id), [4, 5, 1, 2, 3]);
         // The exchange from USD is seen from the COP account it reached.
-        expect(history.last.accountId, 1);
+        expect(history[1].accountId, 1);
         expect(state.daysOf(period).map((d) => d.$1), [
           movementDay,
           movementDay.addDays(-1),
         ]);
         expect(const HomeState().historyOf(period), isEmpty);
+      });
+
+      test('adds up each category since the first movement', () {
+        // The 1.000 of January too; the 7 are of a USD account.
+        expect(state.allTimeOf(MovementType.expense), {10: 1700, 11: 300});
+        expect(state.allTimeOf(MovementType.income), isEmpty);
+        expect(const HomeState().allTimeOf(MovementType.expense), isEmpty);
       });
 
       test('ranks the categories of a type with their share', () {

@@ -14,17 +14,21 @@ import 'package:saisho_kakeibo/features/categories/domain/entities/category.dart
 import 'package:saisho_kakeibo/features/debts/domain/entities/debt.dart';
 import 'package:saisho_kakeibo/features/debts/domain/services/debt_status.dart';
 import 'package:saisho_kakeibo/features/movements/domain/entities/movement.dart';
+import 'package:saisho_kakeibo/features/movements/domain/entities/note_use.dart';
 import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/category_grid_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/movement_form_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/pages/movement_form_page.dart';
 import 'package:saisho_kakeibo/features/payees/domain/entities/payee.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/entities/recurring_request.dart';
+import 'package:saisho_kakeibo/features/recurring/domain/usecases/save_recurring_template.dart';
 
 import '../../../helpers/account_fixtures.dart';
 import '../../../helpers/category_fixtures.dart';
 import '../../../helpers/debt_fixtures.dart' as fixtures;
 import '../../../helpers/helpers.dart';
 import '../../../helpers/movement_fixtures.dart';
+import '../../../helpers/recurring_fixtures.dart';
 
 void main() {
   late MockMovementFormCubit cubit;
@@ -66,6 +70,7 @@ void main() {
     router = MockGoRouter();
     when(() => cubit.submit()).thenAnswer((_) async {});
     when(() => cubit.delete()).thenAnswer((_) async {});
+    when(() => cubit.repeats()).thenAnswer((_) async => false);
     when(() => cubit.dateChanged(any())).thenAnswer((_) async {});
     when(() => router.canPop()).thenReturn(true);
     grid = MockCategoryGridCubit();
@@ -273,54 +278,96 @@ void main() {
     verify(() => cubit.delete()).called(1);
   });
 
-  testWidgets('the repeat action saves it as recurring', (tester) async {
-    when(() => cubit.submit(makeRecurring: true)).thenAnswer((_) async {});
-    when(() => cubit.state).thenReturn(
-      ready.copyWith(
-        type: MovementType.income,
-        original: movement(id: 7, type: MovementType.income),
-      ),
-    );
-
-    await pumpView(tester);
-    expect(find.text('Income'), findsOneWidget);
-    await tester.tap(find.byTooltip('Save and make recurring'));
-    verify(() => cubit.submit(makeRecurring: true)).called(1);
-  });
-
-  testWidgets('a movement of a template has no repeat action', (tester) async {
-    when(() => cubit.state).thenReturn(
-      ready.copyWith(
-        original: movement(id: 7).copyWith(recurringTemplateId: 2),
-      ),
-    );
-
-    await pumpView(tester);
-    expect(find.byTooltip('Save and make recurring'), findsNothing);
-  });
-
-  testWidgets('saved as recurring, it opens the template and goes back', (
+  testWidgets('one that repeats offers deleting its recurring too', (
     tester,
   ) async {
-    when(() => router.push<Object?>(any())).thenAnswer((_) async => null);
+    when(() => cubit.repeats()).thenAnswer((_) async => true);
+    when(() => cubit.delete(alsoTemplate: true)).thenAnswer((_) async {});
+    when(() => cubit.state)
+        .thenReturn(ready.copyWith(original: movement(id: 7)));
+
+    await pumpView(tester);
+    await tester.tap(find.byTooltip('Delete movement'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete its recurring movement too'));
+    await tester.pump();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    verify(() => cubit.delete(alsoTemplate: true)).called(1);
+  });
+
+  testWidgets('the repeat action makes it recurring', (tester) async {
+    when(() => cubit.makeRecurring()).thenAnswer((_) async {});
+    when(() => cubit.state)
+        .thenReturn(ready.copyWith(original: movement(id: 7)));
+
+    await pumpView(tester);
+    await tester.tap(find.byTooltip('Make recurring'));
+    verify(() => cubit.makeRecurring()).called(1);
+  });
+
+  testWidgets('the repeat action of one that repeats edits it', (tester) async {
+    when(() => cubit.state).thenReturn(ready.copyWith(templateId: 2));
+
+    await pumpView(tester);
+    expect(find.byTooltip('Edit recurring'), findsOneWidget);
+    expect(find.byIcon(Icons.repeat_on_rounded), findsOneWidget);
+  });
+
+  testWidgets('the template opens on top and is given back', (tester) async {
+    final draft = SaveRecurringTemplateParams(template());
+    when(() => router.push<Object?>(any(), extra: any(named: 'extra')))
+        .thenAnswer((_) async => draft);
+    when(() => cubit.recurringClosed(any())).thenAnswer((_) async {});
+    when(() => cubit.isClosed).thenReturn(false);
     whenListen(
       cubit,
-      Stream.value(
-        ready.copyWith(
-          status: MovementFormStatus.saved,
-          makeRecurring: true,
-          savedId: 9,
-        ),
-      ),
-      initialState: ready.copyWith(type: MovementType.income),
+      Stream.value(ready.copyWith(recurring: DraftTemplate(draft))),
+      initialState: ready,
     );
 
     await pumpView(tester);
-    expect(find.text('New income'), findsOneWidget);
     await tester.pump();
 
-    verify(() => router.push<Object?>('/recurring/new?from=9')).called(1);
-    verify(() => router.pop<bool>(true)).called(1);
+    verify(() => router.push<Object?>('/recurring/new', extra: draft))
+        .called(1);
+    verify(() => cubit.recurringClosed(draft)).called(1);
+    verifyNever(() => router.pop<bool>(true));
+  });
+
+  testWidgets('a known template opens to edit', (tester) async {
+    when(() => router.push<Object?>(any())).thenAnswer((_) async => true);
+    when(() => cubit.recurringClosed(any())).thenAnswer((_) async {});
+    when(() => cubit.isClosed).thenReturn(false);
+    whenListen(
+      cubit,
+      Stream.value(ready.copyWith(recurring: const OpenTemplate(4))),
+      initialState: ready,
+    );
+
+    await pumpView(tester);
+    await tester.pump();
+
+    verify(() => router.push<Object?>('/recurring/4')).called(1);
+    verify(() => cubit.recurringClosed(null)).called(1);
+  });
+
+  testWidgets('suggests notes as soon as the field is tapped', (tester) async {
+    when(() => cubit.state).thenReturn(
+      ready.copyWith(
+        categoryId: 10,
+        noteUses: const [NoteUse(note: 'Airport', categoryId: 10)],
+      ),
+    );
+
+    await pumpView(tester);
+    await tester.tap(find.widgetWithText(TextFormField, 'Note'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Airport'));
+    await tester.pumpAndSettle();
+
+    verify(() => cubit.noteChanged('Airport')).called(1);
   });
 
   testWidgets('hides the keypad while the system keyboard is open', (
@@ -420,6 +467,30 @@ void main() {
       verify(() => cubit.showKeypad()).called(1);
     });
 
+    testWidgets('Debt payment goes first, across the grid', (tester) async {
+      when(() => cubit.state).thenReturn(picking);
+      await pumpView(tester);
+
+      expect(
+        tester.getTopLeft(find.text('Debt payment')).dy,
+        lessThan(tester.getTopLeft(find.text('Eating out')).dy),
+      );
+      await tester.tap(find.text('Debt payment'));
+      verify(() => cubit.debtPaymentPicked()).called(1);
+    });
+
+    testWidgets('a payment only picks what it is for', (tester) async {
+      when(() => cubit.state).thenReturn(picking.copyWith(payingDebt: true));
+      await pumpView(tester);
+
+      expect(find.text('What is this payment for?'), findsOneWidget);
+      expect(find.text('Debt payment'), findsNothing);
+      await tester.tap(find.text('Car'));
+      verify(() => cubit.categoryPicked(11)).called(1);
+      await tester.binding.handlePopRoute();
+      verify(() => cubit.showKeypad()).called(1);
+    });
+
     testWidgets('the search finds payees and debts', (tester) async {
       when(() => cubit.state).thenReturn(picking);
       when(() => grid.state).thenReturn(grid.state.copyWith(query: 'o'));
@@ -427,7 +498,7 @@ void main() {
       await pumpView(tester);
 
       await tester.tap(find.text('Mortgage'));
-      verify(() => cubit.debtPicked(categoryId: 15, debtId: 4)).called(1);
+      verify(() => cubit.debtPicked(4)).called(1);
       expect(find.text('Add'), findsNothing);
     });
 
@@ -527,12 +598,8 @@ void main() {
           type: MovementType.income,
           categoryId: 13,
           categories: [loanReceived],
-          pillars: const [survival],
           showErrors: true,
-          errors: const {
-            MovementError.missingDebt,
-            MovementError.missingDebtPillar,
-          },
+          errors: const {MovementError.missingDebt},
         ),
       );
       await pumpView(tester);
@@ -540,21 +607,14 @@ void main() {
       expect(find.text('Debt'), findsNothing);
       expect(find.text('Entity'), findsNothing);
       expect(find.text("Enter the debt's name."), findsOneWidget);
-      expect(find.text('Pick a pillar.'), findsOneWidget);
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Debt name'),
         'Car loan',
       );
       await tester.enterText(find.byKey(const ValueKey('debtPending')), '7000');
-      await tester.ensureVisible(find.text('Pillar'));
-      await tester.tap(find.text('Pillar'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(survival.name).last);
-      await tester.pumpAndSettle();
 
       verify(() => cubit.payeeChanged('Car loan')).called(1);
       verify(() => cubit.debtPendingChanged('7000')).called(1);
-      verify(() => cubit.debtPillarChanged(survival.id)).called(1);
     });
 
     testWidgets('a new loan given asks who it is with', (tester) async {
@@ -569,6 +629,24 @@ void main() {
       );
       await pumpView(tester);
       expect(find.text('Enter who it is with.'), findsOneWidget);
+    });
+
+    testWidgets('a payment picks, adds or leaves its debt', (tester) async {
+      when(() => cubit.isClosed).thenReturn(false);
+      when(() => cubit.debtAdded()).thenAnswer((_) async {});
+      when(() => router.push<Object?>(any())).thenAnswer((_) async => null);
+      when(() => cubit.state).thenReturn(ready.copyWith(payingDebt: true));
+      await pumpView(tester);
+
+      expect(find.text('Entity'), findsNothing);
+      expect(find.text('No open debts yet: add one'), findsOneWidget);
+      await tester.tap(find.byTooltip('New debt'));
+      await tester.pump();
+      verify(() => router.push<Object?>('/debts/new?type=iOwe')).called(1);
+      verify(() => cubit.debtAdded()).called(1);
+
+      await tester.tap(find.byTooltip('Not a debt payment'));
+      verify(() => cubit.debtPaymentLeft()).called(1);
     });
 
     testWidgets('a payment without a debt asks for one', (tester) async {

@@ -28,14 +28,14 @@ void main() {
       expect(result.paymentDay, isNull);
     });
 
-    test('a pocket copies currency and Balance inclusion from its parent', () {
+    test('a pocket copies the currency of its parent, not its Balance', () {
       final result = AccountRules.normalize(
         account(id: 2, type: AccountType.pocket, parentAccountId: 1),
         parent: bank,
       );
 
       expect(result.currencyCode, 'USD');
-      expect(result.includeInBalance, isTrue);
+      expect(result.includeInBalance, isFalse);
       expect(result.parentAccountId, 1);
     });
 

@@ -22,7 +22,7 @@ abstract final class AccountRules {
   static const int maxPaymentDay = 31;
 
   /// Clears the fields that do not apply to the account's type, and copies
-  /// currency and Balance inclusion from a pocket's [parent].
+  /// the currency of a pocket's [parent].
   static Account normalize(Account account, {Account? parent}) {
     final type = account.type;
     var result = account.copyWith(
@@ -35,10 +35,7 @@ abstract final class AccountRules {
       paymentDay: type == AccountType.creditCard ? account.paymentDay : null,
     );
     if (type == AccountType.pocket && parent != null) {
-      result = result.copyWith(
-        currencyCode: parent.currencyCode,
-        includeInBalance: parent.includeInBalance,
-      );
+      result = result.copyWith(currencyCode: parent.currencyCode);
     }
     return result;
   }

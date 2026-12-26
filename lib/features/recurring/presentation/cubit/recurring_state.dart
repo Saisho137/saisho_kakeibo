@@ -28,6 +28,46 @@ abstract class RecurringState with _$RecurringState {
   Payee? payeeOf(RecurringTemplate template) =>
       payees?.where((p) => p.id == template.payeeId).firstOrNull;
 
+  /// The templates by type (incomes, transfers, expenses) and, inside each
+  /// one, by category, both the categories and their templates from A to Z.
+  List<(MovementType, List<(Category?, List<RecurringTemplate>)>)> get groups {
+    String nameOf(RecurringTemplate t) => TextNormalizer.key(
+      '${payeeOf(t)?.name ?? ''} ${t.note ?? ''} '
+      '${accountOf(t.toAccountId)?.name ?? ''}',
+    );
+    String categoryName(RecurringTemplate t) =>
+        TextNormalizer.key(categoryOf(t)?.name ?? '');
+    final sorted = [...?templates]
+      ..sort((a, b) {
+        final byCategory = categoryName(a).compareTo(categoryName(b));
+        if (byCategory != 0) return byCategory;
+        final byName = nameOf(a).compareTo(nameOf(b));
+        return byName != 0 ? byName : a.id.compareTo(b.id);
+      });
+    return [
+      for (final type in const [
+        MovementType.income,
+        MovementType.transfer,
+        MovementType.expense,
+      ])
+        if (sorted.where((t) => t.type == type).toList() case final ofType
+            when ofType.isNotEmpty)
+          (
+            type,
+            [
+              for (final id in {for (final t in ofType) t.categoryId})
+                (
+                  categories?.byId(id),
+                  [
+                    for (final t in ofType)
+                      if (t.categoryId == id) t,
+                  ],
+                ),
+            ],
+          ),
+    ];
+  }
+
   Currency? currencyOf(RecurringTemplate template) {
     final code = accountOf(template.accountId)?.currencyCode;
     return currencies.where((c) => c.code == code).firstOrNull;

@@ -17,6 +17,7 @@ import 'package:saisho_kakeibo/features/backup/domain/usecases/pick_backup.dart'
 import 'package:saisho_kakeibo/features/backup/domain/usecases/restore_backup.dart';
 import 'package:saisho_kakeibo/features/backup/presentation/cubit/backup_cubit.dart';
 import 'package:saisho_kakeibo/features/categories/domain/repositories/category_repository.dart';
+import 'package:saisho_kakeibo/features/debts/domain/repositories/debt_repository.dart';
 import 'package:saisho_kakeibo/features/movements/domain/repositories/movement_repository.dart';
 import 'package:saisho_kakeibo/features/settings/domain/repositories/currency_repository.dart';
 import 'package:saisho_kakeibo/features/settings/domain/repositories/settings_repository.dart';
@@ -30,6 +31,8 @@ class _Movements extends Mock implements MovementRepository;
 class _Accounts extends Mock implements AccountRepository;
 
 class _Categories extends Mock implements CategoryRepository;
+
+class _Debts extends Mock implements DebtRepository;
 
 class _Currencies extends Mock implements CurrencyRepository;
 
@@ -78,6 +81,8 @@ void main() {
     final accounts = _Accounts();
     final categories = _Categories();
     final currencies = _Currencies();
+    final debts = _Debts();
+    when(debts.getDebts).thenAnswer((_) async => const Ok([]));
     when(accounts.getAccounts).thenAnswer((_) async => const Ok([]));
     when(categories.getCategories).thenAnswer((_) async => const Ok([]));
     when(categories.getPillars).thenAnswer((_) async => const Ok([]));
@@ -92,6 +97,7 @@ void main() {
         movements: movements,
         accounts: accounts,
         categories: categories,
+        debts: debts,
         currencies: currencies,
         settings: settings,
         backups: backups,

@@ -1,11 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:saisho_kakeibo/app/di/injector.dart';
-import 'package:saisho_kakeibo/app/router/app_routes.dart';
 import 'package:saisho_kakeibo/core/extensions/build_context_x.dart';
 import 'package:saisho_kakeibo/core/money/amount_input.dart';
 import 'package:saisho_kakeibo/core/money/currency_format.dart';
@@ -19,7 +17,9 @@ import 'package:saisho_kakeibo/features/movements/domain/rules/movement_rules.da
 import 'package:saisho_kakeibo/features/movements/presentation/cubit/transfer_form_cubit.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/widgets/amount_box.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/widgets/amount_keypad.dart';
+import 'package:saisho_kakeibo/features/movements/presentation/widgets/delete_movement_dialog.dart';
 import 'package:saisho_kakeibo/features/movements/presentation/widgets/entry_parts.dart';
+import 'package:saisho_kakeibo/features/recurring/presentation/open_recurring.dart';
 import 'package:saisho_kakeibo/l10n/l10n.dart';
 
 /// A new transfer from [fromAccountId], or the transfer [id] to edit.
@@ -52,23 +52,25 @@ class TransferFormView extends StatelessWidget {
       listeners: [
         BlocListener<TransferFormCubit, TransferFormState>(
           listenWhen: (previous, current) => previous.status != current.status,
-          listener: (context, state) async {
+          listener: (context, state) {
             switch (state) {
-              // "Save and make recurring" opens the template's form on top
-              // and leaves once it closes (RF-06).
-              case TransferFormState(
-                status: TransferFormStatus.saved,
-                makeRecurring: true,
-                savedId: final id?,
-              ):
-                await context.push(AppRoutes.newRecurring(fromMovementId: id));
-                if (context.mounted) context.pop(true);
               case TransferFormState(
                 status: TransferFormStatus.saved || TransferFormStatus.deleted,
               ):
                 context.pop(true);
               case _:
             }
+          },
+        ),
+        // The template's form opens on top; back from it nothing is saved
+        // and this one is as it was (RF-06).
+        BlocListener<TransferFormCubit, TransferFormState>(
+          listenWhen: (previous, current) =>
+              previous.recurring == null && current.recurring != null,
+          listener: (context, state) async {
+            final cubit = context.read<TransferFormCubit>();
+            final accepted = await openRecurring(context, state.recurring!);
+            if (!cubit.isClosed) await cubit.recurringClosed(accepted);
           },
         ),
         BlocListener<TransferFormCubit, TransferFormState>(
@@ -87,15 +89,17 @@ class TransferFormView extends StatelessWidget {
               state.isEditing ? l10n.transferEditTitle : l10n.transferNewTitle,
             ),
             actions: [
-              // A movement of a template is already recurring.
-              if (state.status == TransferFormStatus.editing &&
-                  state.original?.recurringTemplateId == null)
+              if (state.status == TransferFormStatus.editing)
                 IconButton(
-                  tooltip: l10n.movementSaveRecurring,
-                  icon: const Icon(Icons.repeat_rounded),
-                  onPressed: () => context.read<TransferFormCubit>().submit(
-                    makeRecurring: true,
+                  tooltip: state.templateId == null
+                      ? l10n.movementMakeRecurring
+                      : l10n.movementEditRecurring,
+                  icon: Icon(
+                    state.templateId == null
+                        ? Icons.repeat_rounded
+                        : Icons.repeat_on_rounded,
                   ),
+                  onPressed: context.read<TransferFormCubit>().makeRecurring,
                 ),
               if (state.isEditing) const _DeleteButton(),
             ],
@@ -214,17 +218,12 @@ class _TransferForm extends StatelessWidget {
                 onChanged: cubit.toChanged,
               ),
               if (state.isInternal) FormNote(l10n.transferInternalHint),
-              TextFormField(
-                initialValue: state.note,
+              // Rebuilt with the category, whose notes it suggests.
+              EntryNoteField(
+                key: ValueKey(('note', state.categoryId)),
+                note: state.note,
+                options: state.noteOptions,
                 onChanged: cubit.noteChanged,
-                textCapitalization: TextCapitalization.sentences,
-                inputFormatters: [
-                  LengthLimitingTextInputFormatter(MovementRules.maxNoteLength),
-                ],
-                decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.draw_outlined),
-                  hintText: l10n.movementNote,
-                ),
               ),
             ],
           ),
@@ -336,24 +335,17 @@ class _DeleteButton extends StatelessWidget {
       icon: const Icon(Icons.delete_outline_rounded),
       onPressed: () async {
         final cubit = context.read<TransferFormCubit>();
-        final confirmed = await showDialog<bool>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(l10n.transferDeleteTitle),
-            content: Text(l10n.movementDeleteMessage),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: Text(l10n.actionCancel),
-              ),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: Text(l10n.actionDelete),
-              ),
-            ],
-          ),
+        final repeats = await cubit.repeats();
+        if (!context.mounted) return;
+        final confirmed = await showDeleteMovementDialog(
+          context,
+          title: l10n.transferDeleteTitle,
+          message: l10n.movementDeleteMessage,
+          repeats: repeats,
         );
-        if (confirmed ?? false) await cubit.delete();
+        if (confirmed != null) {
+          await cubit.delete(alsoTemplate: confirmed.alsoTemplate);
+        }
       },
     );
   }

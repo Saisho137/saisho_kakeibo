@@ -30,7 +30,6 @@ void registerDebtsDependencies(GetIt getIt) {
         watchMovements: getIt(),
         watchAccounts: getIt(),
         watchBalances: getIt(),
-        watchPillars: getIt(),
         watchCurrencies: getIt(),
         watchSettings: getIt(),
       ),
@@ -42,7 +41,6 @@ void registerDebtsDependencies(GetIt getIt) {
         watchAccounts: getIt(),
         watchCategories: getIt(),
         watchPayees: getIt(),
-        watchPillars: getIt(),
         watchCurrencies: getIt(),
         editPending: getIt(),
         deleteDebt: getIt(),
@@ -51,7 +49,6 @@ void registerDebtsDependencies(GetIt getIt) {
     ..registerFactory(
       () => DebtFormCubit(
         getDebt: getIt(),
-        getPillars: getIt(),
         getCurrencies: getIt(),
         debts: getIt(),
         saveDebt: getIt(),

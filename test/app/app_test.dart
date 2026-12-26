@@ -322,11 +322,6 @@ void main() {
         find.widgetWithText(TextFormField, 'Debt name'),
         'Davivienda',
       );
-      await tester.ensureVisible(find.text('Pillar'));
-      await tester.tap(find.text('Pillar'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Survival').last);
-      await tester.pumpAndSettle();
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
 
@@ -338,13 +333,18 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Pay'));
       await tester.pumpAndSettle();
-      expect(find.text('Davivienda · 5.000 left'), findsOneWidget);
+      expect(find.text('5.000 left'), findsOneWidget);
       for (final key in ['1', '000']) {
         await tester.tap(find.text(key));
       }
+      // Never paid before: Save asks what the payment is for.
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
+      expect(find.text('What is this payment for?'), findsOneWidget);
+      await tester.tap(find.text('Eating out'));
+      await tester.pumpAndSettle();
 
+      expect(find.text('Eating out'), findsOneWidget);
       expect(find.text('4.000 COP'), findsOneWidget);
       expect(find.text('20%'), findsOneWidget);
 
@@ -359,7 +359,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Davivienda'));
       await tester.pumpAndSettle();
-      expect(find.text('Davivienda · 4.000 left'), findsOneWidget);
+      expect(find.text('4.000 left'), findsOneWidget);
+      // It remembers what it was last paid as.
+      expect(find.text('Eating out'), findsOneWidget);
       await tester.tap(find.text('1'));
       await tester.tap(find.text('000'));
       await tester.tap(find.text('Save'));
