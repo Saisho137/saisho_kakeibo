@@ -98,9 +98,13 @@ void main() {
     registerFallbackValue(MovementType.expense);
   });
 
-  /// The date above the amount, with its weekday.
+  /// The date above the amount, with its weekday, and its year when it is
+  /// not the current one: yesterday, on January 1st.
   String longDate(LocalDate day) =>
-      DateFormat.MMMMEEEEd('en').format(day.toDateTime());
+      (day.year == LocalDate.today().year
+              ? DateFormat.MMMMEEEEd('en')
+              : DateFormat.yMMMMEEEEd('en'))
+          .format(day.toDateTime());
 
   Future<void> pumpView(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);

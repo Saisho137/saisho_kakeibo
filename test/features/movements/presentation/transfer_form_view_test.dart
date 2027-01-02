@@ -342,8 +342,9 @@ void main() {
   testWidgets('shows yesterday and hides the keypad with the keyboard', (
     tester,
   ) async {
-    when(() => cubit.state)
-        .thenReturn(ready.copyWith(date: LocalDate.today().addDays(-1)));
+    final today = LocalDate.today();
+    final yesterday = today.addDays(-1);
+    when(() => cubit.state).thenReturn(ready.copyWith(date: yesterday));
     tester.view.viewInsets = const FakeViewPadding(bottom: 800);
     addTearDown(tester.view.resetViewInsets);
 
@@ -351,8 +352,11 @@ void main() {
 
     expect(
       find.text(
-        DateFormat.MMMMEEEEd('en')
-            .format(LocalDate.today().addDays(-1).toDateTime()),
+        // On January 1st, yesterday shows its year.
+        (yesterday.year == today.year
+                ? DateFormat.MMMMEEEEd('en')
+                : DateFormat.yMMMMEEEEd('en'))
+            .format(yesterday.toDateTime()),
       ),
       findsOneWidget,
     );
